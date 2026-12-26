@@ -510,6 +510,14 @@ select{
     </div>
 
     <div class="field">
+      <label for="customerAddress">نشانی محل ویزیت</label>
+      <textarea
+        id="customerAddress"
+        autocomplete="street-address"
+        placeholder="استان، شهر، خیابان، پلاک و واحد..."></textarea>
+    </div>
+
+    <div class="field">
       <label for="plantName">نام گیاه</label>
       <input
         id="plantName"
@@ -571,6 +579,11 @@ select{
       <div class="summary-row">
         <span>شماره تماس</span>
         <strong id="previewPhone">—</strong>
+      </div>
+
+      <div class="summary-row">
+        <span>نشانی محل ویزیت</span>
+        <strong id="previewAddress">—</strong>
       </div>
 
       <div class="summary-row">
@@ -676,6 +689,9 @@ function restoreCustomerFields(){
 
   document.getElementById("customerEmail").value =
     savedDraft.customer_email || "";
+
+  document.getElementById("customerAddress").value =
+    savedDraft.customer_address || "";
 
   document.getElementById("plantName").value =
     savedDraft.plant_name || "";
@@ -1000,6 +1016,7 @@ function updatePreview(){
     getValue("customerPhone")
   );
   const customerEmail = getValue("customerEmail");
+  const customerAddress = getValue("customerAddress");
   const plantName = getValue("plantName");
   const plantDescription = getValue("plantDescription");
   const notes = getValue("notes");
@@ -1039,6 +1056,9 @@ function updatePreview(){
   document.getElementById("previewPhone").textContent =
     customerPhone;
 
+  document.getElementById("previewAddress").textContent =
+    customerAddress || "—";
+
   document.getElementById("previewPlant").textContent =
     plantName || "—";
 
@@ -1073,6 +1093,9 @@ submitBtn.addEventListener(
 
     const customerEmail =
       getValue("customerEmail");
+
+    const customerAddress =
+      getValue("customerAddress");
 
     const plantName =
       getValue("plantName");
@@ -1111,10 +1134,16 @@ submitBtn.addEventListener(
 
       duration_hours: selectedDuration,
       amount: selectedAmount,
+      edit_mode: Boolean(savedDraft && savedDraft.edit_mode),
+      booking_id: savedDraft && savedDraft.edit_mode
+        ? savedDraft.booking_id : null,
+      tracking_code: savedDraft && savedDraft.edit_mode
+        ? savedDraft.tracking_code : "",
 
       customer_name: customerName,
       customer_phone: customerPhone,
       customer_email: customerEmail,
+      customer_address: customerAddress,
 
       plant_name: plantName,
       plant_description: plantDescription,
@@ -1156,6 +1185,9 @@ confirmBtn.addEventListener(
     const customerEmail =
       getValue("customerEmail");
 
+    const customerAddress =
+      getValue("customerAddress");
+
     const plantName =
       getValue("plantName");
 
@@ -1177,6 +1209,11 @@ confirmBtn.addEventListener(
       "در حال ثبت نهایی...";
 
     const form = new FormData();
+
+    if(savedDraft && savedDraft.edit_mode){
+      form.append("booking_id", savedDraft.booking_id);
+      form.append("tracking_code", savedDraft.tracking_code);
+    }
 
     form.append(
       "service_id",
@@ -1209,6 +1246,11 @@ confirmBtn.addEventListener(
     );
 
     form.append(
+      "customer_address",
+      customerAddress
+    );
+
+    form.append(
       "plant_name",
       plantName
     );
@@ -1224,8 +1266,13 @@ confirmBtn.addEventListener(
     );
 
     try{
+      const endpoint =
+        savedDraft && savedDraft.edit_mode
+          ? "/booking/api/edit"
+          : "/booking/api/book";
+
       const response = await fetch(
-        "/booking/api/book",
+        endpoint,
         {
           method:"POST",
           body:form,

@@ -1,5 +1,6 @@
 import asyncio
-from datetime import datetime, timedelta
+import logging
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import mimetypes
@@ -11,11 +12,13 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from src.admin.auth import SESSION_KEY
-from src.admin.routers import account, accounting, auth, booking, dashboard, diagnosis_online, finance, inventory, public, push, smart_bio, visits
+from src.admin.routers import account, accounting, auth, booking, dashboard, diagnosis_online, finance, inventory, purchase_management, public, push, smart_bio, support_chat, visits
+from src.admin.routers import purchase_invoices
 from src.invoices.router import api as invoices_api, page_router as invoices_page
 from src.core.config import get_settings
 from src.db.session import AsyncSessionLocal
 from src.db.models.booking import BookingTimeSlot
+from src.db.models.web_account import WebAccount
 from src.services.booking_slots import generate_slots_for_range
 
 app = FastAPI(
@@ -30,6 +33,54 @@ app.add_middleware(
     SessionMiddleware,
     secret_key=settings.admin_session_secret or settings.secret_key,
 )
+
+
+_activity_logger = logging.getLogger("green-vita-admin.activity")
+
+_ACTIVITY_IGNORED_PATHS = {
+    "/health",
+    "/sw.js",
+    "/favicon.ico",
+    "/account/api/me",
+}
+
+
+@app.middleware("http")
+async def track_web_account_activity(request: Request, call_next):
+    # SessionMiddleware is inside this middleware. The session is available
+    # after call_next has processed the request.
+    response = await call_next(request)
+
+    path = request.url.path
+    if path in _ACTIVITY_IGNORED_PATHS or path.startswith("/static/"):
+        return response
+
+    session_data = request.scope.get("session")
+    if not isinstance(session_data, dict):
+        return response
+
+    try:
+        account_id = int(session_data.get("web_account_id") or 0)
+    except (TypeError, ValueError):
+        account_id = 0
+
+    if account_id <= 0:
+        return response
+
+    try:
+        async with AsyncSessionLocal() as db:
+            account = await db.get(WebAccount, account_id)
+            if account is not None and account.is_active:
+                account.last_activity_at = datetime.now(timezone.utc)
+                await db.commit()
+    except Exception:
+        # Activity tracking must never make a normal website request fail.
+        _activity_logger.exception(
+            "Could not update website user activity; account_id=%s",
+            account_id,
+        )
+
+    return response
 
 
 app.mount(
@@ -162,12 +213,15 @@ app.include_router(auth.router)
 app.include_router(dashboard.router, prefix="/dashboard")
 app.include_router(finance.router, prefix="/finance")
 app.include_router(inventory.router, prefix="/finance")
+app.include_router(purchase_management.router, prefix="/finance")
+app.include_router(purchase_invoices.router, prefix="/finance")
 app.include_router(accounting.router, prefix="/finance")
 app.include_router(visits.router)
 app.include_router(smart_bio.router)
 app.include_router(push.router)
 app.include_router(booking.router)
 app.include_router(public.router)
+app.include_router(support_chat.router)
 app.include_router(diagnosis_online.router)
 app.include_router(invoices_api)
 app.include_router(invoices_page)

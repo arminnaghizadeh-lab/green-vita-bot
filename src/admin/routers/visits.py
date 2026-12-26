@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+import json
 import jdatetime
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -28,6 +29,7 @@ from src.db.models.visit_status import VisitStatus
 from src.services.appointment_availability import (
     find_booking_conflict,
 )
+from src.services.request_codes import generate_request_code
 from src.services.visit_scheduler import (
     AppointmentConflict,
     AppointmentNotFound,
@@ -158,6 +160,7 @@ def _appointment_json(appointment: VisitAppointment) -> dict:
         "duration_minutes": appointment.duration_minutes,
         "buffer_minutes": appointment.buffer_minutes,
         "status": status,
+        "request_code": appointment.request_code,
         "admin_note": appointment.admin_note,
     }
 
@@ -248,6 +251,7 @@ async def calendar_events(
 
                 event = {
                     **_appointment_json(appointment),
+                    "request_code": diagnosis.request_code or appointment.request_code,
                     "title": f"ویزیت {user_name}",
                     "user_id": user.id,
                     "user_name": user_name,
@@ -273,6 +277,7 @@ async def calendar_events(
             else:
                 event = {
                     **_appointment_json(appointment),
+                    "request_code": identification.request_code or appointment.request_code,
                     "title": f"شناسایی گیاه - {user_name}",
                     "user_id": user.id,
                     "user_name": user_name,
@@ -440,12 +445,17 @@ async def calendar_create_appointment(
         if diagnosis is not None:
             diagnosis.visit_status = VisitStatus.SCHEDULED
 
+        appointment.request_code = appointment.request_code or (
+            diagnosis.request_code if diagnosis is not None else None
+        )
+
         await session.commit()
         await session.refresh(appointment)
 
         await _send_visit_push_safe(
             title="ویزیت جدید گرین ویتا",
             body=(
+                f"کد درخواست: {appointment.request_code or '—'} | "
                 f"زمان‌بندی جدید | "
                 f"{_format_visit_datetime(appointment.start_at, '%H:%M')} "
                 f"تا "
@@ -548,6 +558,7 @@ async def calendar_create_manual_appointment(
             status=AppointmentStatus.SCHEDULED,
             admin_note=admin_note.strip() or None,
             source="manual",
+            request_code=await generate_request_code(session, "A"),
             customer_name=customer_name,
             customer_phone=customer_phone.strip() or None,
             customer_plant=customer_plant.strip() or None,
@@ -562,6 +573,7 @@ async def calendar_create_manual_appointment(
         await _send_visit_push_safe(
             title="رزرو دستی جدید گرین ویتا",
             body=(
+                f"کد: {appointment.request_code} | "
                 f"{appointment.customer_name} | "
                 f"{_format_visit_datetime(appointment.start_at, '%H:%M')} "
                 f"تا "
@@ -618,6 +630,19 @@ async def calendar_reschedule_appointment(
                 appointment.diagnosis_id,
             )
 
+        identification = None
+        if appointment.identification_id is not None:
+            identification = await session.get(
+                PlantIdentification,
+                appointment.identification_id,
+            )
+
+        appointment.request_code = (
+            appointment.request_code
+            or (diagnosis.request_code if diagnosis is not None else None)
+            or (identification.request_code if identification is not None else None)
+        )
+
         if diagnosis is not None:
             diagnosis.visit_status = VisitStatus.SCHEDULED
 
@@ -627,6 +652,7 @@ async def calendar_reschedule_appointment(
         await _send_visit_push_safe(
             title="تغییر زمان ویزیت گرین ویتا",
             body=(
+                f"کد درخواست: {appointment.request_code or '—'} | "
                 f"ویزیت #{appointment.id} به "
                 f"{_format_visit_datetime(appointment.start_at, '%Y-%m-%d %H:%M')} "
                 f"منتقل شد."
@@ -681,6 +707,7 @@ async def calendar_cancel_appointment(
         )
 
         diagnosis = None
+        identification = None
 
         if appointment.diagnosis_id is not None:
             diagnosis = await session.get(
@@ -700,12 +727,19 @@ async def calendar_cancel_appointment(
                 identification.visit_status = VisitStatus.PENDING
                 identification.visit_scheduled_at = None
 
+        appointment.request_code = (
+            appointment.request_code
+            or (diagnosis.request_code if diagnosis is not None else None)
+            or (identification.request_code if identification is not None else None)
+        )
+
         await session.commit()
         await session.refresh(appointment)
 
         await _send_visit_push_safe(
             title="لغو ویزیت گرین ویتا",
             body=(
+                f"کد درخواست: {appointment.request_code or '—'} | "
                 f"ویزیت #{appointment.id} لغو شد."
             ),
             url="/visits",
@@ -975,10 +1009,37 @@ async def visits_list(
             {
                 "kind": "diagnosis",
                 "id": diagnosis.id,
-                "number": f"D-{diagnosis.id}",
+                "number": diagnosis.request_code or f"D-{diagnosis.id}",
                 "user_name": user_name,
                 "username": user.username,
                 "phone": user.phone_number,
+                "customer_email": getattr(user, "email", None),
+                "customer_address": (
+                    appointment.customer_address
+                    if appointment is not None else None
+                ),
+                "customer_description": (
+                    appointment.customer_description
+                    if appointment is not None else None
+                ),
+                "appointment_admin_note": (
+                    appointment.admin_note
+                    if appointment is not None else None
+                ),
+                "appointment_duration": (
+                    appointment.duration_minutes
+                    if appointment is not None else None
+                ),
+                "plant_species": plant.species if plant else None,
+                "plant_description": (
+                    appointment.customer_description
+                    if appointment is not None and appointment.customer_description
+                    else diagnosis.disease_name
+                ),
+                "symptoms": diagnosis.symptoms,
+                "cause": diagnosis.cause,
+                "treatment": diagnosis.treatment,
+                "prevention": diagnosis.prevention,
                 "plant_name": (
                     plant.name
                     if plant
@@ -1052,10 +1113,43 @@ async def visits_list(
             {
                 "kind": "identification",
                 "id": identification.id,
-                "number": f"I-{identification.id}",
+                "number": identification.request_code or f"I-{identification.id}",
                 "user_name": user_name,
                 "username": user.username,
                 "phone": user.phone_number,
+                "customer_email": getattr(user, "email", None),
+                "customer_address": (
+                    appointment.customer_address
+                    if appointment is not None else None
+                ),
+                "customer_description": (
+                    appointment.customer_description
+                    if appointment is not None else None
+                ),
+                "appointment_admin_note": (
+                    appointment.admin_note
+                    if appointment is not None else None
+                ),
+                "appointment_duration": (
+                    appointment.duration_minutes
+                    if appointment is not None else None
+                ),
+                "scientific_name": identification.scientific_name,
+                "plant_description": (
+                    appointment.customer_description
+                    if appointment is not None else None
+                ),
+                "identification_confidence": identification.confidence,
+                "light_requirement": identification.light_requirement,
+                "watering_schedule": identification.watering_schedule,
+                "humidity": identification.humidity,
+                "temperature": identification.temperature,
+                "soil_mix": identification.soil_mix,
+                "fertilizer_recommendation": identification.fertilizer_recommendation,
+                "potting_advice": identification.potting_advice,
+                "common_pests": identification.common_pests,
+                "common_diseases": identification.common_diseases,
+                "preventive_care_tips": identification.preventive_care_tips,
                 "plant_name": identification.persian_name or "گیاه نامشخص",
                 "problem": "درخواست ویزیت پس از شناسایی گیاه",
                 "notes": None,
@@ -1117,9 +1211,15 @@ async def visits_list(
                 "user_name": booking.customer_name,
                 "username": user.username if user else None,
                 "phone": booking.customer_phone,
+                "customer_email": booking.customer_email,
+                "customer_address": booking.customer_address,
                 "plant_name": booking.plant_name or "—",
+                "plant_description": booking.plant_description,
+                "service_title": service.title,
+                "amount": int(booking.final_amount or 0),
+                "tracking_code": booking.tracking_code,
                 "problem": service.title,
-                "notes": booking.notes or booking.plant_description,
+                "notes": booking.notes,
                 "admin_notes": None,
                 "status": booking_status,
                 "status_label": {
@@ -1143,6 +1243,203 @@ async def visits_list(
             }
         )
 
+
+    # رزروهای تلفنی مستقل از درخواست‌های بات
+    manual_result = await session.execute(
+        select(VisitAppointment)
+        .where(
+            VisitAppointment.diagnosis_id.is_(None),
+            VisitAppointment.identification_id.is_(None),
+            VisitAppointment.source.in_(("manual", "admin", "phone")),
+            VisitAppointment.status != AppointmentStatus.CANCELLED,
+        )
+        .order_by(VisitAppointment.created_at.desc())
+    )
+
+    for appointment in manual_result.scalars().all():
+        raw_status = (
+            appointment.status.value
+            if hasattr(appointment.status, "value")
+            else str(appointment.status)
+        )
+        raw_source = appointment.source or "manual"
+
+        if status and raw_status != status:
+            continue
+        if source and source not in {
+            raw_source,
+            "phone" if raw_source in {"manual", "admin", "phone"} else raw_source,
+        }:
+            continue
+
+        items.append({
+            "kind": "manual",
+            "id": appointment.id,
+            "number": appointment.request_code or f"M-{appointment.id}",
+            "user_name": appointment.customer_name or "بدون نام",
+            "username": None,
+            "phone": appointment.customer_phone,
+            "customer_email": None,
+            "customer_address": appointment.customer_address,
+            "customer_description": appointment.customer_description,
+            "appointment_admin_note": appointment.admin_note,
+            "appointment_duration": appointment.duration_minutes,
+            "plant_species": None,
+            "plant_description": appointment.customer_description,
+            "scientific_name": None,
+            "plant_name": appointment.customer_plant or "—",
+            "problem": "رزرو تلفنی",
+            "notes": None,
+            "admin_notes": appointment.admin_note,
+            "status": raw_status,
+            "status_label": STATUS_LABELS.get(raw_status, raw_status),
+            "status_class": STATUS_CLASSES.get(raw_status, "status-cancelled"),
+            "source": raw_source,
+            "source_label": "☎️ تلفنی",
+            "created_at": appointment.created_at,
+            "request_time": _format_request_datetime(appointment.created_at),
+            "scheduled_at": appointment.start_at,
+            "appointment_id": appointment.id,
+            "needs_schedule": False,
+        })
+
+    # جزئیات کامل هر درخواست برای پنجره نمایش در صف ویزیت
+    kind_labels = {
+        "manual": "رزرو تلفنی",
+        "diagnosis": "درخواست ویزیت گیاه",
+        "identification": "درخواست ویزیت پس از شناسایی",
+        "booking": "رزرو از سایت",
+    }
+
+    shared_status_labels = {
+        "pending": "در انتظار تأیید",
+        "reviewing": "در حال بررسی",
+        "scheduled": "زمان‌بندی شده",
+        "confirmed": "تأیید شده",
+        "in_progress": "در حال انجام",
+        "completed": "تکمیل شده",
+        "cancelled": "لغو شده",
+    }
+
+    def format_detail_value(value):
+        if value is None:
+            return None
+        if isinstance(value, bool):
+            return "بله" if value else "خیر"
+        return str(value).strip() or None
+
+    for item in items:
+        scheduled_value = item.get("scheduled_at")
+        scheduled_label = (
+            _format_request_datetime(scheduled_value)
+            if scheduled_value else None
+        )
+
+        duration = item.get("appointment_duration")
+        duration_label = (
+            f"{duration} دقیقه"
+            if duration else None
+        )
+
+        amount = item.get("amount")
+        amount_label = None
+        if amount is not None:
+            amount_label = (
+                f"{int(amount):,} تومان".translate(
+                    str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+                )
+            )
+
+        confidence = item.get("identification_confidence")
+        confidence_label = (
+            f"{confidence}٪" if confidence is not None else None
+        )
+
+        # فیلدهای مشترک در هر دو صفحه با عنوان و ترتیب یکسان
+        detail_fields = [
+            (
+                "نوع درخواست",
+                (
+                    item.get("service_title")
+                    if item["kind"] == "booking" and item.get("service_title")
+                    else kind_labels.get(item["kind"])
+                ),
+            ),
+            ("کد درخواست", item.get("number")),
+            ("نام مشتری", item.get("user_name")),
+            ("شماره تماس", item.get("phone")),
+            ("ایمیل", item.get("customer_email")),
+            ("نشانی محل ویزیت", item.get("customer_address")),
+            ("نام گیاه", item.get("plant_name")),
+            (
+                "شرح مشکل گیاه",
+                item.get("plant_description") or item.get("problem"),
+            ),
+            ("منبع ثبت", item.get("source_label")),
+            ("زمان ثبت درخواست", item.get("request_time")),
+            ("تاریخ و ساعت ویزیت", scheduled_label),
+            (
+                "وضعیت",
+                shared_status_labels.get(
+                    item["status"],
+                    item.get("status_label"),
+                ),
+            ),
+        ]
+
+        # اطلاعات اختصاصی هر نوع درخواست
+        extra_detail_fields = [
+            ("نام کاربری", (
+                f"@{item['username']}" if item.get("username") else None
+            )),
+            ("نام علمی گیاه", item.get("scientific_name")),
+            ("گونه گیاه", item.get("plant_species")),
+            ("درصد اطمینان شناسایی", confidence_label),
+            ("علائم", item.get("symptoms")),
+            ("علت", item.get("cause")),
+            ("درمان پیشنهادی", item.get("treatment")),
+            ("پیشگیری", item.get("prevention")),
+            ("یادداشت مدیر", item.get("admin_notes")),
+            ("یادداشت زمان‌بندی", item.get("appointment_admin_note")),
+            ("مدت ویزیت", duration_label),
+            ("مبلغ رزرو", amount_label),
+            ("نیاز نوری", item.get("light_requirement")),
+            ("برنامه آبیاری", item.get("watering_schedule")),
+            ("رطوبت", item.get("humidity")),
+            ("دمای مناسب", item.get("temperature")),
+            ("ترکیب خاک", item.get("soil_mix")),
+            ("توصیه کوددهی", item.get("fertilizer_recommendation")),
+            ("توصیه تعویض گلدان", item.get("potting_advice")),
+            ("آفات رایج", item.get("common_pests")),
+            ("بیماری‌های رایج", item.get("common_diseases")),
+            ("نکات پیشگیری", item.get("preventive_care_tips")),
+        ]
+
+        # فیلدهای مشترک همیشه نمایش داده می‌شوند؛ مقدار خالی با خط تیره
+        clean_fields = [
+            {
+                "label": label,
+                "value": format_detail_value(value) or "—",
+            }
+            for label, value in detail_fields
+        ]
+
+        # فیلدهای اختصاصی فقط در صورت داشتن مقدار نمایش داده می‌شوند
+        clean_fields.extend(
+            {
+                "label": label,
+                "value": format_detail_value(value),
+            }
+            for label, value in extra_detail_fields
+            if format_detail_value(value) is not None
+        )
+
+
+        item["details_json"] = json.dumps(
+            clean_fields,
+            ensure_ascii=False,
+        )
+
     # درخواست‌های بدون زمان همیشه بالاتر قرار بگیرند
     items.sort(
         key=lambda item: (
@@ -1157,7 +1454,7 @@ async def visits_list(
     }
 
     for item in items:
-        if item["kind"] in {"diagnosis", "identification"}:
+        if item["kind"] in {"diagnosis", "identification", "manual"}:
             if item["status"] in visit_counts:
                 visit_counts[item["status"]] += 1
 
@@ -1191,6 +1488,77 @@ async def visits_list(
         "website_confirmed": booking_counts["confirmed"],
     }
 
+
+    # تقسیم‌بندی انحصاری درخواست‌ها برای نمودار دوناتی
+    # هر درخواست دقیقاً در یک دسته قرار می‌گیرد.
+    chart_specs = [
+        ("website", "رزرو سایت", "#8b5cf6"),
+        ("waiting", "در انتظار زمان‌بندی", "#d97706"),
+        ("scheduled", "زمان‌بندی‌شده", "#2563eb"),
+        ("in_progress", "در حال انجام", "#4f46e5"),
+        ("completed", "انجام‌شده", "#059669"),
+        ("cancelled", "لغوشده", "#64748b"),
+        ("reviewing", "در انتظار بررسی", "#0f766e"),
+    ]
+
+    chart_categories = [
+        {
+            "key": key,
+            "label": label,
+            "color": color,
+            "value": 0,
+            "items": [],
+        }
+        for key, label, color in chart_specs
+    ]
+    chart_category_by_key = {
+        category["key"]: category
+        for category in chart_categories
+    }
+
+    for item in items:
+        if item.get("kind") == "booking":
+            category_key = "website"
+        elif item.get("needs_schedule"):
+            category_key = "waiting"
+        elif item.get("status") in {"scheduled", "confirmed"}:
+            category_key = "scheduled"
+        elif item.get("status") == "in_progress":
+            category_key = "in_progress"
+        elif item.get("status") == "completed":
+            category_key = "completed"
+        elif item.get("status") == "cancelled":
+            category_key = "cancelled"
+        else:
+            category_key = "reviewing"
+
+        plant_or_service = item.get("plant_name")
+        if not plant_or_service or plant_or_service == "—":
+            plant_or_service = (
+                item.get("service_title")
+                or item.get("problem")
+                or "—"
+            )
+
+        chart_entry = {
+            "number": str(item.get("number") or "—"),
+            "user_name": str(item.get("user_name") or "بدون نام"),
+            "plant_name": str(plant_or_service),
+            "status_label": str(
+                item.get("status_label") or item.get("status") or "—"
+            ),
+            "source_label": str(item.get("source_label") or "—"),
+        }
+
+        category = chart_category_by_key[category_key]
+        category["items"].append(chart_entry)
+        category["value"] += 1
+
+    queue_chart_data = chart_categories
+
+    if sum(category["value"] for category in queue_chart_data) != len(items):
+        raise RuntimeError("Queue chart categories do not match queue total")
+
     return templates.TemplateResponse(
         "visits.html",
         {
@@ -1201,6 +1569,7 @@ async def visits_list(
             "visit_counts": visit_counts,
             "booking_counts": booking_counts,
             "queue_metrics": queue_metrics,
+            "queue_chart_data": queue_chart_data,
             "queue_needs_schedule": queue_needs_schedule,
             "status_labels": STATUS_LABELS,
             "selected_status": status,
@@ -1239,6 +1608,8 @@ async def unified_visit_status(
             status_code=400,
             detail="Invalid visit status",
         )
+
+    appointment = None
 
     if kind == "diagnosis":
         obj = await session.get(Diagnosis, record_id)
@@ -1339,6 +1710,31 @@ async def unified_visit_status(
         booking.status = BookingStatus(status)
         await session.commit()
 
+    elif kind == "manual":
+        appointment = await session.get(VisitAppointment, record_id)
+
+        if (
+            appointment is None
+            or appointment.diagnosis_id is not None
+            or appointment.identification_id is not None
+            or appointment.source not in {"manual", "admin", "phone"}
+        ):
+            raise HTTPException(status_code=404, detail="Manual reservation not found")
+
+        manual_allowed = {item.value for item in AppointmentStatus}
+        if status not in manual_allowed:
+            raise HTTPException(status_code=400, detail="Invalid manual reservation status")
+
+        if status == AppointmentStatus.CANCELLED.value:
+            await cancel_appointment(
+                session=session,
+                appointment_id=appointment.id,
+            )
+        else:
+            appointment.status = AppointmentStatus(status)
+
+        await session.commit()
+
     else:
         raise HTTPException(
             status_code=400,
@@ -1353,10 +1749,14 @@ async def unified_visit_status(
                 "ok": True,
                 "kind": kind,
                 "record_id": record_id,
-                "appointment_id": appointment.id,
-                "start_at": appointment.start_at.isoformat(),
-                "end_at": appointment.end_at.isoformat(),
-                "status": "scheduled",
+                "appointment_id": appointment.id if appointment is not None else None,
+                "start_at": appointment.start_at.isoformat() if appointment is not None else None,
+                "end_at": appointment.end_at.isoformat() if appointment is not None else None,
+                "status": (
+                    appointment.status.value
+                    if appointment is not None and hasattr(appointment.status, "value")
+                    else status
+                ),
             }
         )
 
@@ -1421,6 +1821,7 @@ async def unified_visit_schedule(
                 if clean_note:
                     appointment.admin_note = clean_note
 
+            appointment.request_code = diagnosis.request_code or appointment.request_code
             diagnosis.visit_status = VisitStatus.SCHEDULED
             diagnosis.visit_scheduled_at = appointment.start_at
             if clean_note:
@@ -1526,6 +1927,7 @@ async def unified_visit_schedule(
                 appointment.blocked_until = blocked_until
                 appointment.admin_note = clean_note
 
+            appointment.request_code = identification.request_code or appointment.request_code
             identification.visit_status = VisitStatus.SCHEDULED
             identification.visit_scheduled_at = appointment.start_at
             if clean_note:
@@ -1732,6 +2134,7 @@ async def update_identification_visit(
                 appointment.blocked_until = blocked_until
                 appointment.admin_note = clean_note
 
+            appointment.request_code = identification.request_code or appointment.request_code
             identification.visit_scheduled_at = appointment.start_at
             identification.visit_status = VisitStatus.SCHEDULED
 

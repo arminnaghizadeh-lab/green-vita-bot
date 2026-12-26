@@ -796,3 +796,77 @@ body:has(.gv-contact-page) .gv-inner-page.gv-contact-page {
 }
 
 /* END GV CONTACT PAGE VIEWPORT FIXED BACKGROUND V1 */
+
+
+/* GV-CONTACT-PHONE-NUMBERS-FA-START */
+.gv-contact-phone-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 14px;
+    margin: 18px 0 20px;
+    direction: rtl;
+}
+
+.gv-contact-phone-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px 16px;
+    border: 1px solid rgba(198, 161, 91, .38);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .07);
+    color: #fff !important;
+    text-decoration: none !important;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.gv-contact-phone-label {
+    color: #D6B77D;
+    font-weight: 600;
+}
+
+.gv-contact-phone-link bdi {
+    color: #fff;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.gv-contact-phone-link:hover {
+    border-color: #C6A15B;
+    background: rgba(255, 255, 255, .12);
+}
+
+@media (max-width: 480px) {
+    .gv-contact-phone-link {
+        width: 100%;
+        max-width: 280px;
+    }
+}
+/* GV-CONTACT-PHONE-NUMBERS-FA-END */
+
+
+/* GV-CONTACT-MOBILE-TITLE-START */
+.gv-contact-mobile-break {
+    display: none !important;
+}
+
+@media (max-width: 767px) {
+    .gv-contact-mobile-break {
+        display: initial !important;
+    }
+
+    .gv-contact-title-prefix {
+        font-size: 75% !important;
+    }
+
+    .gv-contact-title-brand {
+        font-size: 130% !important;
+    }
+}
+/* GV-CONTACT-MOBILE-TITLE-END */

@@ -5724,3 +5724,179 @@ html body .gv-bot-promo > .gv-bot-bottom-edge::after {
   z-index: 1 !important;
 }
 /* END GV BOT BOTTOM EDGE HEADER EFFECT V1 */
+
+
+/* Green Vita floating contact transparent video */
+.gv-contact-float-wrap .gv-whatsapp-float {
+    background: transparent !important;
+    overflow: hidden !important;
+}
+
+.gv-contact-float-wrap .gv-whatsapp-float video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    background: transparent;
+}
+
+/* Green Vita floating video - standalone clickable button */
+.gv-contact-float-wrap .gv-whatsapp-float {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none;
+    padding: 0 !important;
+    overflow: visible !important;
+    cursor: pointer !important;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.gv-contact-float-wrap .gv-whatsapp-float video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain !important;
+    object-position: center;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    pointer-events: none;
+}
+
+
+
+/* Green Vita floating animated WebP button */
+.gv-contact-float-wrap .gv-whatsapp-float {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border-radius: 0 !important;
+    cursor: pointer !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+}
+
+.gv-contact-float-wrap .gv-whatsapp-float img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain !important;
+    object-position: center;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+
+/* Green Vita - glass speech cloud: corrected positioning */
+.gv-contact-float-wrap .gv-contact-popup {
+    position: absolute;
+    left: 0;
+    right: auto;
+    bottom: calc(100% - 10px);
+    transform: none;
+    translate: 0 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 166px;
+    max-width: calc(100vw - 42px);
+    min-height: 76px;
+    padding: 15px 19px 17px;
+
+    border: 1.5px solid rgba(255,255,255,.82);
+    border-radius: 30px 30px 30px 12px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.82) 0%,
+        rgba(255,255,255,.48) 48%,
+        rgba(225,239,225,.38) 100%
+    );
+
+    color: #28583b;
+    box-shadow:
+        inset 2px 3px 8px rgba(255,255,255,.75),
+        inset -2px -3px 8px rgba(255,255,255,.18),
+        0 8px 22px rgba(27,55,35,.18);
+
+    backdrop-filter: blur(13px) saturate(145%);
+    -webkit-backdrop-filter: blur(13px) saturate(145%);
+
+    font-family: inherit;
+    line-height: 1.55;
+    white-space: nowrap;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    z-index: 10002;
+
+    animation: gvContactPopupFloat 2.5s ease-in-out infinite;
+}
+
+.gv-contact-float-wrap .gv-contact-popup::after {
+    content: "";
+    position: absolute;
+    left: 22px;
+    bottom: -8px;
+    width: 23px;
+    height: 20px;
+
+    background: rgba(239,247,239,.68);
+    border-left: 1.5px solid rgba(255,255,255,.82);
+    border-bottom: 1.5px solid rgba(255,255,255,.78);
+    border-radius: 3px 3px 5px 17px;
+
+    transform: rotate(-24deg) skew(-12deg);
+    z-index: -1;
+}
+
+.gv-contact-float-wrap .gv-contact-popup span {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gv-contact-float-wrap .gv-contact-popup strong {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+@keyframes gvContactPopupFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -3px; }
+}
+
+@media (max-width: 620px) {
+    .gv-contact-float-wrap .gv-contact-popup {
+        min-width: 0;
+        width: max-content;
+        max-width: calc(100vw - 42px);
+        min-height: 70px;
+        padding: 13px 15px 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gv-contact-float-wrap .gv-contact-popup {
+        animation: none;
+    }
+}

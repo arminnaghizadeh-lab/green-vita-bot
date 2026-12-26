@@ -33,7 +33,9 @@ self.addEventListener("push", event => {
         silent: false,
         renotify: true,
         sound: "/static/notification.wav",
-        tag: "green-vita-visit",
+        tag: (data.url || "").startsWith("/admin/support-chat")
+          ? "green-vita-support-chat"
+          : "green-vita-visit",
         data: { url: data.url || "/visits" }
       }
     );

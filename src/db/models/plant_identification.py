@@ -68,6 +68,10 @@ class PlantIdentification(Base, TimestampMixin):
     ai_provider: Mapped[str] = mapped_column(String(32), nullable=False)
     raw_response: Mapped[str | None] = mapped_column(Text, nullable=True)
 
+    request_code: Mapped[str | None] = mapped_column(
+        String(20), nullable=True, index=True, unique=True
+    )
+
     expert_visit_requested: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # کانال ثبت درخواست ویزیت

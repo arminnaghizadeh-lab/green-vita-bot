@@ -598,6 +598,40 @@
   }
 }
 </style>
+
+<style id="GV_DASHBOARD_OVERVIEW_DARK_PREVIEW_V1">
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-panel {
+  background:#17251d!important;
+  color:#edf5ef!important;
+  border:1px solid #354c3c!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.25)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-panel-head h2 {
+  color:#f1f7f2!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-panel-head p {
+  color:#b6c8ba!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-overview-card {
+  background:#22352a!important;
+  color:#f1f7f2!important;
+  border:1px solid #405b48!important;
+  box-shadow:none!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-overview-card span {
+  color:#bfd0c2!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-overview-card strong {
+  color:#d7edc1!important;
+}
+</style>
+
+
+<style id="GV_DASHBOARD_ROOT_BACKGROUND_DARK_V1">
+html[data-gv-theme="dark"] {
+    background-color: #111a15 !important;
+}
+</style>
 </head>
 <body class="gv-dashboard rv-layout">
 {% include "partials/admin-topbar.html" %}
@@ -643,6 +677,21 @@
 
     </section>
 
+    <div
+        id="gv-command-alert"
+        class="gv-command-alert"
+        role="status"
+        aria-live="polite"
+    >
+        <strong id="gv-command-alert-text"></strong>
+    </div>
+
+    <div
+        id="gv-command-load-error"
+        class="gv-command-empty"
+        role="alert"
+        hidden
+    ></div>
 
     <section class="gv-command-summary">
 
@@ -666,9 +715,7 @@
 
     </section>
 
-            </section>
 
-        </section>
 
 {% include "partials/dashboard-home-widgets.html" %}
 
@@ -676,10 +723,7 @@
 
         
 
-    </main>
-</div>
 
-    </div>
 
 
         <div
@@ -690,7 +734,6 @@
             
         </div>
 
-    </section>
 
     
 
@@ -1263,10 +1306,15 @@
         const box = $("gv-command-alert");
         const text = $("gv-command-alert-text");
 
-        if (newCount > 0) {
+        // Older or customized dashboard layouts may omit this optional alert.
+        if (!box || !text) return;
+
+        const count = Math.max(0, Number(newCount) || 0);
+
+        if (count > 0) {
             text.textContent =
                 "🔔 " +
-                Number(newCount).toLocaleString("fa-IR") +
+                count.toLocaleString("fa-IR") +
                 " درخواست ویزیت جدید و بازنشده دارید.";
 
             box.classList.add("show");
@@ -1277,6 +1325,8 @@
     }
 
     async function load() {
+        const errorBox = $("gv-command-load-error");
+
         try {
             weekStart = startOfPersianWeek(new Date());
 
@@ -1292,16 +1342,22 @@
             renderOverview(data, newCount);
             renderAlert(newCount);
 
+            if (errorBox) {
+                errorBox.hidden = true;
+                errorBox.textContent = "";
+            }
+
         } catch (error) {
             console.error(
                 "Green Vita command center:",
                 error
             );
 
-            $("gv-command-today-events").innerHTML =
-                '<div class="gv-command-empty">' +
-                'خطا در دریافت برنامه امروز.' +
-                '</div>';
+            if (errorBox) {
+                errorBox.textContent =
+                    "خطا در دریافت اطلاعات داشبورد. اتصال شبکه را بررسی کنید و صفحه را تازه‌سازی کنید.";
+                errorBox.hidden = false;
+            }
         }
     }
 
@@ -1378,7 +1434,7 @@
 
 <script>
 if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/sw.js?v=3", {
+    navigator.serviceWorker.register("/sw.js?v=4", {
         scope: "/"
     }).then(function (registration) {
         console.log("Green Vita Service Worker registered:", registration.scope);
@@ -1480,7 +1536,7 @@ if ("serviceWorker" in navigator) {
   }
 
   async function getRegistration() {
-    return await navigator.serviceWorker.register("/sw.js?v=3", {scope: "/"});
+    return await navigator.serviceWorker.register("/sw.js?v=4", {scope: "/"});
   }
 
   async function syncPushState() {
@@ -1578,5 +1634,7 @@ if ("serviceWorker" in navigator) {
 </script>
 
 
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
 </body>
 </html>

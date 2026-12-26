@@ -144,8 +144,16 @@ const localDate = () => {
     .toISOString().slice(0, 10);
 };
 
+const normalizeNumericInput = value => String(value ?? '')
+  .replace(/[۰-۹٠-٩]/g, ch => {
+    const fa = '۰۱۲۳۴۵۶۷۸۹', ar = '٠١٢٣٤٥٦٧٨٩';
+    const i = fa.indexOf(ch);
+    return String(i >= 0 ? i : ar.indexOf(ch));
+  })
+  .replace(/٫/g, '.');
+
 const number = value => {
-  const n = Number(String(value || '').replace(/[,\s٬،]/g, ''));
+  const n = Number(normalizeNumericInput(value).replace(/[ ,\s٬،]/g, ''));
   return Number.isFinite(n) ? n : 0;
 };
 
@@ -193,7 +201,8 @@ function renderLines(invoice) {
 
     const qtyCell = document.createElement('td');
     const qtyInput = document.createElement('input');
-    qtyInput.type = 'number';
+    qtyInput.type = 'text';
+    qtyInput.inputMode = 'decimal';
     qtyInput.className = 'gv-return-qty';
     qtyInput.min = '0';
     qtyInput.max = String(line.available);
@@ -292,9 +301,18 @@ submit.addEventListener('click', async () => {
 
   for (const row of rows) {
     const qtyInput = row.querySelector('.gv-return-qty');
-    const quantity = number(qtyInput.value);
+    const rawQuantity = String(qtyInput.value ?? '').trim();
 
-    if (quantity <= 0) continue;
+    // ردیف خالی یعنی این قلم از فاکتور اصلی برگشت نمی‌خورد.
+    if (!rawQuantity) continue;
+
+    const quantity = number(rawQuantity);
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      showMessage('مقدار برگشتی باید عددی معتبر و بیشتر از صفر باشد.', 'error');
+      qtyInput.focus();
+      return;
+    }
 
     if (quantity > number(row.dataset.available)) {
       showMessage('تعداد برگشتی از مانده قابل برگشت بیشتر است.', 'error');
@@ -306,7 +324,7 @@ submit.addEventListener('click', async () => {
 
     lines.push({
       reference_line_no: Number(row.dataset.lineNo),
-      quantity: qtyInput.value,
+      quantity: normalizeNumericInput(qtyInput.value),
       condition: row.querySelector('select').value
     });
   }
@@ -368,5 +386,7 @@ loadInvoices().catch(error => {
 })();
 </script>
     <script src="/static/js/gv-jalali-date-picker.js?v=1"></script>
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
 </body>
 </html>

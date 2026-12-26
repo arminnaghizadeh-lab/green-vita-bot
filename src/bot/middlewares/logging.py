@@ -7,6 +7,7 @@ Middlewares for the Telegram bot.
 """
 
 from collections.abc import Awaitable, Callable
+from datetime import datetime, timezone
 from typing import Any
 
 from aiogram import BaseMiddleware
@@ -15,6 +16,7 @@ from aiogram.types import TelegramObject, Update
 from src.core.exceptions import GreenVitaError
 from src.core.logging import get_logger
 from src.db.session import AsyncSessionLocal
+from src.repositories.user_repository import UserRepository
 
 logger = get_logger("bot.middleware")
 
@@ -70,6 +72,34 @@ class DBSessionMiddleware(BaseMiddleware):
         data: dict[str, Any],
     ) -> Any:
         async with AsyncSessionLocal() as session:
+            # Track actual Telegram messages and user interactions.
+            if isinstance(event, Update):
+                actor = None
+
+                for field_name in (
+                    "message",
+                    "edited_message",
+                    "callback_query",
+                    "inline_query",
+                    "chosen_inline_result",
+                ):
+                    update_part = getattr(event, field_name, None)
+                    if update_part is not None:
+                        actor = getattr(update_part, "from_user", None)
+                        if actor is not None:
+                            break
+
+                if actor is not None:
+                    user_repo = UserRepository(session)
+                    user, _ = await user_repo.get_or_create(
+                        telegram_id=actor.id,
+                        username=actor.username,
+                        first_name=actor.first_name,
+                        last_name=actor.last_name,
+                        language_code=actor.language_code,
+                    )
+                    user.last_activity_at = datetime.now(timezone.utc)
+
             data["session"] = session
             try:
                 result = await handler(event, data)

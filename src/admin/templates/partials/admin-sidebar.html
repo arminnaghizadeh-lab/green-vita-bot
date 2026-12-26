@@ -1,3 +1,30 @@
+<!-- GV GLOBAL THEME PRELOAD V1 -->
+<script id="gv-theme-preload-v1">
+(function () {
+  const key = "gv-admin-theme-mode-v1";
+  let mode = "system";
+
+  try {
+    const saved = localStorage.getItem(key);
+    if (["system", "light", "dark"].includes(saved)) mode = saved;
+  } catch (_) {}
+
+  let resolved = mode;
+  if (mode === "system") {
+    resolved = window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark" : "light";
+  }
+
+  const root = document.documentElement;
+  root.setAttribute("data-gv-theme", resolved);
+  root.setAttribute("data-theme", resolved);
+  root.style.colorScheme = resolved;
+
+  if (document.body) document.body.classList.add("gv-theme-enabled");
+})();
+</script>
+<link rel="stylesheet" href="/static/css/gv-theme-system.css?v=12">
 <aside class="gv-admin-sidebar" id="gv-mobile-sidebar">
 
     <div class="gv-admin-sidebar-brand">
@@ -8,84 +35,780 @@
         </div>
     </div>
 
-    <nav class="gv-admin-sidebar-nav" aria-label="منوی پنل مدیریت">
 
-        <a
-            href="/dashboard/"
-            class="{% if request.url.path.startswith('/dashboard') %}active{% endif %}"
-        >
-            <span>🏠</span>
-            <span>داشبورد</span>
-        </a>
+<style id="gv-admin-sitemap-nav-v1">
+/* GV ADMIN MENU - FIXED MAIN NAV + DESKTOP FLYOUT */
 
-        <a
-            href="/visits"
-            class="{% if request.url.path.startswith('/visits') %}active{% endif %}"
-        >
-            <span class="gv-sidebar-icon">🩺</span>
-            <span class="gv-sidebar-label">درخواست‌های ویزیت</span>
-            <span
-                id="gv-unscheduled-visits-badge"
-                class="gv-unscheduled-visits-badge"
-                hidden
-                aria-label="تعداد ویزیت‌های زمان‌بندی‌نشده"
-            >0</span>
-        </a>
+#gv-mobile-sidebar {
+  overflow: visible !important;
+}
 
-        <!-- GV FINANCE SIDEBAR LINK V1 -->
-        <a
-            href="/finance/"
-            class="{% if request.url.path.startswith('/finance') %}active{% endif %}"
-        >
-            <span>💼</span>
-            <span>مدیریت مالی و حسابداری</span>
-        </a>
+#gv-mobile-sidebar .gv-admin-sitemap-nav {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  padding: 16px 12px !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  scrollbar-width: none !important;
+}
 
-        <a
-            href="/account/admin/users/"
-            class="{% if request.url.path.startswith('/account/admin/users') %}active{% endif %}"
-        >
-            <span>👥</span>
-            <span>مدیریت کاربران و مشتریان</span>
-        </a>
+#gv-mobile-sidebar .gv-admin-nav-group {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
 
-        <a
-            href="/admin/invoices"
-            class="{% if request.url.path.startswith('/admin/invoices') %}active{% endif %}"
-        >
-            <span>🧾</span>
-            <span>صدور و مدیریت فاکتور</span>
-        </a>
+/* Exact original desktop button dimensions */
+#gv-mobile-sidebar .gv-admin-nav-group > summary {
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+  gap: 9px !important;
+  border-radius: 14px !important;
+  color: rgba(255,255,255,.76) !important;
+  border: 1px solid transparent !important;
+  font: inherit !important;
+  cursor: pointer !important;
+  list-style: none !important;
+  transition: background .18s ease, color .18s ease,
+              transform .18s ease, border-color .18s ease !important;
+}
 
-        <a
-            href="/reservations"
-            class="{% if request.url.path.startswith('/reservations') %}active{% endif %}"
-        >
-            <span>🗓</span>
-            <span>مدیریت رزروهای سایت</span>
-        </a>
+#gv-mobile-sidebar .gv-admin-nav-group > summary::-webkit-details-marker {
+  display: none !important;
+}
 
-        <a
-            href="/contactus/"
-            class="{% if request.url.path.startswith('/contactus') %}active{% endif %}"
-        >
-            <span>📊</span>
-            <span>آمار Smart Bio</span>
-        </a>
+#gv-mobile-sidebar .gv-admin-nav-group > summary::after {
+  content: "⌄";
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  transition: transform .18s ease;
+}
 
-        <a
-            href="/"
-            target="_blank"
-            rel="noopener"
-        >
-            <span>🌐</span>
-            <span>مشاهده صفحه عمومی</span>
-        </a>
+#gv-mobile-sidebar .gv-admin-nav-group[open] {
+  z-index: 1200 !important;
+}
 
-    </nav>
+#gv-mobile-sidebar .gv-admin-nav-group[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+#gv-mobile-sidebar .gv-admin-nav-group > summary:hover {
+  background: rgba(139,197,61,.10) !important;
+  border-color: rgba(139,197,61,.14) !important;
+  color: #fff !important;
+  transform: translateX(-2px) !important;
+}
+
+#gv-mobile-sidebar .gv-admin-nav-group.is-current > summary {
+  background: linear-gradient(135deg, rgba(139,197,61,.20),
+              rgba(200,169,107,.08)) !important;
+  border-color: rgba(200,169,107,.24) !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 0 var(--gv-green),
+              0 8px 22px rgba(0,0,0,.10) !important;
+}
+
+#gv-mobile-sidebar .gv-admin-nav-group > summary > span:first-child {
+  min-width: 30px !important;
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  background: rgba(255,255,255,.055) !important;
+  font-size: 1rem !important;
+}
+
+#gv-mobile-sidebar .gv-admin-nav-group > summary > span:nth-child(2) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Desktop: submenu floats left of the sidebar and does not
+   increase the height of the main navigation. */
+@media (min-width: 769px) {
+  #gv-mobile-sidebar .gv-admin-nav-subnav {
+    display: none !important;
+    position: absolute !important;
+    top: 0;
+    inset-inline-end: calc(100% + 10px);
+    width: 320px;
+    max-width: calc(100vw - 280px);
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid rgba(200,169,107,.25);
+    border-radius: 15px;
+    background: linear-gradient(180deg, #06301A, #021408);
+    box-shadow: 0 16px 42px rgba(0,0,0,.25);
+    z-index: 1300;
+    overflow: visible !important;
+  }
+
+  #gv-mobile-sidebar .gv-admin-nav-group[open] > .gv-admin-nav-subnav {
+    display: flex !important;
+  }
+
+  #gv-mobile-sidebar .gv-admin-nav-subnav a {
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 10px 12px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  #gv-mobile-sidebar .gv-admin-nav-disabled {
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 10px 12px !important;
+    line-height: 1.6 !important;
+  }
+}
+
+/* Mobile keeps the familiar inline accordion layout. */
+@media (max-width: 768px) {
+  #gv-mobile-sidebar .gv-admin-sitemap-nav {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #gv-mobile-sidebar .gv-admin-nav-subnav {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 8px 8px;
+  }
+
+  #gv-mobile-sidebar .gv-admin-nav-group[open] > .gv-admin-nav-subnav {
+    display: flex;
+  }
+
+  #gv-mobile-sidebar .gv-admin-nav-subnav a {
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 10px 12px !important;
+    white-space: normal !important;
+  }
+}
+
+
+/* GV SUBMENU: INLINE UNDER ITS MAIN ITEM */
+#gv-mobile-sidebar .gv-admin-nav-group > .gv-admin-nav-subnav {
+  display: none !important;
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 4px 0 8px !important;
+  padding: 5px 8px 8px !important;
+  border: 0 !important;
+  border-inline-start: 2px solid rgba(139,197,61,.38) !important;
+  border-radius: 0 10px 10px 0 !important;
+  background: rgba(255,255,255,.035) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+#gv-mobile-sidebar .gv-admin-nav-group[open] > .gv-admin-nav-subnav {
+  display: flex !important;
+}
+/* END INLINE SUBMENU */
+
+
+/* GV SUBMENU ACTIVE COLOR FIX */
+#gv-mobile-sidebar .gv-admin-sitemap-nav .gv-admin-nav-subnav a.active {
+  color: #fff !important;
+  background: linear-gradient(135deg,
+    rgba(139,197,61,.20),
+    rgba(200,169,107,.08)) !important;
+  border: 1px solid rgba(200,169,107,.24) !important;
+  box-shadow:
+    inset 3px 0 0 var(--gv-green),
+    0 8px 22px rgba(0,0,0,.10) !important;
+}
+/* END GV SUBMENU ACTIVE COLOR FIX */
+
+
+/* GV SUBMENU INACTIVE RESET */
+#gv-mobile-sidebar .gv-admin-sitemap-nav .gv-admin-nav-subnav a:not(.active) {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: rgba(255,255,255,.76) !important;
+}
+
+#gv-mobile-sidebar .gv-admin-sitemap-nav .gv-admin-nav-subnav a:not(.active):hover {
+  background: rgba(139,197,61,.10) !important;
+  border-color: rgba(139,197,61,.14) !important;
+  color: #fff !important;
+}
+/* END GV SUBMENU INACTIVE RESET */
+
+
+/* GV SIDEBAR MENU SCROLL */
+@media (min-width: 901px) {
+  #gv-mobile-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    min-height: 0 !important;
+  }
+
+  #gv-mobile-sidebar .gv-admin-sidebar-brand {
+    flex: 0 0 auto !important;
+  }
+
+  #gv-mobile-sidebar .gv-admin-sitemap-nav {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(200,169,107,.55) rgba(255,255,255,.04);
+    padding-bottom: 18px !important;
+  }
+
+  #gv-mobile-sidebar .gv-admin-sitemap-nav::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  #gv-mobile-sidebar .gv-admin-sitemap-nav::-webkit-scrollbar-thumb {
+    background: rgba(200,169,107,.55);
+    border-radius: 8px;
+  }
+}
+/* END GV SIDEBAR MENU SCROLL */
+
+/* END GV ADMIN MENU */
+</style>
+
+<nav class="gv-admin-sidebar-nav gv-admin-sitemap-nav" aria-label="نقشه سایت پنل مدیریت">
+
+  <!-- 1. Dashboard -->
+  <a href="/dashboard/"
+     class="{% if request.url.path.startswith('/dashboard') %}active{% endif %}">
+    <span>🏠</span><span>داشبورد</span>
+  </a>
+
+  <!-- 2. Services and appointments -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group
+    {% if request.url.path.startswith('/reservations') or request.url.path.startswith('/visits') or (request.url.path.startswith('/finance/inventory') and request.query_params.get('view') == 'services') %}is-current{% endif %}"
+    {% if request.url.path.startswith('/reservations') or request.url.path.startswith('/visits') or (request.url.path.startswith('/finance/inventory') and request.query_params.get('view') == 'services') %}open{% endif %}>
+    <summary><span>🩺</span><span>خدمات و نوبت‌دهی</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <a href="/reservations"
+         class="{% if request.url.path.startswith('/reservations') %}active{% endif %}">
+        <span>🗓</span><span>رزروها و درخواست‌های سایت</span>
+      </a>
+      <a href="/visits"
+         class="{% if request.url.path.startswith('/visits') %}active{% endif %}">
+        <span>📅</span><span>تقویم و ظرفیت ویزیت</span>
+        <span id="gv-unscheduled-visits-badge"
+              class="gv-unscheduled-visits-badge"
+              hidden
+              aria-label="تعداد ویزیت‌های زمان‌بندی‌نشده">0</span>
+      </a>
+      <a href="/finance/inventory/?view=services"
+         class="{% if request.url.path.startswith('/finance/inventory') and request.query_params.get('view') == 'services' %}active{% endif %}">
+        <span>🌿</span><span>خدمات و تعرفه‌های ثبت‌شده</span>
+      </a>
+    </div>
+  </details>
+
+  <!-- 3. People and counterparties -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group
+    {% if request.url.path.startswith('/account/admin/users') or request.url.path.startswith('/account/admin/customer-links') or request.url.path.startswith('/account/admin/password-reset') %}is-current{% endif %}"
+    {% if request.url.path.startswith('/account/admin/users') or request.url.path.startswith('/account/admin/customer-links') or request.url.path.startswith('/account/admin/password-reset') %}open{% endif %}>
+    <summary><span>👥</span><span>اشخاص و طرف‌حساب‌ها</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <div class="gv-admin-nav-disabled">
+        <span>🗂️</span><span>پرونده یکپارچه همه اشخاص</span>
+        <small>در توسعه</small>
+      </div>
+      <a href="/account/admin/users/"
+         class="{% if request.url.path.startswith('/account/admin/users') and request.query_params.get('tab') != 'reset' %}active{% endif %}">
+        <span>👤</span><span>مشتریان، اعضای سایت و کاربران پیام‌رسان</span>
+      </a>
+      <a href="/account/admin/customer-links/"
+         class="{% if request.url.path.startswith('/account/admin/customer-links') %}active{% endif %}">
+        <span>🔗</span><span>اتصال حساب سایت به مشتری فاکتور</span>
+      </a>
+      <a href="/account/admin/users/?tab=reset"
+         class="{% if request.url.path.startswith('/account/admin/users') and request.query_params.get('tab') == 'reset' %}active{% endif %}">
+        <span>🔐</span><span>بازنشانی رمز حساب‌های سایت</span>
+      </a>
+      <div class="gv-admin-nav-disabled">
+        <span>🏢</span><span>دفتر مستقل تأمین‌کنندگان و اشخاص حقوقی</span>
+        <small>در توسعه</small>
+      </div>
+    </div>
+  </details>
+
+  <!-- 4. Finance and accounting -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group
+    {% if request.url.path.startswith('/admin/invoices') or (request.url.path.startswith('/finance') and not request.url.path.startswith('/finance/inventory') and not request.url.path.startswith('/finance/master-data')) %}is-current{% endif %}"
+    {% if request.url.path.startswith('/admin/invoices') or (request.url.path.startswith('/finance') and not request.url.path.startswith('/finance/inventory') and not request.url.path.startswith('/finance/master-data')) %}open{% endif %}>
+    <summary><span>💼</span><span>مالی و حسابداری</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <a href="/finance/"
+         class="{% if request.url.path.rstrip('/') == '/finance' %}active{% endif %}">
+        <span>📊</span><span>نمای کلی مالی</span>
+      </a>
+      <a href="/admin/invoices"
+         class="{% if request.url.path.startswith('/admin/invoices') and request.query_params.get('mode') != 'purchase' %}active{% endif %}">
+        <span>🧾</span><span>فاکتورهای فروش</span>
+      </a>
+      <a href="/finance/purchases/"
+         class="{% if request.url.path.startswith('/finance/purchases') or (request.url.path.startswith('/admin/invoices') and request.query_params.get('mode') == 'purchase') %}active{% endif %}">
+        <span>🛒</span><span>فاکتورهای خرید</span>
+      </a>
+      <a href="/finance/sales-returns/"
+         class="{% if request.url.path.startswith('/finance/sales-returns') %}active{% endif %}">
+        <span>↩️</span><span>برگشت از فروش</span>
+      </a>
+      <div class="gv-admin-nav-disabled">
+        <span>↪️</span><span>برگشت از خرید</span><small>در توسعه</small>
+      </div>
+      <a href="/finance/journal/new/"
+         class="{% if request.url.path.startswith('/finance/journal') %}active{% endif %}">
+        <span>📑</span><span>اسناد حسابداری</span>
+      </a>
+      <a href="/finance/general-ledger/"
+         class="{% if request.url.path.startswith('/finance/general-ledger') %}active{% endif %}">
+        <span>📚</span><span>دفتر کل</span>
+      </a>
+      <a href="/finance/subsidiary-ledger/"
+         class="{% if request.url.path.startswith('/finance/subsidiary-ledger') %}active{% endif %}">
+        <span>📒</span><span>دفتر معین و گردش طرف‌حساب</span>
+      </a>
+    </div>
+  </details>
+
+  <!-- 5. Products and inventory -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group
+    {% if (request.url.path.startswith('/finance/inventory') and request.query_params.get('view') != 'services') or request.url.path.startswith('/finance/master-data') %}is-current{% endif %}"
+    {% if (request.url.path.startswith('/finance/inventory') and request.query_params.get('view') != 'services') or request.url.path.startswith('/finance/master-data') %}open{% endif %}>
+    <summary><span>📦</span><span>کالا و انبار</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <a href="/finance/inventory/"
+         class="{% if request.url.path.startswith('/finance/inventory') and request.query_params.get('view') != 'services' %}active{% endif %}">
+        <span>🏬</span><span>موجودی و انبارها</span>
+      </a>
+      <a href="/finance/master-data/"
+         class="{% if request.url.path.startswith('/finance/master-data') %}active{% endif %}">
+        <span>🗃️</span><span>اطلاعات پایه کالاها و انبارها</span>
+      </a>
+    </div>
+  </details>
+
+  <!-- 6. Bot and communication -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group
+    {% if request.url.path.startswith('/contactus') or request.url.path.startswith('/admin/support-chat') %}is-current{% endif %}"
+    {% if request.url.path.startswith('/contactus') or request.url.path.startswith('/admin/support-chat') %}open{% endif %}>
+    <summary><span>💬</span><span>ارتباطات و ربات</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <a href="/contactus/"
+         class="{% if request.url.path.startswith('/contactus') %}active{% endif %}">
+        <span>📈</span><span>آمار و ارجاع‌های Smart Bio</span>
+      </a>
+      <a href="/admin/support-chat/"
+         class="{% if request.url.path.startswith('/admin/support-chat') %}active{% endif %}">
+        <span>💬</span><span>گفتگوی آنلاین مشتریان</span>
+        <span id="gv-support-chat-unread-badge"
+              class="gv-unscheduled-visits-badge"
+              hidden
+              aria-label="تعداد پیام‌های خوانده‌نشده">۰</span>
+      </a>
+      <div class="gv-admin-nav-disabled">
+        <span>🤖</span><span>مدیریت کاربران و تعاملات ربات بله</span>
+        <small>در توسعه</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>🧠</span><span>مرکز ابزارهای هوشمند</span>
+        <small>در توسعه</small>
+      </div>
+    </div>
+  </details>
+
+  <!-- 7. Website management -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group">
+    <summary><span>🌐</span><span>مدیریت وب‌سایت</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <a href="/" target="_blank" rel="noopener">
+        <span>↗️</span><span>مشاهده سایت عمومی</span>
+      </a>
+      <div class="gv-admin-nav-disabled">
+        <span>📄</span><span>مدیریت صفحات</span><small>در توسعه</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>✍️</span><span>مقالات و وبلاگ</span><small>در توسعه</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>🖼️</span><span>تصاویر و فایل‌ها</span><small>در توسعه</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>🏷️</span><span>خدمات و تعرفه‌های نمایشی سایت</span>
+        <small>در توسعه</small>
+      </div>
+    </div>
+  </details>
+
+  <!-- 8. Admin users and permissions -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group">
+    <summary><span>🛡️</span><span>مدیریت کاربران و دسترسی</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <div class="gv-admin-nav-disabled">
+        <span>👨‍💼</span><span>مدیران پنل</span><small>در توسعه</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>🔑</span><span>نقش‌ها و سطح دسترسی</span><small>در توسعه</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>🧾</span><span>گزارش ورود مدیران</span><small>در توسعه</small>
+      </div>
+    </div>
+  </details>
+
+  <!-- 9. System settings -->
+  <details name="gv-admin-sitemap" class="gv-admin-nav-group">
+    <summary><span>⚙️</span><span>تنظیمات سیستم</span></summary>
+    <div class="gv-admin-nav-subnav">
+      <div class="gv-admin-nav-disabled">
+        <span>🎨</span><span>پوسته و ظاهر پنل</span>
+        <small>از سربرگ</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>⚙️</span><span>تنظیمات عمومی</span><small>در توسعه</small>
+      </div>
+      <div class="gv-admin-nav-disabled">
+        <span>🔌</span><span>تنظیمات ارتباطی و فنی</span>
+        <small>در توسعه</small>
+      </div>
+    </div>
+  </details>
+
+</nav>
+
+<script id="gv-admin-sitemap-accordion-v1">
+(function () {
+  const sidebar = document.getElementById("gv-mobile-sidebar");
+  const nav = sidebar?.querySelector(".gv-admin-sitemap-nav");
+  if (!sidebar || !nav || nav.dataset.accordionReady === "1") return;
+
+  nav.dataset.accordionReady = "1";
+  const groups = Array.from(nav.querySelectorAll("details.gv-admin-nav-group"));
+
+  function closeOthers(keep) {
+    groups.forEach(group => {
+      if (group !== keep) group.open = false;
+    });
+  }
+
+  function positionFlyout(group) {
+    if (!group.open || window.innerWidth < 769) return;
+    const panel = group.querySelector(":scope > .gv-admin-nav-subnav");
+    if (!panel) return;
+
+    panel.style.top = "0px";
+    requestAnimationFrame(() => {
+      const row = group.getBoundingClientRect();
+      const height = panel.getBoundingClientRect().height;
+      const maxTop = Math.max(12, window.innerHeight - height - 12);
+      const targetTop = Math.max(12, Math.min(row.top, maxTop));
+      panel.style.top = (targetTop - row.top) + "px";
+    });
+  }
+
+  nav.addEventListener("click", event => {
+    const summary = event.target.closest("summary");
+    if (!summary || !nav.contains(summary)) return;
+    const current = summary.closest("details.gv-admin-nav-group");
+    if (current) closeOthers(current);
+  });
+
+  groups.forEach(group => {
+    group.addEventListener("toggle", () => {
+      if (!group.open) return;
+      closeOthers(group);
+      positionFlyout(group);
+    });
+  });
+
+  document.addEventListener("pointerdown", event => {
+    if (!sidebar.contains(event.target)) closeOthers(null);
+  }, true);
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeOthers(null);
+  });
+
+  window.addEventListener("resize", () => {
+    const opened = groups.find(group => group.open);
+    if (opened) positionFlyout(opened);
+  });
+
+  const opened = groups.filter(group => group.open);
+  if (opened.length > 1) closeOthers(opened[opened.length - 1]);
+  if (opened.length) positionFlyout(opened[opened.length - 1]);
+})();
+</script>
+
 
 </aside>
 
+
+
+<!-- GV GLOBAL THEME SETTINGS V1 -->
+<dialog id="gv-theme-settings-dialog" class="gv-theme-settings-dialog" aria-labelledby="gv-theme-settings-title">
+  <div class="gv-theme-dialog-content">
+    <div class="gv-theme-dialog-heading">
+      <h3 id="gv-theme-settings-title">تنظیمات ظاهری پنل</h3>
+      <button type="button" class="gv-theme-close" data-gv-theme-close aria-label="بستن">×</button>
+    </div>
+
+    <p class="gv-theme-dialog-note">
+      برای تغییر سریع حالت روشن و تاریک از کلید کنار دکمه خروج استفاده کنید.
+      برای پیروی از تنظیمات دستگاه، گزینه زیر را انتخاب و ذخیره کنید.
+    </p>
+
+    <button
+      type="button"
+      id="gv-theme-system-mode"
+      class="gv-theme-system-mode"
+    >مطابق تنظیمات دستگاه</button>
+
+    <input type="hidden" id="gv-theme-mode-select" value="system">
+
+    <p class="gv-theme-dialog-note">
+      انتخاب شما در همین مرورگر ذخیره می‌شود و در صفحات مختلف پنل حفظ خواهد شد.
+    </p>
+
+    <div class="gv-theme-dialog-actions">
+      <button type="button" id="gv-theme-apply" class="gv-theme-apply">ذخیره و اعمال</button>
+      <button type="button" class="gv-theme-close" data-gv-theme-close>بستن</button>
+    </div>
+  </div>
+</dialog>
+
+<script id="gv-theme-settings-control-v1">
+(function () {
+  function initThemeControls() {
+      if (window.__gvThemeSettingsControlV1) return;
+  window.__gvThemeSettingsControlV1 = true;
+
+  const key = "gv-admin-theme-mode-v1";
+  const root = document.documentElement;
+  const dialog = document.getElementById("gv-theme-settings-dialog");
+  const opener = document.getElementById("gv-theme-settings-open");
+  const selector = document.getElementById("gv-theme-mode-select");
+  const applyButton = document.getElementById("gv-theme-apply");
+  const toggle = document.getElementById("gv-theme-mode-toggle");
+  const systemButton = document.getElementById("gv-theme-system-mode");
+  const modeLabel = document.getElementById("gv-theme-mode-label");
+  const switchSymbol = document.getElementById("gv-theme-switch-symbol");
+
+  function readMode() {
+    try {
+      const value = localStorage.getItem(key);
+      return ["system", "light", "dark"].includes(value) ? value : "system";
+    } catch (_) {
+      return "system";
+    }
+  }
+
+  function resolveMode(mode) {
+    if (mode !== "system") return mode;
+    return window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark" : "light";
+  }
+
+  function syncControls(mode) {
+    const resolved = resolveMode(mode);
+    const isDark = resolved === "dark";
+
+    if (selector) selector.value = mode;
+    if (toggle) toggle.dataset.mode = mode;
+    if (toggle) {
+      toggle.title = mode === "system"
+        ? "مطابق تنظیمات دستگاه"
+        : mode === "dark" ? "حالت تاریک" : "حالت روشن";
+    }
+
+    if (toggle) {
+      toggle.setAttribute("aria-checked", String(isDark));
+      toggle.setAttribute(
+        "aria-label",
+        isDark ? "حالت تاریک فعال است؛ تغییر به حالت روشن"
+               : "حالت روشن فعال است؛ تغییر به حالت تاریک"
+      );
+    }
+
+    if (modeLabel) {
+      modeLabel.textContent = isDark ? "حالت تاریک" : "حالت روشن";
+    }
+
+    if (switchSymbol) {
+      switchSymbol.textContent = mode === "system" ? "" : (isDark ? "☾" : "☼");
+    }
+
+    if (systemButton) {
+      systemButton.classList.toggle("is-active", mode === "system");
+      systemButton.setAttribute(
+        "aria-pressed",
+        String(mode === "system")
+      );
+    }
+  }
+
+  function applyMode(mode, save) {
+    if (!["system", "light", "dark"].includes(mode)) mode = "system";
+
+    if (save) {
+      try {
+        localStorage.setItem(key, mode);
+      } catch (_) {}
+    }
+
+    const resolved = resolveMode(mode);
+
+    root.setAttribute("data-gv-theme", resolved);
+    root.setAttribute("data-theme", resolved);
+    root.style.colorScheme = resolved;
+    document.body?.classList.add("gv-theme-enabled");
+
+    syncControls(mode);
+    return resolved;
+  }
+
+  window.gvApplyAdminTheme = applyMode;
+  applyMode(readMode(), false);
+
+  opener?.addEventListener("click", () => {
+    if (!dialog) return;
+    syncControls(readMode());
+    dialog.showModal();
+  });
+
+
+  // GV THEME DOUBLE CLICK SYSTEM MODE FINAL V1
+  let themeClickCount = 0;
+  let themeClickTimer = null;
+
+  function showThemeToast(message) {
+    const toast = document.getElementById("ts");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.style.display = "block";
+    window.setTimeout(() => {
+      toast.style.display = "none";
+    }, 2300);
+  }
+
+  toggle?.addEventListener("click", () => {
+    themeClickCount++;
+
+    if (themeClickCount === 1) {
+      themeClickTimer = window.setTimeout(() => {
+        const current = resolveMode(readMode());
+        const next = current === "dark" ? "light" : "dark";
+        applyMode(next, true);
+        showThemeToast(
+          next === "dark" ? "حالت تاریک فعال شد." : "حالت روشن فعال شد."
+        );
+        themeClickCount = 0;
+      }, 320);
+    } else {
+      window.clearTimeout(themeClickTimer);
+      themeClickTimer = null;
+      themeClickCount = 0;
+      applyMode("system", true);
+      showThemeToast("مطابق تنظیمات دستگاه فعال شد.");
+    }
+  });
+  // END GV THEME DOUBLE CLICK SYSTEM MODE FINAL V1
+
+
+  systemButton?.addEventListener("click", () => {
+    syncControls("system");
+  });
+
+  applyButton?.addEventListener("click", () => {
+    const selected = selector?.value || "system";
+    const resolved = applyMode(selected, true);
+
+    if (dialog?.open) dialog.close();
+
+    const toast = document.getElementById("ts");
+    if (toast) {
+      toast.textContent = resolved === "dark"
+        ? "حالت تاریک فعال شد."
+        : "حالت روشن فعال شد.";
+      toast.style.display = "block";
+      window.setTimeout(() => {
+        toast.style.display = "none";
+      }, 2300);
+    }
+  });
+
+  document.querySelectorAll("[data-gv-theme-close]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (dialog?.open) dialog.close();
+    });
+  });
+
+  dialog?.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+  if (media) {
+    const followSystem = () => {
+      if (readMode() === "system") applyMode("system", false);
+    };
+
+    if (media.addEventListener) media.addEventListener("change", followSystem);
+    else if (media.addListener) media.addListener(followSystem);
+  }
+
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initThemeControls, { once: true });
+  } else {
+    initThemeControls();
+  }
+})();
+</script>
 
 <!-- GV_UNSCHEDULED_VISITS_BADGE -->
 <script>
@@ -143,3 +866,36 @@
 })();
 </script>
 
+
+<script id="gv-support-chat-unread-script">
+(() => {
+  const badge = document.getElementById("gv-support-chat-unread-badge");
+  if (!badge) return;
+
+  async function updateSupportChatBadge() {
+    try {
+      const response = await fetch(
+        "/api/admin/support-chat/conversations?status=open",
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {"Accept": "application/json"}
+        }
+      );
+      if (!response.ok) return;
+
+      const data = await response.json();
+      const count = Math.max(0, Number(data.unread_total || 0));
+
+      badge.textContent = count.toLocaleString("fa-IR");
+      badge.hidden = count === 0;
+      badge.title = count.toLocaleString("fa-IR") + " پیام خوانده‌نشده";
+    } catch (error) {
+      console.error("Green Vita support chat badge:", error);
+    }
+  }
+
+  updateSupportChatBadge();
+  setInterval(updateSupportChatBadge, 30000);
+})();
+</script>

@@ -84,18 +84,38 @@ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,1
 };
 $('#gv-date').value=localDate();
 
+const normalizeDigits=v=>String(v??'').replace(/[۰-۹٠-٩]/g,ch=>{
+const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';
+const i=fa.indexOf(ch);
+return String(i>=0?i:ar.indexOf(ch));
+}).replace(/٫/g,'.');
+const numericValue=v=>{
+const raw=normalizeDigits(String(v??'').replace(/٫/g,'.')).replace(/[,\s٬،]/g,'');
+return Number(raw);
+};
 const number=v=>{
-const n=Number(String(v||'').replace(/[,\s٬،]/g,''));
+const n=numericValue(v);
 return Number.isFinite(n)&&n>0?n:0;
 };
-const format=n=>new Intl.NumberFormat('fa-IR').format(Math.round(n||0));
+const gvRoundRial = value => {
+const n=Number(value)||0;
+return Math.sign(n)*Math.floor(Math.abs(n)/1000+0.5)*1000;
+};
+const formatDecimal=(value,scale=9)=>{
+const n=Number(value);
+if(!Number.isFinite(n)) return '0';
+let result=n.toFixed(scale);
+if(result.includes('.')) result=result.replace(/0+$/,'').replace(/\.$/,'');
+return result || '0';
+};
+const format=n=>new Intl.NumberFormat('fa-IR').format(gvRoundRial(n||0));
 
 function update(){
 let total=0;
 body.querySelectorAll('tr').forEach(row=>{
 const qty=number(row.querySelector('.gv-qty').value);
-const price=number(row.querySelector('.gv-price').value);
-const line=qty*price;
+const price=gvRoundRial(number(row.querySelector('.gv-price').value));
+const line=gvRoundRial(qty*price);
 row.querySelector('.gv-line-total').textContent=format(line);
 total+=line;
 });
@@ -106,12 +126,12 @@ function addRow(){
 const row=document.createElement('tr');
 row.innerHTML=`
 <td><select class="gv-product"><option value="">انتخاب کالا</option></select></td>
-<td><input class="gv-qty" type="number" min="0.001" step="0.001" value="1"></td>
-<td class="gv-unit">—</td>
+<td><input class="gv-qty" type="text" inputmode="decimal" min="0.000000001" step="0.000000001" value=""></td>
+<td><select class="gv-unit" aria-label="واحد خرید"><option value="">ابتدا کالا را انتخاب کن</option></select></td>
 <td>
   <select class="gv-warehouse" aria-label="انبار این ردیف"></select>
 </td>
-<td><input class="gv-price" type="number" min="0" step="1" placeholder="بهای واحد"></td>
+<td><input class="gv-price" type="text" inputmode="decimal" min="0" step="0.001" placeholder="بهای واحد"></td>
 <td class="gv-line-total">۰</td>
 <td><button type="button" class="gv-accounting-remove" title="حذف ردیف">×</button></td>`;
 const select=row.querySelector('.gv-product');
@@ -144,11 +164,74 @@ select.appendChild(option);
 
 select.addEventListener('change',()=>{
 const p=products.find(x=>String(x.id)===select.value);
-row.querySelector('.gv-unit').textContent=p?.unit||'—';
+const unitSelect=row.querySelector('.gv-unit');
+unitSelect.innerHTML='';
+row.querySelector('.gv-qty').value='';
+
+if(!p){
+  row.dataset.unitFactor='1';
+  row.querySelector('.gv-price').value='';
+  unitSelect.innerHTML='<option value="">ابتدا کالا را انتخاب کن</option>';
+  update();
+  return;
+}
+
+const options=Array.isArray(p.unit_options) && p.unit_options.length
+  ? p.unit_options
+  : [{code:p.unit_code||'',name:p.unit||'',factor_to_base:'1',is_base:true}];
+
+options.forEach(unit=>{
+  const option=document.createElement('option');
+  option.value=unit.code;
+  option.textContent=unit.name;
+  option.dataset.name=unit.name;
+  option.dataset.factor=String(unit.factor_to_base||'1');
+  option.dataset.base=unit.is_base?'true':'false';
+  unitSelect.appendChild(option);
+});
+
+const base=options.find(unit=>unit.is_base)||options[0];
+if(base){
+  unitSelect.value=base.code;
+  row.dataset.unitFactor=String(base.factor_to_base||'1');
+}
+row.querySelector('.gv-price').value=p ? String(gvRoundRial(number(p.purchase_price ?? '0'))) : '';
 update();
 });
+
+row.querySelector('.gv-unit').addEventListener('change',()=>{
+  const unitSelect=row.querySelector('.gv-unit');
+  const option=unitSelect.selectedOptions[0];
+  if(!option) return;
+
+  const oldFactor=Number(row.dataset.unitFactor||'1');
+  const newFactor=Number(option.dataset.factor||'1');
+  if(!(oldFactor>0) || !(newFactor>0)) return;
+
+  const qtyInput=row.querySelector('.gv-qty');
+  const priceInput=row.querySelector('.gv-price');
+  const oldQty=numericValue(qtyInput.value);
+  const oldPrice=numericValue(priceInput.value);
+
+  if(qtyInput.value.trim() && oldQty>0){
+    qtyInput.value=formatDecimal(oldQty*oldFactor/newFactor,9);
+  }
+  if(priceInput.value.trim() && oldPrice>=0){
+    priceInput.value=String(gvRoundRial(oldPrice*newFactor/oldFactor));
+  }
+
+  row.dataset.unitFactor=String(newFactor);
+  update();
+});
 row.querySelector('.gv-qty').addEventListener('input',update);
-row.querySelector('.gv-price').addEventListener('input',update);
+const purchasePriceInput = row.querySelector('.gv-price');
+purchasePriceInput.addEventListener('input',update);
+purchasePriceInput.addEventListener('blur',()=>{
+  if (purchasePriceInput.value.trim()) {
+    purchasePriceInput.value=String(gvRoundRial(number(purchasePriceInput.value)));
+  }
+  update();
+});
 row.querySelector('button').addEventListener('click',()=>{
 if(body.children.length>1){row.remove();update();}
 else message.textContent='فاکتور باید حداقل یک ردیف داشته باشد.';
@@ -171,7 +254,46 @@ addRow();
 }
 init().catch(e=>{message.textContent=e.message;message.className='gv-accounting-message error';});
 
-$('#gv-add-row').addEventListener('click',addRow);
+$('#gv-add-row').addEventListener('click', () => {
+  const rows = [...body.querySelectorAll('tr')];
+
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
+    const product = row.querySelector('.gv-product');
+    const qty = row.querySelector('.gv-qty');
+    const unit = row.querySelector('.gv-unit');
+    const price = row.querySelector('.gv-price');
+    const warehouse = row.querySelector('.gv-warehouse');
+
+    let target = null;
+    let error = '';
+
+    if (!product.value) {
+      target = product;
+      error = `کالای ردیف ${index + 1} را انتخاب کن.`;
+    } else if (!qty.value.trim() || number(qty.value) <= 0) {
+      target = qty;
+      error = `تعداد معتبر ردیف ${index + 1} را وارد کن.`;
+    } else if (!unit.value) {
+      target = unit;
+      error = `واحد کالای ردیف ${index + 1} را انتخاب کن.`;
+    } else if (!price.value.trim() || !rowPriceValid(price.value)) {
+      target = price;
+      error = `قیمت معتبر ردیف ${index + 1} را وارد کن.`;
+    } else if (!warehouse.value) {
+      target = warehouse;
+      error = `انبار ردیف ${index + 1} را انتخاب کن.`;
+    }
+
+    if (error) {
+      message.textContent = error;
+      target?.focus();
+      return;
+    }
+  }
+
+  addRow();
+});
 
 submit.addEventListener('click',async()=>{
 message.textContent='';
@@ -182,8 +304,10 @@ if(!window.gvGetISODate($('#gv-date'))){message.textContent='تاریخ خرید
 
 const lines=rows.map(row=>({
 product_id:Number(row.querySelector('.gv-product').value),
-quantity:row.querySelector('.gv-qty').value,
-unit_price:row.querySelector('.gv-price').value,
+quantity:normalizeDigits(row.querySelector('.gv-qty').value),
+unit_price:String(gvRoundRial(number(row.querySelector('.gv-price').value))),
+unit_code:row.querySelector('.gv-unit').value,
+unit:row.querySelector('.gv-unit').selectedOptions[0]?.dataset.name || '',
 warehouse:row.querySelector('.gv-warehouse').value
 }));
 
@@ -220,11 +344,13 @@ submit.textContent='ثبت قطعی خرید و ورود به انبار';
 });
 
 function rowPriceValid(v){
-const n=Number(String(v||'').replace(/[,\s٬،]/g,''));
+const n=numericValue(v);
 return Number.isFinite(n)&&n>=0;
 }
 })();
 </script>
     <script src="/static/js/gv-jalali-date-picker.js?v=1"></script>
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
 </body>
 </html>

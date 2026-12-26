@@ -1,0 +1,1068 @@
+{% extends "base.html" %}
+
+{% block title %}پشتیبانی آنلاین گرین ویتا{% endblock %}
+
+{% block content %}
+<style>
+.gv-support{direction:rtl;padding:22px;max-width:1450px;margin:auto}
+.gv-support h1{font-size:23px;color:#214a32;margin-bottom:6px}
+.gv-support .sub{color:#78877b;font-size:13px;margin-bottom:20px}
+.gv-support-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:17px}
+.gv-support-box{background:white;border:1px solid #e6ebe3;border-radius:17px;overflow:hidden;min-width:0}
+.gv-support-toolbar{padding:14px;border-bottom:1px solid #edf0e9}
+.gv-support-toolbar input,.gv-support-toolbar select{width:100%;padding:10px;border:1px solid #dfe7dc;border-radius:9px;margin-bottom:9px;font:inherit}
+.gv-support-list{max-height:690px;overflow:auto}
+.gv-support-item{display:block;width:100%;text-align:right;padding:14px;border:0;border-bottom:1px solid #edf0e9;background:white;cursor:pointer;font:inherit}
+.gv-support-item:hover,.gv-support-item.active{background:#f0f6ed}
+.gv-support-item strong{display:block;color:#294d35;font-size:14px}
+.gv-support-item small{display:block;color:#7b887c;font-size:11px;margin-top:5px}
+.gv-support-item p{margin:7px 0 0;color:#526357;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gv-support-count{float:left;background:#b33d36;color:white;border-radius:20px;padding:2px 8px;font-size:11px}
+.gv-support-chat-head{padding:15px 18px;border-bottom:1px solid #edf0e9;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gv-support-chat-head strong{color:#294d35}
+.gv-support-chat-head small{display:block;color:#7b887c;margin-top:5px}
+.gv-support-chat-head button,.gv-support-send{border:0;border-radius:9px;padding:10px 15px;background:#28583c;color:white;cursor:pointer;font:inherit}
+.gv-support-messages{height:490px;overflow:auto;padding:17px;background:#f8faf6;display:flex;flex-direction:column;gap:12px}
+.gv-support-msg{max-width:82%;background:white;border:1px solid #e7ece4;border-radius:13px;padding:11px 13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.gv-support-msg.admin{align-self:flex-end;background:#e8f2e7;border-color:#d6e5d2}
+.gv-support-msg.customer{align-self:flex-start}
+.gv-support-msg p{margin:0;font-size:13px;line-height:1.9}
+.gv-support-msg img{display:block;max-width:100%;max-height:260px;border-radius:9px;margin-bottom:8px}
+.gv-support-msg time{display:block;font-size:10px;color:#849084;margin-top:6px}
+.gv-support-msg-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px;min-height:16px}
+.gv-support-msg-meta time{display:inline-block!important;margin:0!important}
+.gv-support-edited{font-size:10px;color:#859185}
+.gv-support-receipt{font-size:12px;line-height:1;direction:ltr;letter-spacing:-2px;color:#87918a;white-space:nowrap}
+.gv-support-receipt.is-delivered{color:#7d8981}
+.gv-support-receipt.is-read{color:#1688d8}
+.gv-support-edit{border:0;background:transparent;color:#39734d;padding:0;font:inherit;font-size:10px;cursor:pointer}
+.gv-support-edit:disabled{opacity:.5}
+
+
+/* Multi-image selection queue */
+.gv-support-image-queue{display:flex;flex-wrap:wrap;gap:9px;margin:9px 0 0}
+.gv-support-image-item{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;border:1px solid #dce5d8;background:#edf2eb}
+.gv-support-image-item img{width:100%;height:100%;object-fit:cover;display:block;margin:0}
+.gv-support-image-item.is-loading:after{content:"";position:absolute;inset:0;background:#17251c66}
+.gv-support-image-spinner{position:absolute;z-index:2;left:50%;top:50%;width:23px;height:23px;margin:-12px 0 0 -12px;border:3px solid #ffffff80;border-top-color:#fff;border-radius:50%;animation:gv-chat-progress-spin .75s linear infinite}
+.gv-support-image-remove{position:absolute;z-index:3;top:3px;right:3px;width:21px;height:21px;padding:0;border:0;border-radius:50%;background:#17251cdb;color:#fff;font:700 16px/21px Arial;cursor:pointer}
+.gv-support-image-remove:disabled{opacity:.5;cursor:default}
+.gv-support-send:disabled{opacity:.55;cursor:wait}
+
+.gv-support-compose{display:grid;grid-template-columns:45px minmax(0,1fr) auto;gap:9px;margin-top:13px;align-items:center;width:100%;box-sizing:border-box}
+.gv-support-compose textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;flex:none;resize:vertical;min-height:48px;max-height:120px;padding:12px;border:1px solid #dce5d8;border-radius:12px;font:inherit}
+.gv-support-file{display:inline-flex;align-items:center;justify-content:center;width:45px;height:45px;border:0;border-radius:12px;cursor:pointer;background:transparent;box-shadow:none;box-sizing:border-box}
+.gv-support-upload .gv-upload-icon{display:block;width:29px;height:29px;flex:0 0 29px;object-fit:contain}
+.gv-support-file input{display:none}
+.gv-support-compose .gv-support-send{height:47px;padding:0 18px;background:#fff;color:#24563a;border:1px solid #dce5d8;border-radius:12px;font-size:23px;line-height:1}
+.gv-support-empty{padding:60px 20px;text-align:center;color:#839083}
+.gv-support-error{color:#ae3a32;font-size:12px;padding:5px 13px}
+@media(max-width:850px){.gv-support-grid{grid-template-columns:1fr}.gv-support-list{max-height:260px}.gv-support-messages{height:55vh;min-height:300px}.gv-support{padding:12px}}
+
+/* Keep support conversation text readable in admin dark mode. */
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-support .gv-support-msg,
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-support .gv-support-msg p {
+    color: #17251c !important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-support .gv-support-msg time {
+    color: #526457 !important;
+}
+
+/* Dark mode: readable conversation preview text. */
+html[data-gv-theme="dark"] body.gv-theme-enabled
+.gv-support .gv-support-item p {
+    color: #17251c !important;
+}
+
+.gv-support-download {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #e5efe5;
+    color: #173e29 !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.gv-support-download:hover {
+    background: #d3e5d2;
+}
+
+
+/* Allow native iOS long-press image actions. */
+.gv-support-msg img {
+    -webkit-touch-callout: default !important;
+    -webkit-user-select: auto !important;
+    user-select: auto !important;
+    touch-action: pan-y;
+}
+
+/* Mobile compose: exact customer chat layout */
+@media(max-width:600px){
+  .gv-support .gv-support-compose{
+    grid-template-columns:minmax(0,1fr) 42px;
+    grid-template-rows:45px 47px;
+    gap:6px;
+  }
+  .gv-support .gv-support-compose textarea{
+    grid-column:1;
+    grid-row:1 / span 2;
+    height:100%;
+    min-height:98px;
+    align-self:stretch;
+  }
+  .gv-support .gv-support-upload{
+    grid-column:2;
+    grid-row:1;
+    width:42px;
+    height:45px;
+    box-sizing:border-box;
+  }
+  .gv-support .gv-support-compose .gv-support-send{
+    grid-column:2;
+    grid-row:2;
+    width:42px;
+    height:47px;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
+    background:#fff;
+    color:#24563a;
+    border:0;
+    border-radius:12px;
+    font-size:23px;
+    line-height:1;
+  }
+}
+
+/* Green Vita send icon: filled in light mode, outline in dark mode */
+.gv-support .gv-support-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    color: #24563a;
+}
+.gv-support .gv-send-icon {
+    display: block;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+}
+.gv-support .gv-send-icon-outline {
+    display: none;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-support .gv-support-send {
+    color: #183523;
+    background: #243b2c;
+    border: 1px solid #506b55;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-support .gv-send-icon-filled {
+    display: none;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-support .gv-send-icon-outline {
+    display: block;
+}
+
+
+/* GV SEND ICON NO FRAME */
+.gv-support .gv-support-send {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+/* FINAL SEND ICON: always dark and filled */
+.gv-support .gv-support-send {
+    color: #111111 !important;
+}
+.gv-support .gv-support-send .gv-send-icon-filled {
+    display: block !important;
+}
+.gv-support .gv-support-send .gv-send-icon-outline {
+    display: none !important;
+}
+
+
+/* Desktop compose: attachment above send */
+@media (min-width:601px) {
+  .gv-support .gv-support-compose {
+    grid-template-columns:minmax(0,1fr) 45px;
+    grid-template-rows:45px 47px;
+    gap:6px;
+  }
+  .gv-support .gv-support-compose textarea {
+    grid-column:1;
+    grid-row:1 / span 2;
+    height:100%;
+    min-height:98px;
+    align-self:stretch;
+  }
+  .gv-support .gv-support-upload {
+    grid-column:2;
+    grid-row:1;
+    width:45px;
+    height:45px;
+    box-sizing:border-box;
+  }
+  .gv-support .gv-support-compose .gv-support-send {
+    grid-column:2;
+    grid-row:2;
+    width:45px;
+    height:47px;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+}
+
+
+/* ADMIN MOBILE MESSAGE CONTROLS FORCE V1 */
+@media (max-width:850px) {
+  .gv-support .gv-support-msg {
+    max-width:95%;
+    overflow:visible;
+  }
+
+  .gv-support .gv-support-msg-meta {
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    flex-wrap:wrap;
+    gap:9px;
+    width:100%;
+    min-height:28px;
+    margin-top:8px;
+    position:relative;
+    z-index:2;
+  }
+
+  .gv-support .gv-support-msg-meta .gv-support-edit,
+  .gv-support .gv-support-msg-meta .gv-support-receipt,
+  .gv-support .gv-support-msg-meta .gv-support-edited {
+    display:inline-flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    position:static !important;
+    transform:none !important;
+    overflow:visible !important;
+    clip:auto !important;
+  }
+
+  .gv-support .gv-support-msg-meta .gv-support-edit {
+    min-width:48px !important;
+    min-height:30px !important;
+    height:auto !important;
+    width:auto !important;
+    padding:5px 10px !important;
+    border:1px solid #dce5d8 !important;
+    border-radius:7px !important;
+    background:#ffffff !important;
+    color:#24563a !important;
+    font-size:12px !important;
+    line-height:1.5 !important;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+
+  .gv-support .gv-support-msg-meta .gv-support-receipt {
+    font-size:14px !important;
+    line-height:1.4 !important;
+    letter-spacing:-2px;
+    min-width:22px;
+  }
+}
+
+
+/* Admin image upload progress */
+.gv-support-upload-progress{
+  display:flex;align-items:center;gap:10px;margin:9px 0 0;
+  padding:10px 12px;background:#f3f7f1;border:1px solid #dce8d9;
+  border-radius:11px;color:#31543b;font-size:12px;
+}
+.gv-support-upload-progress[hidden]{display:none!important}
+.gv-support-upload-progress .gv-chat-progress-spinner{
+  width:17px;height:17px;flex:0 0 17px;border:2px solid #cbdccc;
+  border-top-color:#28633e;border-radius:50%;
+  animation:gv-chat-progress-spin .8s linear infinite;
+}
+.gv-support-progress-main{flex:1;min-width:0}
+.gv-support-progress-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.gv-support-progress-head strong{font-size:11px;white-space:nowrap}
+.gv-support-progress-track{
+  height:6px;margin-top:8px;background:#dce7da;border-radius:10px;overflow:hidden;
+}
+.gv-support-progress-fill{
+  display:block;width:0;height:100%;background:#2e7548;border-radius:10px;
+  transition:width .15s ease;
+}
+
+
+@keyframes gv-chat-progress-spin {
+  to { transform: rotate(360deg); }
+}
+
+
+.gv-support-msg-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:min(100%,360px);margin:0 0 7px}
+.gv-support-msg-gallery[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.gv-support-msg-gallery img{display:block;width:100%;height:auto;max-height:230px;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin:0}
+.gv-support-msg-gallery[data-count="3"] img:first-child{grid-column:1/-1;aspect-ratio:16/9}
+
+.gv-chat-lightbox{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.96);display:none;align-items:center;justify-content:center;padding:56px 12px 16px;box-sizing:border-box}
+.gv-chat-lightbox.is-open{display:flex}
+.gv-chat-lightbox-image{display:block;max-width:100%;max-height:calc(100dvh - 76px);width:auto;height:auto;object-fit:contain;border:0;border-radius:4px;box-shadow:none}
+.gv-chat-lightbox-tools{position:absolute;top:14px;left:14px;display:flex;gap:10px;z-index:2;direction:ltr}
+.gv-chat-lightbox-close{position:absolute;top:14px;right:14px;z-index:2}
+.gv-chat-lightbox button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(35,35,35,.75);color:#fff;padding:0;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
+.gv-chat-lightbox button:active{background:rgba(90,90,90,.9);transform:scale(.96)}
+.gv-chat-lightbox button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gv-chat-msg-gallery img,.gv-support-msg-gallery img{cursor:zoom-in}
+@media(max-width:600px){.gv-chat-lightbox{padding:62px 5px 12px}.gv-chat-lightbox-image{max-height:calc(100dvh - 82px)}.gv-chat-lightbox button{width:42px;height:42px}}
+
+</style>
+
+<div class="gv-support">
+  <h1>پشتیبانی آنلاین گرین ویتا 💬</h1>
+  <div class="sub">مدیریت گفتگوها، پاسخ به مشتریان و مشاهدهٔ تصاویر ارسالی</div>
+
+  <div class="gv-support-grid">
+    <section class="gv-support-box">
+      <div class="gv-support-toolbar">
+        <input id="gvSupportSearch" placeholder="جست‌وجوی نام یا موبایل">
+        <select id="gvSupportStatus">
+          <option value="open">گفتگوهای فعال</option>
+          <option value="closed">گفتگوهای بسته‌شده</option>
+          <option value="all">همهٔ گفتگوها</option>
+        </select>
+        <div id="gvSupportSummary" class="sub" style="margin:3px 0 0">در حال دریافت گفتگوها...</div>
+      </div>
+      <div class="gv-support-list" id="gvSupportList"></div>
+    </section>
+
+    <section class="gv-support-box">
+      <div class="gv-support-chat-head">
+        <div>
+          <strong id="gvSupportCustomer">یک گفتگو را انتخاب کنید</strong>
+          <small id="gvSupportPhone">گفتگوهای مشتریان اینجا نمایش داده می‌شوند.</small>
+        </div>
+        <button id="gvSupportStatusButton" type="button" hidden>بستن گفتگو</button>
+      </div>
+
+      <div class="gv-support-messages" id="gvSupportMessages">
+        <div class="gv-support-empty">برای مشاهدهٔ پیام‌ها، یک گفتگو را انتخاب کنید.</div>
+      </div>
+
+      <form id="gvSupportSendForm" hidden>
+        <div class="gv-support-compose">
+        <label class="gv-support-file gv-support-upload" title="ارسال تصویر">
+          <img class="gv-upload-icon" src="/static/images/attach.png?v=1" alt="" aria-hidden="true">
+          <input type="file" id="gvSupportImage" multiple accept="image/jpeg,image/png,image/webp">
+        </label>
+        <textarea id="gvSupportText" maxlength="4000" placeholder="پاسخ خود را بنویسید..."></textarea>
+        <button type="submit" class="gv-support-send" id="gvSupportSendButton" aria-label="ارسال پیام" title="ارسال">
+<img class="gv-send-icon" src="/static/images/Send.PNG?v=1" alt="" aria-hidden="true">
+</button>
+        </div>
+        <div class="gv-support-image-queue" id="gvSupportImageQueue" aria-live="polite"></div>
+        <div class="gv-support-upload-progress" id="gvSupportUploadProgress"
+             hidden role="status" aria-live="polite">
+          <span class="gv-chat-progress-spinner" aria-hidden="true"></span>
+          <div class="gv-support-progress-main">
+            <div class="gv-support-progress-head">
+              <span id="gvSupportUploadStatus">در حال آماده‌سازی تصویر...</span>
+              <strong id="gvSupportUploadPercent"></strong>
+            </div>
+            <div class="gv-support-progress-track">
+              <span class="gv-support-progress-fill" id="gvSupportUploadBar"></span>
+            </div>
+          </div>
+        </div>
+      </form>
+      <div class="gv-support-error" id="gvSupportError" role="alert"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let selectedId = null;
+  let conversations = [];
+  let loading = false;
+
+  async function api(url, options = {}) {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      cache: "no-store",
+      ...options
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "خطا در ارتباط با سرور");
+    return data;
+  }
+
+  async function compressSupportImage(file) {
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+
+      const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+      const context = canvas.getContext("2d");
+      if (!context) return file;
+
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      const blob = await new Promise(resolve =>
+        canvas.toBlob(resolve, "image/webp", 0.88)
+      );
+      if (!blob || blob.type !== "image/webp") return file;
+
+      const baseName =
+        (file.name || "plant-image").replace(/\.[^.]+$/, "") || "plant-image";
+
+      const webpFile = new File([blob], `${baseName}.webp`, {
+        type: "image/webp",
+        lastModified: Date.now()
+      });
+
+      return webpFile.size < file.size ? webpFile : file;
+    } catch (error) {
+      console.warn("Support chat image compression failed; using original file.", error);
+      return file;
+    } finally {
+      if (bitmap && typeof bitmap.close === "function") bitmap.close();
+    }
+  }
+
+
+  function uploadFormWithProgress(url, form, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", url, true);
+      xhr.withCredentials = true;
+
+      xhr.upload.addEventListener("progress", event => {
+        if (event.lengthComputable && typeof onProgress === "function") {
+          const percent = Math.max(
+            0, Math.min(100, Math.round(event.loaded / event.total * 100))
+          );
+          onProgress(percent);
+        }
+      });
+
+      xhr.addEventListener("load", () => {
+        let response = {};
+        try {
+          response = JSON.parse(xhr.responseText || "{}");
+        } catch (_) {}
+
+        if (xhr.status < 200 || xhr.status >= 300) {
+          reject(new Error(response.detail || "ارسال پیام با خطا روبه‌رو شد."));
+          return;
+        }
+        resolve(response);
+      });
+
+      xhr.addEventListener("error", () =>
+        reject(new Error("ارتباط هنگام ارسال تصویر قطع شد."))
+      );
+      xhr.addEventListener("abort", () =>
+        reject(new Error("ارسال تصویر لغو شد."))
+      );
+
+      xhr.send(form);
+    });
+  }
+
+  function setSupportImageProgress(message, percent = null) {
+    $("gvSupportUploadProgress").hidden = false;
+    $("gvSupportUploadStatus").textContent = message;
+    $("gvSupportUploadPercent").textContent =
+      Number.isFinite(percent) ? `${percent}%` : "";
+    $("gvSupportUploadBar").style.width =
+      Number.isFinite(percent) ? `${percent}%` : "0%";
+  }
+
+  function hideSupportImageProgress() {
+    $("gvSupportUploadProgress").hidden = true;
+    $("gvSupportUploadBar").style.width = "0%";
+    $("gvSupportUploadPercent").textContent = "";
+  }
+
+  function renderConversations() {
+    const list = $("gvSupportList");
+    list.replaceChildren();
+
+    if (!conversations.length) {
+      list.innerHTML = '<div class="gv-support-empty">گفتگویی در این بخش وجود ندارد.</div>';
+      return;
+    }
+
+    conversations.forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gv-support-item" + (item.id === selectedId ? " active" : "");
+
+      const name = document.createElement("strong");
+      name.textContent = item.first_name + " " + item.last_name;
+
+      if (item.admin_unread_count > 0) {
+        const badge = document.createElement("span");
+        badge.className = "gv-support-count";
+        badge.textContent = Number(item.admin_unread_count).toLocaleString("fa-IR");
+        name.appendChild(badge);
+      }
+
+      const phone = document.createElement("small");
+      phone.textContent = item.phone;
+
+      const preview = document.createElement("p");
+      preview.textContent = item.last_message || "هنوز پیامی ارسال نشده است";
+
+      button.append(name, phone, preview);
+      button.addEventListener("click", () => selectConversation(item));
+      list.appendChild(button);
+    });
+  }
+
+  async function loadConversations() {
+    const status = $("gvSupportStatus").value;
+    const search = $("gvSupportSearch").value.trim();
+    const params = new URLSearchParams({status, search});
+    const data = await api("/api/admin/support-chat/conversations?" + params);
+    conversations = data.conversations || [];
+    $("gvSupportSummary").textContent =
+      "تعداد گفتگو: " + conversations.length.toLocaleString("fa-IR") +
+      " | خوانده‌نشده: " + Number(data.unread_total || 0).toLocaleString("fa-IR");
+
+    renderConversations();
+
+    if (selectedId && !conversations.some(c => c.id === selectedId)) {
+      selectedId = null;
+      resetConversation();
+    }
+  }
+
+  function resetConversation() {
+    $("gvSupportCustomer").textContent = "یک گفتگو را انتخاب کنید";
+    $("gvSupportPhone").textContent = "";
+    $("gvSupportMessages").innerHTML =
+      '<div class="gv-support-empty">برای مشاهدهٔ پیام‌ها، یک گفتگو را انتخاب کنید.</div>';
+    $("gvSupportSendForm").hidden = true;
+    $("gvSupportStatusButton").hidden = true;
+  }
+
+  function setAdminReceipt(receipt, message) {
+    if (message.read_at) {
+      receipt.textContent = "✓✓";
+      receipt.className = "gv-support-receipt is-read";
+      receipt.title = "خوانده شده";
+      receipt.setAttribute("aria-label", "خوانده شده");
+    } else if (message.delivered_at) {
+      receipt.textContent = "✓✓";
+      receipt.className = "gv-support-receipt is-delivered";
+      receipt.title = "تحویل داده شده";
+      receipt.setAttribute("aria-label", "تحویل داده شده");
+    } else {
+      receipt.textContent = "✓";
+      receipt.className = "gv-support-receipt is-sent";
+      receipt.title = "ارسال شده";
+      receipt.setAttribute("aria-label", "ارسال شده");
+    }
+  }
+
+  async function editAdminMessage(message) {
+    const value = window.prompt("متن پیام را ویرایش کنید:", message.body || "");
+    if (value === null) return;
+
+    try {
+      await api(
+        "/api/admin/support-chat/conversations/" + selectedId +
+        "/messages/" + message.id + "/edit",
+        {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({body: value})
+        }
+      );
+      await loadSelectedMessages();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  function renderMessages(messages) {
+    const box = $("gvSupportMessages");
+    const nearBottom =
+      box.scrollHeight - box.scrollTop - box.clientHeight < 100;
+
+    const existing = new Map(
+      Array.from(box.querySelectorAll(".gv-support-msg[data-message-id]"))
+        .map(item => [item.dataset.messageId, item])
+    );
+
+    const keep = new Set();
+    let added = false;
+
+    messages.forEach(message => {
+      const id = String(message.id);
+      keep.add(id);
+
+      const signature = JSON.stringify([
+        message.sender, message.type, message.body, message.image_url, message.images,
+        message.created_at, message.delivered_at, message.read_at,
+        message.edited_at
+      ]);
+
+      const current = existing.get(id);
+      if (current && current.dataset.messageSignature === signature) return;
+
+      const isMine = String(message.sender || message.sender_type || "").toLowerCase() === "admin";
+      const item = document.createElement("article");
+      item.className = "gv-support-msg " + (isMine ? "admin" : "customer");
+      item.dataset.messageId = id;
+      item.dataset.messageSignature = signature;
+
+      const images = Array.isArray(message.images) && message.images.length
+        ? message.images : (message.image_url ? [{url: message.image_url}] : []);
+      if (images.length) {
+        const gallery = document.createElement("div");
+        gallery.className = "gv-support-msg-gallery";
+        gallery.dataset.count = String(images.length);
+        images.forEach(entry => {
+          const img = document.createElement("img");
+          img.src = entry.url;
+          img.alt = "تصویر ارسالی در گفتگو";
+          img.loading = "lazy";
+          img.draggable = true;
+          img.setAttribute("decoding", "async");
+          gallery.appendChild(img);
+        });
+        item.appendChild(gallery);
+      }
+
+      if (message.body) {
+        const text = document.createElement("p");
+        text.textContent = message.body;
+        item.appendChild(text);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "gv-support-msg-meta";
+
+      if (message.created_at) {
+        const time = document.createElement("time");
+        time.textContent = new Date(message.created_at).toLocaleString("fa-IR");
+        meta.appendChild(time);
+      }
+
+      if (message.edited_at) {
+        const edited = document.createElement("span");
+        edited.className = "gv-support-edited";
+        edited.textContent = "ویرایش‌شده";
+        meta.appendChild(edited);
+      }
+
+      if (isMine) {
+        const receipt = document.createElement("span");
+        setAdminReceipt(receipt, message);
+        meta.appendChild(receipt);
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "gv-support-edit";
+        edit.textContent = "ویرایش";
+        edit.addEventListener("click", () => editAdminMessage(message));
+        meta.appendChild(edit);
+      }
+
+      if (meta.childNodes.length) item.appendChild(meta);
+
+      if (current) {
+        current.replaceWith(item);
+      } else {
+        box.appendChild(item);
+        added = true;
+      }
+    });
+
+    existing.forEach((item, id) => {
+      if (!keep.has(id)) item.remove();
+    });
+
+    if (messages.length) {
+      box.querySelectorAll(".gv-support-empty").forEach(item => item.remove());
+    } else if (!box.querySelector(".gv-support-empty")) {
+      const empty = document.createElement("div");
+      empty.className = "gv-support-empty";
+      empty.textContent = "هنوز پیامی در این گفتگو ثبت نشده است.";
+      box.appendChild(empty);
+    }
+
+    if (added && nearBottom) box.scrollTop = box.scrollHeight;
+  }
+
+
+
+  async function loadSelectedMessages() {
+    if (!selectedId || loading) return;
+    loading = true;
+    try {
+      const data = await api(
+        "/api/admin/support-chat/conversations/" + selectedId + "/messages"
+      );
+      if (selectedId) renderMessages(data.messages || []);
+
+      const unreadIds = (data.messages || [])
+        .filter(message => message.sender === "customer" && !message.read_at)
+        .map(message => message.id);
+
+      if (unreadIds.length) {
+        await api(
+          "/api/admin/support-chat/conversations/" + selectedId + "/messages/read",
+          {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message_ids: unreadIds})
+          }
+        );
+      }
+
+      const current = conversations.find(c => c.id === selectedId);
+      if (current) {
+        current.status = data.status;
+        $("gvSupportStatusButton").textContent =
+          data.status === "open" ? "بستن گفتگو" : "بازکردن گفتگو";
+      }
+    } finally {
+      loading = false;
+    }
+  }
+
+  function selectConversation(item) {
+    selectedId = item.id;
+    $("gvSupportCustomer").textContent =
+      item.first_name + " " + item.last_name;
+    $("gvSupportPhone").textContent = item.phone;
+    $("gvSupportSendForm").hidden = item.status !== "open";
+    $("gvSupportStatusButton").hidden = false;
+    renderConversations();
+    loadSelectedMessages().catch(showError);
+  }
+
+  function showError(error) {
+    $("gvSupportError").textContent = error.message || "خطای نامشخص";
+  }
+
+  $("gvSupportStatus").addEventListener("change", () => {
+    selectedId = null;
+    resetConversation();
+    loadConversations().catch(showError);
+  });
+
+  $("gvSupportSearch").addEventListener("input", () => {
+    clearTimeout(window.gvSupportSearchTimer);
+    window.gvSupportSearchTimer = setTimeout(
+      () => loadConversations().catch(showError), 350
+    );
+  });
+
+
+  function createSupportImageQueue(inputId, previewId, buttonId) {
+    const input = $(inputId);
+    const preview = $(previewId);
+    const button = $(buttonId);
+    let items = [];
+    let sending = false;
+    let nextId = 1;
+
+    function render() {
+      preview.replaceChildren();
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "gv-support-image-item" + (item.ready ? "" : " is-loading");
+
+        const img = document.createElement("img");
+        img.src = item.url;
+        img.alt = item.file.name || "تصویر انتخاب‌شده";
+        card.appendChild(img);
+
+        if (!item.ready) {
+          const spinner = document.createElement("span");
+          spinner.className = "gv-support-image-spinner";
+          spinner.setAttribute("aria-label", "در حال آماده‌سازی");
+          card.appendChild(spinner);
+        }
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "gv-support-image-remove";
+        remove.textContent = "×";
+        remove.title = "حذف تصویر";
+        remove.setAttribute("aria-label", "حذف تصویر");
+        remove.disabled = sending;
+        remove.addEventListener("click", () => {
+          if (sending) return;
+          items = items.filter(entry => entry.id !== item.id);
+          URL.revokeObjectURL(item.url);
+          render();
+        });
+        card.appendChild(remove);
+        preview.appendChild(card);
+      });
+
+      button.disabled = sending || items.some(item => !item.ready);
+    }
+
+    input.addEventListener("change", () => {
+      const files = Array.from(input.files || []);
+      input.value = "";
+      files.forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+        const item = {
+          id: nextId++,
+          file,
+          readyFile: null,
+          ready: false,
+          url: URL.createObjectURL(file)
+        };
+        items.push(item);
+        render();
+
+        compressSupportImage(file).then(prepared => {
+          if (!items.some(entry => entry.id === item.id)) return;
+          item.readyFile = prepared || file;
+          item.ready = true;
+          render();
+        }).catch(() => {
+          if (!items.some(entry => entry.id === item.id)) return;
+          item.readyFile = file;
+          item.ready = true;
+          render();
+        });
+      });
+    });
+
+    return {
+      getItems: () => items.slice(),
+      remove(id) {
+        const item = items.find(entry => entry.id === id);
+        if (!item) return;
+        items = items.filter(entry => entry.id !== id);
+        URL.revokeObjectURL(item.url);
+        render();
+      },
+      setSending(value) {
+        sending = value;
+        render();
+      },
+      clear() {
+        items.forEach(item => URL.revokeObjectURL(item.url));
+        items = [];
+        render();
+      },
+      isReady() {
+        return items.every(item => item.ready);
+      }
+    };
+  }
+
+  const supportImageQueue = createSupportImageQueue(
+    "gvSupportImage", "gvSupportImageQueue", "gvSupportSendButton"
+  );
+
+  $("gvSupportSendForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!selectedId) return;
+    const text = $("gvSupportText");
+    const body = text.value.trim();
+    const items = supportImageQueue.getItems();
+    if (!body && !items.length) return;
+    if (!supportImageQueue.isReady()) return;
+    const conversationId = selectedId;
+    const endpoint = "/api/admin/support-chat/conversations/" + conversationId + "/messages";
+    supportImageQueue.setSending(true);
+    try {
+      const form = new FormData();
+      form.append("body", body);
+      items.forEach(item => form.append(
+        "images", item.readyFile, item.readyFile.name || item.file.name
+      ));
+      if (items.length) {
+        setSupportImageProgress("در حال ارسال آلبوم تصاویر...", 0);
+        await uploadFormWithProgress(
+          endpoint, form,
+          percent => setSupportImageProgress("در حال ارسال آلبوم تصاویر...", percent)
+        );
+      } else {
+        await api(endpoint, {method:"POST", body:form});
+      }
+      text.value = "";
+      items.forEach(item => supportImageQueue.remove(item.id));
+      await loadSelectedMessages();
+      await loadConversations();
+    } catch (error) {
+      showError(error);
+    } finally {
+      hideSupportImageProgress();
+      supportImageQueue.setSending(false);
+    }
+  });
+
+  $("gvSupportStatusButton").addEventListener("click", async () => {
+    if (!selectedId) return;
+    const current = conversations.find(c => c.id === selectedId);
+    if (!current) return;
+
+    const next = current.status === "open" ? "closed" : "open";
+    try {
+      await api(
+        "/api/admin/support-chat/conversations/" + selectedId + "/status",
+        {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({status: next})
+        }
+      );
+      current.status = next;
+      $("gvSupportSendForm").hidden = next !== "open";
+      $("gvSupportStatusButton").textContent =
+        next === "open" ? "بستن گفتگو" : "بازکردن گفتگو";
+      await loadConversations();
+    } catch (error) {
+      showError(error);
+    }
+  });
+
+  async function refresh() {
+    try {
+      await loadConversations();
+      if (selectedId) await loadSelectedMessages();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
+  refresh();
+  setInterval(refresh, 5000);
+})();
+
+
+(() => {
+  if (window.__gvChatImageLightboxInstalled) return;
+  window.__gvChatImageLightboxInstalled = true;
+
+  let activeImageUrl = "";
+  const overlay = document.createElement("div");
+  overlay.className = "gv-chat-lightbox";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", "نمایش تصویر");
+
+  overlay.innerHTML = `
+    <div class="gv-chat-lightbox-tools">
+      <button type="button" class="gv-chat-lightbox-share" aria-label="اشتراک‌گذاری تصویر" title="اشتراک‌گذاری">
+        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.1M8.7 13.4l6.6 4.1"/></svg>
+      </button>
+    </div>
+    <button type="button" class="gv-chat-lightbox-close" aria-label="بستن" title="بستن">
+      <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <img class="gv-chat-lightbox-image" alt="تصویر گفتگو">
+  `;
+
+  document.body.appendChild(overlay);
+
+  const preview = overlay.querySelector(".gv-chat-lightbox-image");
+  const closeButton = overlay.querySelector(".gv-chat-lightbox-close");
+  const shareButton = overlay.querySelector(".gv-chat-lightbox-share");
+
+  function closeLightbox() {
+    overlay.classList.remove("is-open");
+    preview.removeAttribute("src");
+    activeImageUrl = "";
+    document.body.style.overflow = "";
+  }
+
+  document.addEventListener("click", event => {
+    const image = event.target.closest(
+      ".gv-chat-msg-gallery img, .gv-support-msg-gallery img"
+    );
+    if (!image) return;
+
+    event.preventDefault();
+    activeImageUrl = image.currentSrc || image.src;
+    preview.src = activeImageUrl;
+    overlay.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  });
+
+  closeButton.addEventListener("click", closeLightbox);
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeLightbox();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && overlay.classList.contains("is-open")) {
+      closeLightbox();
+    }
+  });
+
+
+  shareButton.addEventListener("click", async () => {
+    if (!activeImageUrl) return;
+    const url = new URL(activeImageUrl, window.location.href).href;
+
+    try {
+      const response = await fetch(url, {credentials: "same-origin"});
+      if (!response.ok) throw new Error("دریافت تصویر ناموفق بود.");
+
+      const blob = await response.blob();
+      const file = new File(
+        [blob],
+        "green-vita-chat-image.webp",
+        {type: blob.type || "image/webp"}
+      );
+
+      if (navigator.canShare && navigator.canShare({files: [file]})) {
+        await navigator.share({files: [file], title: "تصویر گفتگو"});
+      } else if (navigator.share) {
+        await navigator.share({title: "تصویر گفتگو", url});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        shareButton.title = "پیوند تصویر کپی شد";
+      } else {
+        window.prompt("پیوند تصویر:", url);
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          shareButton.title = "پیوند تصویر کپی شد";
+        } else {
+          window.prompt("پیوند تصویر:", url);
+        }
+      } catch (_) {
+        window.prompt("پیوند تصویر:", url);
+      }
+    }
+  });
+})();
+
+</script>
+{% endblock %}

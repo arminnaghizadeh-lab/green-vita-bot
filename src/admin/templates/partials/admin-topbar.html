@@ -2,11 +2,29 @@
     <button id="gv-mobile-menu-toggle" type="button" aria-label="باز کردن منو">☰</button>
 <div class="gv-admin-topbar-spacer"></div>
 
-    <form method="post" action="/logout">
-        <button type="submit" class="gv-admin-logout">
-            خروج
+    <div class="gv-admin-topbar-actions">
+        <button
+            type="button"
+            id="gv-theme-mode-toggle"
+            class="gv-theme-mode-toggle gv-theme-mode-toggle-topbar"
+            role="switch"
+            aria-checked="false"
+            aria-label="تغییر حالت روشن و تاریک"
+            title="تغییر حالت روشن / تاریک"
+        >
+            <span class="gv-theme-track-icon gv-theme-track-icon-sun" aria-hidden="true">☼</span>
+            <span class="gv-theme-track-icon gv-theme-track-icon-moon" aria-hidden="true">☾</span>
+            <span class="gv-theme-switch-thumb" aria-hidden="true">
+                <span id="gv-theme-switch-symbol">☼</span>
+            </span>
         </button>
-    </form>
+
+        <form method="post" action="/logout">
+            <button type="submit" class="gv-admin-logout">
+                خروج
+            </button>
+        </form>
+    </div>
 </header>
 
 <div id="gv-mobile-menu-overlay"></div>
@@ -30,6 +48,18 @@
  .gv-admin-sidebar .gv-admin-sidebar-nav{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;width:100%!important}
  .gv-admin-sidebar .gv-admin-sidebar-nav>a{display:flex!important;width:100%!important;box-sizing:border-box!important}
 }
+
+/* GV MOBILE TOPBAR HEIGHT FINAL 57PX V1 */
+@media (max-width: 768px) {
+  body.gv-dashboard header.gv-admin-topbar {
+    height: 57px !important;
+    min-height: 57px !important;
+    max-height: 57px !important;
+    box-sizing: border-box !important;
+  }
+}
+/* END GV MOBILE TOPBAR HEIGHT FINAL 57PX V1 */
+
 </style>
 <script id="gv-mobile-menu-control">
 (() => {

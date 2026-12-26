@@ -26,7 +26,7 @@
 .gv-md-button.danger{background:#fff0ed;color:#a33224}
 .gv-md-button:disabled{opacity:.55;cursor:not-allowed}
 .gv-md-table-wrap{overflow-x:auto}
-.gv-md-table{width:100%;border-collapse:collapse;min-width:650px}
+.gv-md-table{width:100%;border-collapse:collapse;min-width:980px}
 .gv-md-table th,.gv-md-table td{padding:12px 10px;border-bottom:1px solid #e8eee4;text-align:right;vertical-align:middle}
 .gv-md-table th{background:#f4f7f0;color:#38533d;font-weight:700;white-space:nowrap}
 .gv-md-actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -67,7 +67,7 @@
     <div>
       <span class="gv-finance-eyebrow">GREEN VITA · MASTER DATA</span>
       <h1>مدیریت اطلاعات پایه</h1>
-      <p>مدیریت یکپارچه کالاها، مشتریان و انبارها</p>
+      <p>مدیریت کالاها، خدمات، مشتریان، انبارها و دسته‌بندی‌های اختصاصی</p>
     </div>
     <a class="gv-finance-primary" href="/finance/">بازگشت به مدیریت مالی</a>
   </header>
@@ -90,6 +90,8 @@
       <button class="gv-md-tab active" type="button" data-tab="products">📦 کالاها</button>
       <button class="gv-md-tab" type="button" data-tab="warehouses">🏬 انبارها</button>
       <button class="gv-md-tab" type="button" data-tab="customers">👥 مشتریان</button>
+      <button class="gv-md-tab" type="button" data-tab="categories">🏷️ دسته‌بندی‌ها</button>
+      <button class="gv-md-tab" type="button" data-tab="units">⚖️ واحدها</button>
     </div>
 
     <section class="gv-accounting-panel">
@@ -133,7 +135,7 @@
   const $ = selector => document.querySelector(selector);
   const state = {
     tab: 'products',
-    data: {products: [], customers: [], warehouses: []},
+    data: {products: [], customers: [], warehouses: [], categories: [], units: []},
     editing: null,
     counter: 0
   };
@@ -141,7 +143,9 @@
   const api = {
     products: '/finance/api/master-data/p',
     customers: '/finance/api/master-data/c',
-    warehouses: '/finance/api/warehouses'
+    warehouses: '/finance/api/warehouses',
+    categories: '/finance/api/product-categories',
+    units: '/finance/api/units'
   };
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -179,13 +183,16 @@
 
   async function loadAll() {
     say('در حال دریافت اطلاعات...');
-    const [master, warehouses] = await Promise.all([
+    const [master, warehouses, units] = await Promise.all([
       request('/finance/api/master-data'),
-      request('/finance/api/warehouses')
+      request('/finance/api/warehouses'),
+      request(api.units)
     ]);
     state.data.products = master.products || [];
     state.data.customers = master.customers || [];
     state.data.warehouses = warehouses.warehouses || [];
+    state.data.categories = master.categories || [];
+    state.data.units = units.units || master.units || [];
     render();
     say('اطلاعات با موفقیت دریافت شد.');
   }
@@ -206,9 +213,11 @@
     );
 
     const headers = {
-      products: ['نام کالا/خدمت', 'واحد', 'نوع', 'قیمت واحد', 'حداقل موجودی', 'وضعیت', 'عملیات'],
+      products: ['کد اختصاصی', 'دسته‌بندی', 'نام کالا/خدمت', 'واحد', 'نوع', 'قیمت خرید', 'قیمت فروش', 'حداقل موجودی', 'وضعیت', 'عملیات'],
       customers: ['نام مشتری', 'تلفن', 'آدرس', 'اتصال حساب کاربری', 'وضعیت', 'عملیات'],
-      warehouses: ['نام انبار', 'کد ثابت', 'وضعیت', 'عملیات']
+      warehouses: ['نام انبار', 'کد ثابت', 'وضعیت', 'عملیات'],
+      categories: ['پیشوند ثابت', 'نام دسته‌بندی', 'نوع', 'وضعیت', 'عملیات'],
+      units: ['کد واحد', 'نام واحد', 'گروه', 'ضریب مرجع', 'وضعیت', 'عملیات']
     };
 
     $('#gv-md-head').innerHTML =
@@ -228,6 +237,9 @@
       const actions = `
         <div class="gv-md-actions">
           <button type="button" class="gv-md-button secondary" data-edit="${esc(item.id ?? item.code)}">ویرایش</button>
+          ${state.tab === 'products'
+            ? `<button type="button" class="gv-md-button secondary" data-units="${esc(item.id)}">واحدها</button>`
+            : ''}
           <button type="button" class="gv-md-button secondary" data-toggle="${esc(item.id ?? item.code)}">${item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button>
           <button type="button" class="gv-md-button danger" data-delete="${esc(item.id ?? item.code)}">حذف</button>
         </div>`;
@@ -235,10 +247,31 @@
       let cells = '';
       if (state.tab === 'products') {
         cells = `
+          <td><code dir="ltr">${esc(item.code || '—')}</code></td>
+          <td>${esc(item.category_label || item.category || '—')}</td>
           <td>${esc(item.name)}</td>
           <td>${esc(item.unit || '—')}</td>
-          <td>${item.track_inventory ? 'کالای انباردار' : 'خدمت / بدون انبار'}</td>
-          <td>${esc(item.price || '۰')}</td>
+          <td>${(() => {
+            const category = state.data.categories.find(x => x.code_prefix === item.category);
+            return category
+              ? (category.is_tracked ? 'کالای انباردار' : 'خدمت / بدون انبار')
+              : 'دسته نامشخص';
+          })()}</td>
+          <td>${esc((() => {
+            const n = Number(String(item.purchase_price ?? '0').replace(/[٬,،\s]/g, ''));
+            return Number.isFinite(n)
+              ? new Intl.NumberFormat('fa-IR', {useGrouping:true, maximumFractionDigits:20}).format(n)
+              : String(item.purchase_price || '۰');
+          })())}</td>
+          <td>${esc((() => {
+            const n = Number(String(item.price ?? '0').replace(/[٬,،\s]/g, ''));
+            return Number.isFinite(n)
+              ? new Intl.NumberFormat('fa-IR', {
+                  useGrouping: true,
+                  maximumFractionDigits: 20
+                }).format(n)
+              : String(item.price || '۰');
+          })())}</td>
           <td>${esc(item.min_stock || '۰')}</td>
           <td>${status}</td>
           <td>${actions}</td>`;
@@ -250,6 +283,54 @@
           <td>${item.web_account_linked ? 'متصل' : '—'}</td>
           <td>${status}</td>
           <td>${actions}</td>`;
+      } else if (state.tab === 'categories') {
+        const categoryActions = `
+          <div class="gv-md-actions">
+            <button type="button" class="gv-md-button secondary"
+              data-edit="${esc(item.code_prefix)}">ویرایش نام</button>
+            <button type="button" class="gv-md-button secondary"
+              data-toggle="${esc(item.code_prefix)}">
+              ${item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
+            </button>
+          </div>`;
+        cells = `
+          <td><code dir="ltr">${esc(item.code_prefix)}</code></td>
+          <td>${esc(item.name)}</td>
+          <td>${item.is_tracked ? 'کالای انباردار' : 'خدمت / بدون انبار'}</td>
+          <td>${status}</td>
+          <td>${categoryActions}</td>`;
+      } else if (state.tab === 'units') {
+        const dimensions = {
+          mass: 'جرم',
+          volume: 'حجم',
+          count: 'تعداد',
+          length: 'طول',
+          area: 'مساحت',
+          time: 'زمان',
+          session: 'دوره',
+          legacy_custom: 'واحد قدیمی',
+          custom: 'اختصاصی'
+        };
+        cells = `
+          <td><code dir="ltr">${esc(item.code)}</code></td>
+          <td>${esc(item.name)}</td>
+          <td>${esc(dimensions[item.dimension] || item.dimension)}</td>
+          <td>${esc(item.reference_factor ?? '—')}</td>
+          <td>${status}</td>
+          <td>
+            <div class="gv-md-actions">
+              <button type="button" class="gv-md-button secondary"
+                data-edit="${esc(item.code)}">ویرایش</button>
+              <button type="button" class="gv-md-button secondary"
+                data-toggle="${esc(item.code)}">
+                ${item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}
+              </button>
+              ${item.is_system
+                ? '<span class="gv-md-note">واحد سیستمی</span>'
+                : `<button type="button" class="gv-md-button danger"
+                    data-delete="${esc(item.code)}">حذف</button>`}
+            </div>
+          </td>`;
       } else {
         const core = item.code === 'main' || item.code === 'quarantine';
         cells = `
@@ -278,6 +359,182 @@
     $('#gv-md-body').querySelectorAll('[data-delete]').forEach(button => {
       button.addEventListener('click', () => deleteRecord(button.dataset.delete));
     });
+    $('#gv-md-body').querySelectorAll('[data-units]').forEach(button => {
+      button.addEventListener('click', () => {
+        manageProductUnits(button.dataset.units);
+      });
+    });
+  }
+
+  async function manageProductUnits(productId) {
+    const product = state.data.products.find(
+      item => String(item.id) === String(productId)
+    );
+    if (!product) return say('کالا پیدا نشد.', true);
+
+    let result;
+    try {
+      result = await request(
+        `/finance/api/master-data/p/${encodeURIComponent(productId)}/units`
+      );
+    } catch (error) {
+      return say(error.message, true);
+    }
+
+    const mappings = result.units || [];
+    const currentBase = mappings.find(item => item.is_base);
+    if (!currentBase) {
+      return say('واحد پایه این کالا در اطلاعات انبار ثبت نشده است.', true);
+    }
+
+    const currentCodes = new Set(mappings.map(item => item.code));
+    const catalog = state.data.units.filter(
+      unit => unit.is_active || currentCodes.has(unit.code)
+    );
+
+    const options = catalog.map(unit =>
+      `<option value="${esc(unit.code)}">${esc(unit.name)} (${esc(unit.dimension)})</option>`
+    ).join('');
+
+    const overlay = document.createElement('div');
+    overlay.style.cssText = [
+      'position:fixed',
+      'inset:0',
+      'z-index:100000',
+      'background:rgba(0,0,0,.55)',
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'padding:16px',
+      'overflow:auto'
+    ].join(';');
+
+    overlay.innerHTML = `
+      <section dir="rtl" style="
+        width:min(680px,100%);
+        max-height:90vh;
+        overflow:auto;
+        background:var(--gv-card,#fff);
+        color:var(--gv-text,#222);
+        border-radius:16px;
+        padding:20px;
+        box-shadow:0 18px 60px rgba(0,0,0,.28)
+      ">
+        <h3 style="margin:0 0 8px">مدیریت واحدهای کالا</h3>
+        <p style="margin:0 0 16px">${esc(product.name)}</p>
+        <label style="display:block;margin-bottom:14px">
+          واحد پایه
+          <select data-base style="display:block;width:100%;margin-top:6px;padding:10px">
+            ${options}
+          </select>
+        </label>
+        <div style="font-weight:700;margin:14px 0 8px">واحدهای جایگزین</div>
+        <div data-rows></div>
+        <button type="button" data-add class="gv-md-button secondary">＋ افزودن واحد جایگزین</button>
+        <p style="font-size:12px;line-height:1.9;opacity:.8">
+          در واحدهای هم‌گروه، ضریب به‌صورت خودکار محاسبه می‌شود.
+          برای واحدهای با گروه متفاوت، ضریب تعداد واحد پایه در هر واحد جایگزین را وارد کن.
+          تغییر واحد پایه برای کالای دارای سابقه انبار مجاز نیست.
+        </p>
+        <p data-error style="color:#b3261e"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button type="button" data-save class="gv-md-button">ذخیره واحدها</button>
+          <button type="button" data-close class="gv-md-button secondary">انصراف</button>
+        </div>
+      </section>`;
+
+    document.body.appendChild(overlay);
+
+    const baseSelect = overlay.querySelector('[data-base]');
+    const rowsBox = overlay.querySelector('[data-rows]');
+    const errorBox = overlay.querySelector('[data-error]');
+    baseSelect.value = currentBase.code;
+
+    function addAlternative(mapping = null) {
+      const row = document.createElement('div');
+      row.style.cssText =
+        'display:grid;grid-template-columns:minmax(0,1.4fr) minmax(100px,.8fr) auto;gap:8px;margin-bottom:8px';
+
+      row.innerHTML = `
+        <select data-code style="min-width:0;width:100%;padding:9px">
+          <option value="">انتخاب واحد</option>${options}
+        </select>
+        <input data-factor type="text" inputmode="decimal"
+          placeholder="ضریب به پایه" style="min-width:0;width:100%;padding:9px">
+        <button type="button" data-remove class="gv-md-button danger">×</button>`;
+
+      if (mapping) {
+        row.querySelector('[data-code]').value = mapping.code;
+        row.querySelector('[data-factor]').value =
+          mapping.factor_to_base || '';
+      }
+
+      row.querySelector('[data-remove]').addEventListener(
+        'click', () => row.remove()
+      );
+      rowsBox.appendChild(row);
+    }
+
+    mappings
+      .filter(item => !item.is_base && item.mapping_active)
+      .forEach(addAlternative);
+
+    if (!rowsBox.children.length) addAlternative();
+
+    overlay.querySelector('[data-add]').addEventListener(
+      'click', () => addAlternative()
+    );
+    overlay.querySelector('[data-close]').addEventListener(
+      'click', () => overlay.remove()
+    );
+
+    overlay.querySelector('[data-save]').addEventListener(
+      'click', async buttonEvent => {
+        const saveButton = buttonEvent.currentTarget;
+        const alternatives = [];
+        const seen = new Set();
+        const baseCode = baseSelect.value;
+
+        for (const row of rowsBox.querySelectorAll('[data-code]')) {
+          const code = row.value;
+          if (!code) continue;
+
+          if (code === baseCode || seen.has(code)) {
+            errorBox.textContent = 'واحد جایگزین تکراری یا برابر با واحد پایه است.';
+            return;
+          }
+          seen.add(code);
+
+          const factor = row.parentElement.querySelector('[data-factor]').value.trim();
+          alternatives.push({
+            unit_code: code,
+            ...(factor ? {factor_to_base: factor} : {})
+          });
+        }
+
+        saveButton.disabled = true;
+        errorBox.textContent = '';
+
+        try {
+          await request(
+            `/finance/api/master-data/p/${encodeURIComponent(productId)}/units`,
+            {
+              method: 'PUT',
+              body: JSON.stringify({
+                base_unit_code: baseCode,
+                alternatives
+              })
+            }
+          );
+          overlay.remove();
+          await loadAll();
+          say('واحد پایه و واحدهای جایگزین با موفقیت ذخیره شدند.');
+        } catch (error) {
+          errorBox.textContent = error.message;
+          saveButton.disabled = false;
+        }
+      }
+    );
   }
 
   function field(name, label, value='', type='text', extra='') {
@@ -285,20 +542,126 @@
   }
 
   function openEditor(record=null) {
-    state.editing = record ? (record.id ?? record.code) : null;
+    state.editing = record
+      ? (record.id ?? record.code_prefix ?? record.code)
+      : null;
     const editing = record !== null;
     $('#gv-md-form-title').textContent = editing ? 'ویرایش اطلاعات' : 'افزودن مورد جدید';
 
     let fields = '';
     if (state.tab === 'products') {
-      fields = field('name','نام کالا/خدمت',record?.name || '', 'text','maxlength="200" required') +
-        field('unit','واحد',record?.unit || '', 'text','maxlength="40"') +
-        field('price','بهای واحد (ریال)',record?.price || '0','text') +
-        field('min_stock','حداقل موجودی',record?.min_stock || '0','text') +
-        `<label>نوع مورد<select name="track_inventory">
-          <option value="false" ${record?.track_inventory ? '' : 'selected'}>خدمت / بدون انبار</option>
-          <option value="true" ${record?.track_inventory ? 'selected' : ''}>کالای انباردار</option>
-        </select></label>`;
+      const categories = state.data.categories.filter(category =>
+        category.is_active || category.code_prefix === record?.category
+      );
+
+      const categoryOptions = categories.map(category =>
+        `<option value="${esc(category.code_prefix)}"
+          data-tracked="${category.is_tracked ? 'true' : 'false'}"
+          ${record?.category === category.code_prefix ? 'selected' : ''}>
+          ${esc(category.name)} (${esc(category.code_prefix)})${category.is_active ? '' : ' - غیرفعال'}
+        </option>`
+      ).join('');
+
+      const availableUnits = state.data.units.filter(unit =>
+        unit.is_active || unit.code === record?.unit_code
+      );
+      const unitOptions = availableUnits.map(unit =>
+        `<option value="${esc(unit.code)}"
+          ${record?.unit_code === unit.code ? 'selected' : ''}>
+          ${esc(unit.name)} (${esc(unit.dimension)})
+        </option>`
+      ).join('');
+
+      fields =
+        field('name','نام کالا/خدمت',record?.name || '', 'text','maxlength="200" required') +
+        `<label>واحد پایه
+          <select name="unit_code" required>
+            <option value="">انتخاب واحد پایه</option>
+            ${unitOptions}
+          </select>
+        </label>` +
+        `<label>دسته‌بندی
+          <select id="gv-md-product-category" name="category" required>
+            <option value="">انتخاب دسته‌بندی</option>
+            ${categoryOptions}
+          </select>
+        </label>` +
+        `<label>نوع مورد (تعیین خودکار)
+          <input id="gv-md-product-kind" value="ابتدا دسته‌بندی را انتخاب کنید" readonly>
+        </label>` +
+        field('purchase_price','قیمت خرید (ریال)',record?.purchase_price ?? '0','text') +
+        field('sale_price','قیمت فروش (ریال)',record?.sale_price ?? record?.price ?? '0','text') +
+        `<label id="gv-md-min-stock-wrap">حداقل موجودی
+          <input name="min_stock" value="${esc(record?.min_stock || '0')}" inputmode="decimal">
+        </label>` +
+        `<label>کد اختصاصی
+          <input id="gv-md-product-code" value="${esc(record?.code || 'پس از ذخیره توسط سیستم تولید می‌شود')}" readonly>
+        </label>`;
+    } else if (state.tab === 'categories') {
+      fields = field(
+        'name',
+        'نام دسته‌بندی',
+        record?.name || '',
+        'text',
+        'maxlength="80" required'
+      );
+
+      if (editing) {
+        fields +=
+          `<label>پیشوند ثابت
+            <input value="${esc(record.code_prefix)}" disabled>
+          </label>` +
+          `<label>نوع ثابت
+            <input value="${record.is_tracked ? 'کالای انباردار' : 'خدمت / بدون انبار'}" disabled>
+          </label>` +
+          `<p class="gv-md-note">پیشوند و نوع دسته پس از ایجاد قابل تغییر نیستند. برای تغییر نوع، دسته جدید بسازید.</p>`;
+      } else {
+        fields +=
+          `<label>پیشوند کد (یک حرف لاتین)
+            <input name="code_prefix" maxlength="1" pattern="[A-Za-z]"
+              autocapitalize="characters" required placeholder="مثلاً A">
+          </label>` +
+          `<label>نوع دسته‌بندی
+            <select name="is_tracked" required>
+              <option value="">انتخاب نوع</option>
+              <option value="true">کالای انباردار</option>
+              <option value="false">خدمت / بدون انبار</option>
+            </select>
+          </label>` +
+          `<p class="gv-md-note">پیشوند باید یک حرف لاتین باشد و پس از ثبت، برای همیشه به همین دسته اختصاص خواهد داشت.</p>`;
+      }
+    } else if (state.tab === 'units') {
+      const dimensionOptions = [
+        ['mass','جرم'],
+        ['volume','حجم'],
+        ['count','تعداد'],
+        ['length','طول'],
+        ['area','مساحت'],
+        ['time','زمان'],
+        ['session','دوره'],
+        ['custom','اختصاصی']
+      ].map(([value,label]) =>
+        `<option value="${value}" ${record?.dimension === value ? 'selected' : ''}>${label}</option>`
+      ).join('');
+
+      fields =
+        (editing
+          ? `<label>کد واحد<input value="${esc(record.code)}" disabled></label>`
+          : field('code','کد انگلیسی واحد','','text','maxlength="40" pattern="[a-z][a-z0-9_]{0,39}" required')) +
+        field('name','نام واحد',record?.name || '', 'text','maxlength="100" required') +
+        `<label>گروه واحد
+          <select name="dimension" ${editing ? 'disabled' : 'required'}>
+            ${dimensionOptions}
+          </select>
+        </label>` +
+        field(
+          'reference_factor',
+          'ضریب مرجع (اختیاری)',
+          record?.reference_factor ?? '',
+          'text',
+          editing && record?.is_system ? 'disabled' : 'inputmode="decimal"'
+        ) +
+        `<p class="gv-md-note">ضریب مرجع فقط برای تبدیل خودکار در همان گروه استفاده می‌شود. برای بسته، پک و کارتن معمولاً نسبت اختصاصی هر کالا تعریف می‌شود.</p>`;
     } else if (state.tab === 'customers') {
       fields = field('name','نام مشتری',record?.name || '', 'text','maxlength="200" required') +
         field('phone','تلفن/موبایل',record?.phone || '', 'tel','maxlength="40"') +
@@ -311,6 +674,43 @@
     }
 
     $('#gv-md-fields').innerHTML = fields;
+
+    const categorySelect = $('#gv-md-product-category');
+    const productKind = $('#gv-md-product-kind');
+    const minStockWrap = $('#gv-md-min-stock-wrap');
+    const minStockInput = minStockWrap?.querySelector('input');
+    const productCode = $('#gv-md-product-code');
+
+    if (categorySelect && productKind) {
+      const updateCategoryDisplay = () => {
+        const category = categorySelect.value;
+        const categoryInfo = state.data.categories.find(
+          item => item.code_prefix === category
+        );
+        const isTracked = Boolean(categoryInfo?.is_tracked);
+
+        productKind.value = !categoryInfo
+          ? 'ابتدا دسته‌بندی را انتخاب کنید'
+          : isTracked
+            ? 'کالای انباردار'
+            : 'خدمت / بدون انبار';
+
+        if (minStockWrap) minStockWrap.hidden = !isTracked;
+        if (!isTracked && minStockInput) minStockInput.value = '0';
+
+        if (productCode) {
+          productCode.value = record?.code && category === record.category
+            ? record.code
+            : category
+              ? 'پس از ذخیره کد جدید تولید می‌شود'
+              : 'ابتدا دسته‌بندی را انتخاب کنید';
+        }
+      };
+
+      categorySelect.addEventListener('change', updateCategoryDisplay);
+      updateCategoryDisplay();
+    }
+
     $('#gv-md-form').classList.add('open');
     $('#gv-md-fields [name="name"]')?.focus();
     $('#gv-md-form').scrollIntoView({behavior:'smooth',block:'center'});
@@ -318,7 +718,7 @@
 
   function editRecord(id) {
     const record = currentRows().find(item =>
-      String(item.id ?? item.code) === String(id)
+      String(item.id ?? item.code_prefix ?? item.code) === String(id)
     );
     if (!record) return say('رکورد پیدا نشد.', true);
     openEditor(record);
@@ -340,6 +740,40 @@
       return say('نام را وارد کنید.', true);
     }
 
+    if (state.tab === 'products' && !values.category) {
+      button.disabled = false;
+      return say('دسته‌بندی کالا یا خدمت را انتخاب کنید.', true);
+    }
+    if (state.tab === 'products' && !values.unit_code) {
+      button.disabled = false;
+      return say('واحد پایه را از فهرست واحدها انتخاب کنید.', true);
+    }
+    if (state.tab === 'units' && !state.editing) {
+      values.code = String(values.code || '').trim().toLowerCase();
+      if (!/^[a-z][a-z0-9_]{0,39}$/.test(values.code)) {
+        button.disabled = false;
+        return say('کد واحد باید با حرف کوچک لاتین شروع شود.', true);
+      }
+      if (!values.dimension) {
+        button.disabled = false;
+        return say('گروه واحد را انتخاب کنید.', true);
+      }
+    }
+
+    if (state.tab === 'categories' && !state.editing) {
+      values.code_prefix = String(values.code_prefix || '').trim().toUpperCase();
+      if (!/^[A-Z]$/.test(values.code_prefix)) {
+        button.disabled = false;
+        return say('پیشوند باید دقیقاً یک حرف لاتین باشد.', true);
+      }
+      if (!['true', 'false'].includes(values.is_tracked)) {
+        button.disabled = false;
+        return say('نوع دسته‌بندی را انتخاب کنید.', true);
+      }
+    }
+
+    let savedProductCode = '';
+
     try {
       if (state.tab === 'warehouses') {
         const url = state.editing
@@ -349,16 +783,62 @@
           method: state.editing ? 'PATCH' : 'POST',
           body: JSON.stringify({name: values.name})
         });
+      } else if (state.tab === 'units') {
+        const payload = {
+          name: values.name,
+          reference_factor: values.reference_factor || null
+        };
+        let url = `${api.units}/${encodeURIComponent(state.editing || '')}`;
+        let method = 'PATCH';
+
+        if (!state.editing) {
+          payload.code = values.code;
+          payload.dimension = values.dimension;
+          url = api.units;
+          method = 'POST';
+        }
+
+        await request(url, {
+          method,
+          body: JSON.stringify(payload)
+        });
+      } else if (state.tab === 'categories') {
+        const payload = state.editing
+          ? {name: values.name}
+          : {
+              name: values.name,
+              code_prefix: values.code_prefix,
+              is_tracked: values.is_tracked === 'true'
+            };
+
+        const url = state.editing
+          ? `${api.categories}/${encodeURIComponent(state.editing)}`
+          : api.categories;
+
+        await request(url, {
+          method: state.editing ? 'PATCH' : 'POST',
+          body: JSON.stringify(payload)
+        });
       } else {
-        const kind = state.tab === 'customers' ? 'c' : 'p';
+        const categoryInfo = state.tab === 'products'
+          ? state.data.categories.find(item => item.code_prefix === values.category)
+          : null;
+
+        if (state.tab === 'products' && !categoryInfo) {
+          throw new Error('دسته‌بندی انتخاب‌شده معتبر نیست.');
+        }
+
+        const isTracked = Boolean(categoryInfo?.is_tracked);
         const payload = state.tab === 'customers'
           ? {name:values.name, phone:values.phone || '', addr:values.addr || ''}
           : {
               name:values.name,
-              unit:values.unit || '',
-              price:values.price || '0',
-              min_stock:values.min_stock || '0',
-              track_inventory:values.track_inventory === 'true'
+              unit_code:values.unit_code,
+              sale_price:values.sale_price || '0',
+              purchase_price:values.purchase_price || '0',
+              category:values.category,
+              min_stock:isTracked ? (values.min_stock || '0') : '0',
+              track_inventory:isTracked
             };
 
         const url = state.editing
@@ -367,16 +847,24 @@
 
         if (!state.editing) payload.id = newId();
 
-        await request(url, {
+        const result = await request(url, {
           method: state.editing ? 'PATCH' : 'POST',
           body: JSON.stringify(payload)
         });
+
+        if (state.tab === 'products') {
+          savedProductCode = result.record?.code || '';
+        }
       }
 
       $('#gv-md-form').classList.remove('open');
       state.editing = null;
       await loadAll();
-      say('اطلاعات با موفقیت ذخیره شد.');
+      say(
+        savedProductCode
+          ? `اطلاعات با موفقیت ذخیره شد. کد اختصاصی: ${savedProductCode}`
+          : 'اطلاعات با موفقیت ذخیره شد.'
+      );
     } catch (error) {
       say(error.message, true);
     } finally {
@@ -386,7 +874,7 @@
 
   async function toggleRecord(id) {
     const record = currentRows().find(item =>
-      String(item.id ?? item.code) === String(id)
+      String(item.id ?? item.code_prefix ?? item.code) === String(id)
     );
     if (!record) return;
 
@@ -404,8 +892,17 @@
           method:'PATCH',
           body:JSON.stringify({is_active:next})
         });
+      } else if (state.tab === 'categories') {
+        await request(`${api.categories}/${encodeURIComponent(id)}`, {
+          method:'PATCH',
+          body:JSON.stringify({is_active:next})
+        });
+      } else if (state.tab === 'units') {
+        await request(`${api.units}/${encodeURIComponent(id)}`, {
+          method:'PATCH',
+          body:JSON.stringify({is_active:next})
+        });
       } else {
-        const kind = state.tab === 'customers' ? 'c' : 'p';
         await request(`${api[state.tab]}/${id}`, {
           method:'PATCH',
           body:JSON.stringify({is_active:next})
@@ -419,6 +916,40 @@
   }
 
   async function deleteRecord(id) {
+    if (state.tab === 'units') {
+      const item = currentRows().find(
+        x => String(x.id ?? x.code) === String(id)
+      );
+      if (!item) return;
+
+      if (item.is_system) {
+        return say('واحدهای سیستمی حذف فیزیکی نمی‌شوند.', true);
+      }
+
+      if (!confirm(
+        `واحد «${item.name}» حذف شود؟ اگر سابقه داشته باشد، به‌جای حذف فیزیکی غیرفعال می‌شود.`
+      )) return;
+
+      try {
+        const result = await request(
+          `${api.units}/${encodeURIComponent(id)}`,
+          {method: 'DELETE'}
+        );
+        await loadAll();
+
+        if (result.deactivated) {
+          say('این واحد سابقه دارد؛ برای حفظ سوابق، غیرفعال شد.');
+        } else {
+          say('واحد با موفقیت حذف شد.');
+        }
+      } catch (error) {
+        say(error.message, true);
+      }
+      return;
+    }
+    if (state.tab === 'categories') {
+      return say('دسته‌بندی حذف نمی‌شود؛ برای حفظ سوابق، آن را غیرفعال کنید.', true);
+    }
     const item = currentRows().find(x => String(x.id ?? x.code) === String(id));
     if (!item) return;
 
@@ -464,5 +995,7 @@
   loadAll().catch(error => say(error.message, true));
 })();
 </script>
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
 </body>
 </html>

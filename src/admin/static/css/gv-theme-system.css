@@ -1,0 +1,1341 @@
+
+/* GREEN VITA — GLOBAL DASHBOARD APPEARANCE SYSTEM V1 */
+
+:root {
+  color-scheme: light;
+  --gv-theme-page: #F4F7F1;
+  --gv-theme-surface: #FFFFFF;
+  --gv-theme-surface-soft: #EDF3E9;
+  --gv-theme-text: #17271C;
+  --gv-theme-muted: #52665A;
+  --gv-theme-border: #D8E2D5;
+  --gv-theme-input: #FBFDF9;
+  --gv-theme-accent: #28613A;
+  --gv-theme-accent-soft: #E5F0E1;
+  --gv-theme-gold: #B99655;
+  --gv-theme-danger: #B93636;
+  --gv-theme-shadow: 0 12px 32px rgba(2, 20, 8, .07);
+}
+
+:root[data-gv-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-gv-theme="dark"] {
+  color-scheme: dark;
+  --gv-theme-page: #111A15;
+  --gv-theme-surface: #1B2921;
+  --gv-theme-surface-soft: #22342A;
+  --gv-theme-text: #EDF5EE;
+  --gv-theme-muted: #B4C3B8;
+  --gv-theme-border: #3A5043;
+  --gv-theme-input: #15241B;
+  --gv-theme-accent: #A7DC79;
+  --gv-theme-accent-soft: #29432F;
+  --gv-theme-gold: #E0C18A;
+  --gv-theme-danger: #FF8F86;
+  --gv-theme-shadow: 0 14px 36px rgba(0, 0, 0, .24);
+}
+
+@media screen {
+  html[data-gv-theme="dark"] body.gv-theme-enabled {
+    background: var(--gv-theme-page) !important;
+    background-image: none !important;
+    color: var(--gv-theme-text) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled main,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .container,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-main,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-finance-main,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-accounting-main,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .rv-main {
+    color: var(--gv-theme-text) !important;
+    background-color: transparent !important;
+  }
+
+  /* Main dashboard surfaces */
+  html[data-gv-theme="dark"] body.gv-theme-enabled .hero,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-hero,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-stat,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-command-panel,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-accounting-panel,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-accounting-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-finance-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-dashboard-calendar-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .smart-bio-analytics,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .panel,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .stat-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .dashboard-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .content-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .calendar-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .visit-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .reservation-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .rv-card,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .rv-panel,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .sheet {
+    background: var(--gv-theme-surface) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+    box-shadow: var(--gv-theme-shadow) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled .hero h1,
+  html[data-gv-theme="dark"] body.gv-theme-enabled h1,
+  html[data-gv-theme="dark"] body.gv-theme-enabled h2,
+  html[data-gv-theme="dark"] body.gv-theme-enabled h3,
+  html[data-gv-theme="dark"] body.gv-theme-enabled h4,
+  html[data-gv-theme="dark"] body.gv-theme-enabled label,
+  html[data-gv-theme="dark"] body.gv-theme-enabled td,
+  html[data-gv-theme="dark"] body.gv-theme-enabled th,
+  html[data-gv-theme="dark"] body.gv-theme-enabled p,
+  html[data-gv-theme="dark"] body.gv-theme-enabled li {
+    color: var(--gv-theme-text);
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled .text-gray-900,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .text-gray-800,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .text-gray-700,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .text-gray-600,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .text-gray-500,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .text-gray-400,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-muted,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-finance-note {
+    color: var(--gv-theme-muted) !important;
+  }
+
+  /* Header and navigation */
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-admin-topbar {
+    background: rgba(25, 39, 31, .96) !important;
+    border-color: var(--gv-theme-border) !important;
+    box-shadow: 0 5px 22px rgba(0, 0, 0, .20) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-admin-logout {
+    background: var(--gv-theme-surface-soft) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-admin-sidebar {
+    background: linear-gradient(180deg, #091A10 0%, #102719 100%) !important;
+  }
+
+  /* Tables */
+  html[data-gv-theme="dark"] body.gv-theme-enabled table {
+    color: var(--gv-theme-text);
+    border-color: var(--gv-theme-border);
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table th {
+    background: var(--gv-theme-surface-soft) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table td {
+    background-color: transparent;
+    color: var(--gv-theme-text);
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, .025);
+  }
+
+  /* Forms and controls */
+  html[data-gv-theme="dark"] body.gv-theme-enabled input,
+  html[data-gv-theme="dark"] body.gv-theme-enabled textarea,
+  html[data-gv-theme="dark"] body.gv-theme-enabled select {
+    background-color: var(--gv-theme-input) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+    color-scheme: dark;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled input::placeholder,
+  html[data-gv-theme="dark"] body.gv-theme-enabled textarea::placeholder {
+    color: #91A69A !important;
+    opacity: 1;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled option {
+    background: var(--gv-theme-surface) !important;
+    color: var(--gv-theme-text) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled .bg-white,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .bg-gray-50,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .bg-gray-100,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .bg-slate-50 {
+    background: var(--gv-theme-surface-soft) !important;
+    color: var(--gv-theme-text) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled .border-gray-100,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .border-gray-200,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .border-gray-300 {
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled a:not(.gv-admin-sidebar-nav a) {
+    color: var(--gv-theme-accent);
+  }
+
+  /* Invoice screen uses its own variables; preserve white print output. */
+  html[data-gv-theme="dark"] body.gv-theme-enabled .sheet {
+    background: var(--gv-theme-surface) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled .sheet th {
+    background: var(--gv-theme-surface-soft) !important;
+    color: var(--gv-theme-text) !important;
+  }
+
+  /* Search suggestions and overlays */
+  html[data-gv-theme="dark"] body.gv-theme-enabled #gv-datalist-popup,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .gv-datalist-popup,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .dropdown-menu,
+  html[data-gv-theme="dark"] body.gv-theme-enabled .popover {
+    background: var(--gv-theme-surface) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  /* Theme settings dialog */
+  html[data-gv-theme="dark"] .gv-theme-settings-dialog {
+    background: var(--gv-theme-surface);
+    color: var(--gv-theme-text);
+    border-color: var(--gv-theme-border);
+  }
+
+  html[data-gv-theme="dark"] .gv-theme-settings-dialog select {
+    background: var(--gv-theme-input);
+    color: var(--gv-theme-text);
+    border-color: var(--gv-theme-border);
+  }
+}
+
+/* Settings button in the permanent sidebar */
+.gv-admin-theme-settings-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(200, 169, 107, .24);
+  border-radius: 12px;
+  background: rgba(200, 169, 107, .08);
+  color: #F1E5CF;
+  text-align: right;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.gv-admin-theme-settings-open:hover {
+  background: rgba(200, 169, 107, .16);
+  border-color: rgba(200, 169, 107, .40);
+}
+
+/* Appearance settings dialog */
+.gv-theme-settings-dialog {
+  width: min(440px, calc(100vw - 28px));
+  max-width: 440px;
+  padding: 0;
+  border: 1px solid #D8E2D5;
+  border-radius: 18px;
+  background: #FFFFFF;
+  color: #17271C;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .24);
+}
+
+.gv-theme-settings-dialog::backdrop {
+  background: rgba(5, 17, 10, .58);
+  backdrop-filter: blur(3px);
+}
+
+.gv-theme-dialog-content {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
+
+.gv-theme-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #D8E2D5;
+}
+
+.gv-theme-dialog-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #204B2D;
+}
+
+.gv-theme-dialog-content label {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.gv-theme-dialog-content select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #D8E2D5;
+  border-radius: 10px;
+  background: #FBFDF9;
+  color: #17271C;
+  font: inherit;
+}
+
+.gv-theme-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gv-theme-dialog-actions button {
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gv-theme-dialog-actions .gv-theme-apply {
+  border: 1px solid #245B34;
+  background: #245B34;
+  color: #FFFFFF;
+}
+
+.gv-theme-dialog-actions .gv-theme-close {
+  border: 1px solid #D8E2D5;
+  background: transparent;
+  color: inherit;
+}
+
+.gv-theme-dialog-note {
+  margin: 0;
+  color: #647568;
+  font-size: 12px;
+}
+
+@media(max-width:520px) {
+  .gv-theme-dialog-content {
+    padding: 16px;
+  }
+
+  .gv-theme-dialog-actions button {
+    flex: 1 1 100%;
+  }
+}
+
+
+/* GV TABLE DARK SURFACES FIX V1 */
+@media screen {
+  html[data-gv-theme="dark"] body.gv-theme-enabled table {
+    background-color: var(--gv-theme-surface) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table thead,
+  html[data-gv-theme="dark"] body.gv-theme-enabled table thead tr,
+  html[data-gv-theme="dark"] body.gv-theme-enabled table thead th {
+    background-color: var(--gv-theme-surface-soft) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr,
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr:nth-child(odd),
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr:nth-child(odd) > td {
+    background-color: var(--gv-theme-surface) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr:nth-child(even),
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr:nth-child(even) > td {
+    background-color: var(--gv-theme-surface-soft) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody td,
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tfoot td {
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr:hover,
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tbody tr:hover > td {
+    background-color: #2D4034 !important;
+    color: var(--gv-theme-text) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tfoot,
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tfoot tr,
+  html[data-gv-theme="dark"] body.gv-theme-enabled table tfoot td {
+    background-color: var(--gv-theme-surface) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+}
+/* END GV TABLE DARK SURFACES FIX V1 */
+
+@media print {
+  .gv-admin-theme-settings-open,
+  .gv-theme-settings-dialog {
+    display: none !important;
+  }
+}
+
+/* GV DARK SURFACES FIX V2 */
+@media screen {
+  html[data-gv-theme="dark"] body.gv-theme-enabled :is(
+    .hero, .card, .panel, .stat-card, .dashboard-card,
+    .content-card, .calendar-card, .visit-card, .reservation-card,
+    .rv-card, .rv-panel, .sheet, .gv-command-hero,
+    .gv-command-stat, .gv-command-panel, .gv-accounting-panel,
+    .gv-accounting-card, .gv-finance-card, .gv-finance-stat,
+    .gv-finance-table-wrap, .gv-dashboard-calendar-card,
+    .smart-bio-analytics, .smart-bio-period, .smart-bio-total,
+    .smart-bio-top-channel, .smart-bio-channel-stat,
+    .smart-bio-channel, .smart-bio-recent, .smart-bio-recent-list,
+    .bk-card, .gv-command-overview-card, .gv-dx-result-card,
+    .calendar-modal-card, .calendar, .booking-calendar,
+    .flatpickr-calendar, .gv-jdp, .summary, .result,
+    .track-card, .service-card, .form-card, .form-panel,
+    .filter-card, .filter-panel, .section-card, .content-panel,
+    .modal, .modal-card, .modal-content, .modal-dialog,
+    .modal-body, .modal-header, .modal-footer,
+    .rv-modal, .rv-modal-content, .dialog-content,
+    .gv-theme-settings-dialog, dialog, [role="dialog"],
+    .dropdown-menu, .popover, .gv-datalist-popup,
+    div[class*="-card"], section[class*="-card"], article[class*="-card"],
+    div[class*="-panel"], section[class*="-panel"], article[class*="-panel"],
+    div[class*="-modal"], section[class*="-modal"],
+    div[class*="-dialog"], section[class*="-dialog"],
+    div[class*="-popup"], div[class*="-widget"], div[class*="-sheet"]
+  ) {
+    background: var(--gv-theme-surface) !important;
+    background-image: none !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+    box-shadow: var(--gv-theme-shadow) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled :is(
+    .bg-white, .bg-gray-50, .bg-gray-100, .bg-slate-50,
+    .calendar-day, .rv-day, .rv-month-day, .rv-slot,
+    .gv-week-day, .date, .time, .calendar-nav-button,
+    .calendar-today-button, .gv-jdp-nav, .gv-jdp-day
+  ) {
+    background: var(--gv-theme-surface-soft) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled
+  :is(input, textarea, select, option) {
+    background: var(--gv-theme-input) !important;
+    color: var(--gv-theme-text) !important;
+    border-color: var(--gv-theme-border) !important;
+    color-scheme: dark;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled
+  :is(.badge-success, .status-success, .gv-finance-status.final) {
+    background: #263D2B !important;
+    color: #C4E9B9 !important;
+    border-color: #456B49 !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled
+  :is(.badge-danger, .status-danger, .gv-finance-status.void) {
+    background: #462725 !important;
+    color: #FFC5BE !important;
+    border-color: #78433D !important;
+  }
+
+  html[data-gv-theme="dark"] body.gv-theme-enabled
+  :is(.badge-warning, .status-warning, .gv-finance-status.draft) {
+    background: #46391F !important;
+    color: #F2D69C !important;
+    border-color: #756039 !important;
+  }
+}
+/* END GV DARK SURFACES FIX V2 */
+
+
+/* ============================================================
+   GV THEME MODE SWITCH V1
+   Pill switch: light / dark, retaining system mode.
+   ============================================================ */
+
+.gv-theme-mode-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 2px 12px;
+}
+
+.gv-theme-mode-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #23352a;
+}
+
+.gv-theme-mode-copy > span {
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.gv-theme-mode-copy > strong {
+  font-size: .82rem;
+  color: #66804d;
+}
+
+.gv-theme-mode-toggle {
+  position: relative;
+  display: block;
+  flex: 0 0 148px;
+  width: 148px;
+  height: 68px;
+  padding: 0;
+  overflow: hidden;
+  direction: ltr;
+  border: 1px solid rgba(22, 38, 31, .12);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, .08);
+  cursor: pointer;
+  transition: background .25s ease, box-shadow .25s ease;
+}
+
+.gv-theme-track-icon {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  transform: translateY(-50%);
+  font-family: Arial, sans-serif;
+  font-size: 27px;
+  line-height: 1;
+  pointer-events: none;
+  transition: color .25s ease, opacity .25s ease;
+}
+
+.gv-theme-track-icon-sun {
+  left: 19px;
+  color: #8d9290;
+}
+
+.gv-theme-track-icon-moon {
+  right: 19px;
+  color: #929995;
+}
+
+.gv-theme-switch-thumb {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #17212f;
+  color: #e8c94e;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .16);
+  font-family: Arial, sans-serif;
+  font-size: 29px;
+  line-height: 1;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1),
+              background .25s ease,
+              color .25s ease;
+}
+
+.gv-theme-mode-toggle[aria-checked="true"] {
+  background: #17212f;
+  border-color: #17212f;
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, .15);
+}
+
+.gv-theme-mode-toggle[aria-checked="true"] .gv-theme-switch-thumb {
+  transform: translateX(80px);
+  background: #fff;
+  color: #17212f;
+}
+
+.gv-theme-mode-toggle[aria-checked="true"] .gv-theme-track-icon-sun {
+  color: #a9a27a;
+}
+
+.gv-theme-mode-toggle[aria-checked="true"] .gv-theme-track-icon-moon {
+  color: #b7c1ca;
+}
+
+.gv-theme-mode-toggle:focus-visible,
+.gv-theme-system-mode:focus-visible {
+  outline: 3px solid rgba(139, 197, 61, .65);
+  outline-offset: 4px;
+}
+
+.gv-theme-system-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  padding: 8px 13px;
+  border: 1px solid rgba(70, 110, 75, .22);
+  border-radius: 999px;
+  background: rgba(139, 197, 61, .07);
+  color: #47623b;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.gv-theme-system-mode.is-active {
+  background: rgba(139, 197, 61, .17);
+  border-color: rgba(93, 139, 54, .48);
+  color: #315322;
+}
+
+html[data-gv-theme="dark"] .gv-theme-mode-copy {
+  color: #edf5ef;
+}
+
+html[data-gv-theme="dark"] .gv-theme-mode-copy > strong {
+  color: #bdd6a7;
+}
+
+html[data-gv-theme="dark"] .gv-theme-mode-toggle:not([aria-checked="true"]) {
+  background: #f7faf8;
+  border-color: rgba(255, 255, 255, .2);
+}
+
+html[data-gv-theme="dark"] .gv-theme-system-mode {
+  color: #d7edc1;
+  background: rgba(139, 197, 61, .10);
+  border-color: rgba(139, 197, 61, .25);
+}
+
+html[data-gv-theme="dark"] .gv-theme-system-mode.is-active {
+  background: rgba(139, 197, 61, .20);
+  border-color: rgba(139, 197, 61, .50);
+}
+
+@media (max-width: 480px) {
+  .gv-theme-mode-control {
+    gap: 10px;
+  }
+
+  .gv-theme-mode-toggle {
+    flex-basis: 132px;
+    width: 132px;
+    height: 62px;
+  }
+
+  .gv-theme-switch-thumb {
+    width: 50px;
+    height: 50px;
+  }
+
+  .gv-theme-mode-toggle[aria-checked="true"] .gv-theme-switch-thumb {
+    transform: translateX(70px);
+  }
+
+  .gv-theme-track-icon-sun {
+    left: 15px;
+  }
+
+  .gv-theme-track-icon-moon {
+    right: 15px;
+  }
+}
+
+/* END GV THEME MODE SWITCH V1 */
+
+
+/* ============================================================
+   GV TOPBAR THEME CAPSULE V1
+   Compact light/dark capsule beside logout.
+   ============================================================ */
+
+.gv-admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  flex: 0 0 auto;
+  direction: rtl;
+}
+
+.gv-theme-mode-toggle.gv-theme-mode-toggle-topbar {
+  position: relative;
+  display: block;
+  flex: 0 0 92px;
+  width: 92px;
+  min-width: 92px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  overflow: hidden;
+  direction: ltr;
+  border: 1px solid rgba(22, 38, 31, .14);
+  border-radius: 999px;
+  background: #f7faf8;
+  box-shadow: inset 0 1px 5px rgba(0, 0, 0, .10);
+  cursor: pointer;
+  transition: background .25s ease, border-color .25s ease;
+}
+
+.gv-theme-mode-toggle-topbar .gv-theme-track-icon {
+  top: 50%;
+  width: 22px;
+  height: 26px;
+  font-size: 21px;
+  transform: translateY(-50%);
+}
+
+.gv-theme-mode-toggle-topbar .gv-theme-track-icon-sun {
+  left: 8px;
+}
+
+.gv-theme-mode-toggle-topbar .gv-theme-track-icon-moon {
+  right: 8px;
+}
+
+.gv-theme-mode-toggle-topbar .gv-theme-switch-thumb {
+  top: 3px;
+  left: 3px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  transform: translateX(0);
+}
+
+.gv-theme-mode-toggle-topbar[aria-checked="true"] {
+  background: #17212f;
+  border-color: #17212f;
+}
+
+.gv-theme-mode-toggle-topbar[aria-checked="true"] .gv-theme-switch-thumb {
+  transform: translateX(52px);
+  background: #fff;
+  color: #17212f;
+}
+
+html[data-gv-theme="dark"] .gv-theme-mode-toggle-topbar:not([aria-checked="true"]) {
+  background: #f7faf8;
+  border-color: rgba(255, 255, 255, .22);
+}
+
+@media (max-width: 768px) {
+  .gv-admin-topbar-actions {
+    position: fixed !important;
+    top: 8px !important;
+    right: 14px !important;
+    z-index: 10004 !important;
+    gap: 0 !important;
+  }
+
+  .gv-admin-topbar-actions form {
+    display: none !important;
+  }
+}
+
+/* END GV TOPBAR THEME CAPSULE V1 */
+
+
+/* ============================================================
+   GV THEME SWITCH FINAL ALIGNMENT V2
+   Final 29px thumb and exact optical vertical alignment.
+   ============================================================ */
+
+#gv-theme-mode-toggle.gv-theme-mode-toggle-topbar {
+  width: 92px !important;
+  min-width: 92px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  box-sizing: border-box !important;
+}
+
+#gv-theme-mode-toggle .gv-theme-track-icon {
+  position: absolute !important;
+  top: 5.5px !important;
+  width: 29px !important;
+  height: 29px !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 19px !important;
+  text-align: center !important;
+  transform: translateY(4px) !important;
+}
+
+#gv-theme-mode-toggle .gv-theme-track-icon-sun {
+  left: 5.5px !important;
+  right: auto !important;
+}
+
+#gv-theme-mode-toggle .gv-theme-track-icon-moon {
+  right: 5.5px !important;
+  left: auto !important;
+}
+
+#gv-theme-mode-toggle .gv-theme-switch-thumb {
+  position: absolute !important;
+  top: 5.5px !important;
+  left: 5.5px !important;
+  width: 29px !important;
+  height: 29px !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1) !important;
+}
+
+#gv-theme-mode-toggle #gv-theme-switch-symbol {
+  display: grid !important;
+  width: 100% !important;
+  height: 100% !important;
+  place-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  font-size: 18px !important;
+  position: relative !important;
+}
+
+#gv-theme-mode-toggle[data-mode="light"] .gv-theme-switch-thumb {
+  transform: translateX(0) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="dark"] .gv-theme-switch-thumb {
+  transform: translateX(52px) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-switch-thumb {
+  transform: translateX(26px) !important;
+  background: linear-gradient(135deg,#dce5df,#ffffff) !important;
+  color: #47634d !important;
+}
+
+#gv-theme-mode-toggle[data-mode="light"] #gv-theme-switch-symbol {
+  top: 0 !important;
+  transform: translateY(2px) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="dark"] #gv-theme-switch-symbol,
+#gv-theme-mode-toggle[data-mode="system"] #gv-theme-switch-symbol {
+  top: 0 !important;
+  transform: translateY(4px) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-sun {
+  color: #E8B943 !important;
+  opacity: 1 !important;
+  text-shadow: 0 0 8px rgba(232,185,67,.7) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-moon {
+  color: #C5D8F2 !important;
+  opacity: 1 !important;
+  text-shadow: 0 0 8px rgba(197,216,242,.7) !important;
+}
+
+/* END GV THEME SWITCH FINAL ALIGNMENT V2 */
+
+
+/* ============================================================
+   GV THEME AUTO A GLYPH FINAL V1
+   Replace only the movable thumb glyph in system mode.
+   Keep the fixed sun and moon track icons visible.
+   ============================================================ */
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-switch-thumb {
+  background: #ffffff !important;
+  color: #17212f !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] #gv-theme-switch-symbol {
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #17212f !important;
+  -webkit-text-fill-color: #17212f !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-sun,
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-moon {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* END GV THEME AUTO A GLYPH FINAL V1 */
+
+
+/* ============================================================
+   GV THEME AUTO NO THUMB FINAL V1
+   Automatic = both fixed icons lit, no center thumb.
+   Light/dark = keep the movable thumb.
+   ============================================================ */
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-switch-thumb {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-sun,
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-moon {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-sun {
+  color: #E5A91E !important;
+  text-shadow: 0 0 9px rgba(229,169,30,.65) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-moon {
+  color: #4B78B8 !important;
+  text-shadow: 0 0 9px rgba(75,120,184,.65) !important;
+}
+
+html[data-gv-theme="dark"] #gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-sun {
+  color: #FFD66B !important;
+  text-shadow: 0 0 9px rgba(255,214,107,.7) !important;
+}
+
+html[data-gv-theme="dark"] #gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-moon {
+  color: #D4E5FF !important;
+  text-shadow: 0 0 9px rgba(212,229,255,.7) !important;
+}
+
+/* Restore the movable thumb outside automatic mode. */
+#gv-theme-mode-toggle[data-mode="light"] .gv-theme-switch-thumb,
+#gv-theme-mode-toggle[data-mode="dark"] .gv-theme-switch-thumb {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* END GV THEME AUTO NO THUMB FINAL V1 */
+
+
+/* ============================================================
+   GV THEME SWITCH REFERENCE DESIGN FINAL V1
+   Light / dark capsule inspired by supplied reference image.
+   ============================================================ */
+
+#gv-theme-mode-toggle.gv-theme-mode-toggle-topbar {
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 100px !important;
+  width: 100px !important;
+  min-width: 100px !important;
+  max-width: 100px !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  direction: ltr !important;
+  border: 2px solid #626775 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg,#e5e7ec 0%,#cfd2dc 100%) !important;
+  box-shadow:
+    inset 0 2px 6px rgba(35,40,54,.18),
+    0 2px 5px rgba(20,25,35,.12) !important;
+  cursor: pointer !important;
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease !important;
+}
+
+/* Fixed sun and moon positions inside the capsule */
+#gv-theme-mode-toggle .gv-theme-track-icon {
+  position: absolute !important;
+  top: 4px !important;
+  z-index: 1 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  line-height: 1 !important;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", Arial, sans-serif !important;
+  font-size: 25px !important;
+  text-align: center !important;
+  transform: translateY(4px) !important;
+  transition: color .25s ease, opacity .25s ease !important;
+}
+
+#gv-theme-mode-toggle .gv-theme-track-icon-sun {
+  left: 3px !important;
+  right: auto !important;
+}
+
+#gv-theme-mode-toggle .gv-theme-track-icon-moon {
+  right: 3px !important;
+  left: auto !important;
+}
+
+/* White moving circular selector */
+#gv-theme-mode-toggle .gv-theme-switch-thumb {
+  position: absolute !important;
+  top: 4px !important;
+  left: 4px !important;
+  z-index: 2 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border: 1px solid rgba(50,55,70,.10) !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  color: #df941f !important;
+  box-shadow:
+    0 2px 7px rgba(30,35,50,.25),
+    0 1px 2px rgba(255,255,255,.85) inset !important;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", Arial, sans-serif !important;
+  transition:
+    transform .32s cubic-bezier(.2,.8,.2,1),
+    background .25s ease,
+    box-shadow .25s ease !important;
+}
+
+#gv-theme-mode-toggle #gv-theme-switch-symbol {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  font-size: 23px !important;
+  font-weight: 500 !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* LIGHT MODE: thumb left, golden sun selected */
+#gv-theme-mode-toggle[data-mode="light"] {
+  background: linear-gradient(180deg,#e4e6ec 0%,#cfd2dc 100%) !important;
+  border-color: #626775 !important;
+}
+
+#gv-theme-mode-toggle[data-mode="light"] .gv-theme-switch-thumb {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: translateX(0) !important;
+  background: #fff !important;
+  color: #df941f !important;
+}
+
+#gv-theme-mode-toggle[data-mode="light"] .gv-theme-track-icon-sun {
+  color: #e59a2c !important;
+  opacity: 0 !important;
+}
+
+#gv-theme-mode-toggle[data-mode="light"] .gv-theme-track-icon-moon {
+  color: #9299a7 !important;
+  opacity: 1 !important;
+}
+
+#gv-theme-mode-toggle[data-mode="light"] #gv-theme-switch-symbol {
+  transform: translateY(2px) !important;
+}
+
+/* DARK MODE: thumb right, blue moon selected */
+#gv-theme-mode-toggle[data-mode="dark"] {
+  background: linear-gradient(180deg,#777b9b 0%,#696e91 100%) !important;
+  border-color: #41465f !important;
+  box-shadow:
+    inset 0 2px 7px rgba(20,22,48,.25),
+    0 2px 5px rgba(20,25,35,.16) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="dark"] .gv-theme-switch-thumb {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: translateX(56px) !important;
+  background: #fff !important;
+  color: #3857bd !important;
+}
+
+#gv-theme-mode-toggle[data-mode="dark"] .gv-theme-track-icon-sun {
+  color: #b5bbcf !important;
+  opacity: 1 !important;
+}
+
+#gv-theme-mode-toggle[data-mode="dark"] .gv-theme-track-icon-moon {
+  color: #4962bd !important;
+  opacity: 0 !important;
+}
+
+#gv-theme-mode-toggle[data-mode="dark"] #gv-theme-switch-symbol {
+  transform: translateY(4px) !important;
+}
+
+/* SYSTEM MODE: no thumb, both icons illuminated */
+#gv-theme-mode-toggle[data-mode="system"] {
+  background: linear-gradient(180deg,#dfe2e9 0%,#cbd0dc 100%) !important;
+  border-color: #626b7c !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-switch-thumb {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-sun {
+  color: #e69a27 !important;
+  opacity: 1 !important;
+  text-shadow: 0 0 8px rgba(230,154,39,.5) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="system"] .gv-theme-track-icon-moon {
+  color: #4964bd !important;
+  opacity: 1 !important;
+  text-shadow: 0 0 8px rgba(73,100,189,.45) !important;
+}
+
+/* Keyboard focus */
+#gv-theme-mode-toggle:focus-visible {
+  outline: 3px solid rgba(139,197,61,.7) !important;
+  outline-offset: 3px !important;
+}
+
+/* Mobile keeps the compact capsule beside the menu area */
+@media(max-width:768px) {
+  .gv-admin-topbar-actions {
+    top: 8px !important;
+    right: 14px !important;
+  }
+
+  #gv-theme-mode-toggle.gv-theme-mode-toggle-topbar {
+    width: 100px !important;
+    min-width: 100px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+  }
+}
+
+/* END GV THEME SWITCH REFERENCE DESIGN FINAL V1 */
+
+
+/* ============================================================
+   GV MOON INACTIVE ACTIVE VERTICAL ALIGN FINAL V1
+   Inactive moon and active moon share the exact same geometry.
+   ============================================================ */
+
+#gv-theme-mode-toggle .gv-theme-track-icon {
+  top: 50% !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 23px !important;
+  transform: translateY(calc(-50% + 4px)) !important;
+}
+
+#gv-theme-mode-toggle .gv-theme-switch-thumb {
+  top: 4px !important;
+  width: 34px !important;
+  height: 34px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+#gv-theme-mode-toggle #gv-theme-switch-symbol {
+  display: grid !important;
+  width: 100% !important;
+  height: 100% !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+  top: 0 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+
+#gv-theme-mode-toggle[data-mode="dark"] #gv-theme-switch-symbol {
+  transform: translateY(4px) !important;
+}
+
+#gv-theme-mode-toggle[data-mode="light"] #gv-theme-switch-symbol {
+  transform: translateY(2px) !important;
+}
+
+/* END GV MOON INACTIVE ACTIVE VERTICAL ALIGN FINAL V1 */
+
+
+/* GV TRACK ICON EXACT CENTER V2 */
+#gv-theme-mode-toggle .gv-theme-track-icon {
+    top: 50% !important;
+    transform: translateY(calc(-50% + 2px)) !important;
+}
+/* END GV TRACK ICON EXACT CENTER V2 */
+
+
+
+/* ============================================================
+   GV GLOBAL FLOATING TOPBAR ALL PAGES V1
+   Shared sticky topbar for every admin page.
+   Keep its height in document flow to prevent content overlap.
+   ============================================================ */
+
+body header.gv-admin-topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10003 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    isolation: isolate;
+}
+
+/* Desktop */
+@media (min-width: 769px) {
+    body header.gv-admin-topbar {
+        min-height: 70px !important;
+        background: rgba(255,255,255,.92) !important;
+        border-bottom: 1px solid var(--gv-border, #dce5d8) !important;
+        box-shadow: 0 5px 22px rgba(2,20,8,.07) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+    }
+
+    html[data-gv-theme="dark"] body header.gv-admin-topbar {
+        background: rgba(25,39,31,.96) !important;
+        border-bottom-color: var(--gv-theme-border, #354b3d) !important;
+        box-shadow: 0 5px 22px rgba(0,0,0,.20) !important;
+    }
+}
+
+/* Mobile and tablet */
+@media (max-width: 768px) {
+    html body header.gv-admin-topbar {
+        position: sticky !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+
+        display: flex !important;
+        align-items: center !important;
+
+        height: 57px !important;
+        min-height: 57px !important;
+        max-height: 57px !important;
+
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 0 14px !important;
+        margin: 0 !important;
+
+        overflow: visible !important;
+        border: 0 !important;
+        border-bottom: 1px solid rgba(2,47,18,.12) !important;
+
+        background: rgba(247,250,242,.94) !important;
+        box-shadow: 0 4px 16px rgba(2,20,8,.10) !important;
+
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+    }
+
+    html[data-gv-theme="dark"] body header.gv-admin-topbar {
+        background: rgba(25,39,31,.96) !important;
+        border-bottom-color: rgba(255,255,255,.10) !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,.25) !important;
+    }
+
+    /* Hamburger remains fixed at the left */
+    #gv-mobile-menu-toggle {
+        position: fixed !important;
+        top: 8px !important;
+        left: 14px !important;
+        z-index: 10005 !important;
+    }
+
+    /* Theme capsule remains fixed at the right */
+    .gv-admin-topbar-actions {
+        position: fixed !important;
+        top: 8px !important;
+        right: 14px !important;
+        z-index: 10005 !important;
+    }
+
+    .gv-admin-topbar-actions form,
+    .gv-admin-topbar-spacer {
+        display: none !important;
+    }
+}
+
+/* Preserve clean print output */
+@media print {
+    body header.gv-admin-topbar,
+    #gv-mobile-menu-toggle,
+    #gv-mobile-menu-overlay {
+        display: none !important;
+    }
+}
+
+/* END GV GLOBAL FLOATING TOPBAR ALL PAGES V1 */

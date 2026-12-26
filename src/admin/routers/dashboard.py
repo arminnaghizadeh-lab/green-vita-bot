@@ -25,6 +25,7 @@ from src.db.models.booking import (
     BookingSlotAssignment,
     BookingStatus,
     BookingTimeSlot,
+    Service,
 )
 from src.db.models.visit_appointment import (
     AppointmentStatus,
@@ -147,10 +148,14 @@ async def reservations_overview(
 
     booking_rows = (
         await session.execute(
-            select(Booking, BookingTimeSlot)
+            select(Booking, BookingTimeSlot, Service)
             .join(
                 BookingTimeSlot,
                 Booking.time_slot_id == BookingTimeSlot.id,
+            )
+            .join(
+                Service,
+                Booking.service_id == Service.id,
             )
             .where(
                 Booking.status.in_(active_booking_statuses),
@@ -191,7 +196,32 @@ async def reservations_overview(
 
     appointment_rows = (
         await session.execute(
-            select(VisitAppointment)
+            select(
+                VisitAppointment,
+                Diagnosis,
+                PlantIdentification,
+                User,
+                Plant,
+            )
+            .outerjoin(
+                Diagnosis,
+                VisitAppointment.diagnosis_id == Diagnosis.id,
+            )
+            .outerjoin(
+                PlantIdentification,
+                VisitAppointment.identification_id == PlantIdentification.id,
+            )
+            .outerjoin(
+                User,
+                User.id == func.coalesce(
+                    Diagnosis.user_id,
+                    PlantIdentification.user_id,
+                ),
+            )
+            .outerjoin(
+                Plant,
+                Diagnosis.plant_id == Plant.id,
+            )
             .where(
                 VisitAppointment.status.in_(active_appointment_statuses),
                 VisitAppointment.start_at < end_dt,
@@ -199,7 +229,7 @@ async def reservations_overview(
             )
             .order_by(VisitAppointment.start_at)
         )
-    ).scalars().all()
+    ).all()
 
     slot_rows = (
         await session.execute(
@@ -235,13 +265,25 @@ async def reservations_overview(
             "key": "telegram",
             "label": "🤖 بات تلگرام",
         },
+        "telegram": {
+            "key": "telegram",
+            "label": "✈️ تلگرام",
+        },
+        "bale": {
+            "key": "bale",
+            "label": "➤ بله",
+        },
+        "legacy": {
+            "key": "legacy",
+            "label": "◌ قدیمی",
+        },
         "manual": {
             "key": "phone",
             "label": "☎️ تلفنی",
         },
     }
 
-    for booking, slot in booking_rows:
+    for booking, slot, service in booking_rows:
         local_start = slot.starts_at.astimezone(tehran)
         key = local_start.date().isoformat()
 
@@ -276,7 +318,21 @@ async def reservations_overview(
                 "start_at": slot.starts_at.isoformat(),
                 "end_at": slot.ends_at.isoformat(),
                 "name": booking.customer_name or "بدون نام",
+                "request_type": service.title,
+                "request_code": booking.tracking_code,
+                "request_time": (
+                    booking.created_at.isoformat()
+                    if booking.created_at else None
+                ),
+                "scheduled_at": slot.starts_at.isoformat(),
                 "phone": booking.customer_phone,
+                "customer_email": booking.customer_email or "",
+                "customer_address": booking.customer_address or "",
+                "plant_name": booking.plant_name or "",
+                "plant_description": booking.plant_description or "",
+                "notes": booking.notes or "",
+                "service_title": service.title,
+                "amount": int(booking.final_amount or 0),
                 "source": source["key"],
                 "source_label": source["label"],
                 "status": status,
@@ -293,14 +349,20 @@ async def reservations_overview(
             }
         )
 
-    for appointment in appointment_rows:
+    for appointment, diagnosis, identification, user, plant in appointment_rows:
         local_start = appointment.start_at.astimezone(tehran)
         key = local_start.date().isoformat()
 
         if key not in events_by_day:
             continue
 
-        raw_source = appointment.source or "bot"
+        raw_source = (
+            diagnosis.expert_visit_source
+            if diagnosis is not None
+            else identification.expert_visit_source
+            if identification is not None
+            else appointment.source
+        ) or appointment.source or "bot"
 
         source = source_labels.get(
             raw_source,
@@ -316,6 +378,77 @@ async def reservations_overview(
             else str(appointment.status)
         )
 
+        if diagnosis is not None:
+            request_type = "درخواست ویزیت گیاه"
+            request_code = diagnosis.request_code or f"D-{diagnosis.id}"
+            request_created_at = diagnosis.created_at
+            plant_name = (
+                plant.name
+                if plant is not None
+                else diagnosis.plant_name_input or "گیاه نامشخص"
+            )
+            plant_description = (
+                appointment.customer_description
+                or diagnosis.disease_name
+            )
+            notes = diagnosis.user_notes
+            problem = diagnosis.disease_name
+            symptoms = diagnosis.symptoms
+            cause = diagnosis.cause
+            treatment = diagnosis.treatment
+            prevention = diagnosis.prevention
+            admin_notes = diagnosis.admin_notes
+            scientific_name = None
+
+        elif identification is not None:
+            request_type = "درخواست ویزیت پس از شناسایی"
+            request_code = identification.request_code or f"I-{identification.id}"
+            request_created_at = identification.created_at
+            plant_name = (
+                identification.persian_name
+                or appointment.customer_plant
+                or "گیاه نامشخص"
+            )
+            plant_description = appointment.customer_description
+            notes = None
+            problem = None
+            symptoms = None
+            cause = None
+            treatment = None
+            prevention = None
+            admin_notes = identification.admin_notes
+            scientific_name = identification.scientific_name
+
+        else:
+            request_type = "ویزیت دستی"
+            request_code = appointment.request_code or f"V-{appointment.id}"
+            request_created_at = appointment.created_at
+            plant_name = appointment.customer_plant
+            plant_description = appointment.customer_description
+            notes = None
+            problem = None
+            symptoms = None
+            cause = None
+            treatment = None
+            prevention = None
+            admin_notes = None
+            scientific_name = None
+
+        user_name = (
+            f"{user.first_name or ''} {user.last_name or ''}".strip()
+            if user is not None else ""
+        ) or appointment.customer_name or "ویزیت درخواستی"
+
+        phone = (
+            appointment.customer_phone
+            or (user.phone_number if user is not None else None)
+        )
+
+        customer_email = (
+            getattr(user, "email", None)
+            if user is not None else None
+        )
+
         events_by_day[key].append(
             {
                 "type": "visit",
@@ -323,15 +456,46 @@ async def reservations_overview(
                 "slot_id": None,
                 "start_at": appointment.start_at.isoformat(),
                 "end_at": appointment.end_at.isoformat(),
-                "name": appointment.customer_name or "ویزیت درخواستی",
-                "phone": appointment.customer_phone,
-                "plant": appointment.customer_plant,
+                "scheduled_at": appointment.start_at.isoformat(),
+                "request_type": request_type,
+                "request_code": request_code,
+                "request_time": (
+                    request_created_at.isoformat()
+                    if request_created_at else None
+                ),
+                "name": user_name,
+                "phone": phone,
+                "customer_email": customer_email or "",
+                "customer_address": appointment.customer_address or "",
+                "plant_name": plant_name or "",
+                "plant": plant_name or "",
+                "plant_description": plant_description or "",
+                "notes": notes or "",
+                "problem": problem or "",
+                "symptoms": symptoms or "",
+                "cause": cause or "",
+                "treatment": treatment or "",
+                "prevention": prevention or "",
+                "scientific_name": scientific_name or "",
+                "username": user.username if user is not None else None,
+                "admin_notes": admin_notes or "",
+                "admin_note": appointment.admin_note or "",
+                "duration_minutes": appointment.duration_minutes,
+                "amount": None,
                 "source": source["key"],
                 "source_label": source["label"],
                 "status": status,
-                "tracking_code": None,
+                "status_label": None,
+                "tracking_code": request_code,
                 "service_id": None,
-                "diagnosis_id": appointment.diagnosis_id,
+                "service_title": None,
+                "diagnosis_id": (
+                    diagnosis.id if diagnosis is not None else None
+                ),
+                "identification_id": (
+                    identification.id
+                    if identification is not None else None
+                ),
             }
         )
 
@@ -543,8 +707,9 @@ async def admin_overview(
 
 
 HOME_WIDGETS = {
-    "reservations", "visits", "finance", "invoices",
-    "users", "contact", "website"
+    "dashboard", "reservations", "visits",
+    "master_data", "inventory", "finance",
+    "users", "invoices", "contact", "website", "theme"
 }
 DEFAULT_HOME_WIDGETS = ["reservations", "visits", "finance", "invoices"]
 

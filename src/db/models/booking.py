@@ -174,6 +174,9 @@ class Booking(Base, TimestampMixin):
         index=True,
         nullable=False,
     )
+    legacy_tracking_code: Mapped[str | None] = mapped_column(
+        String(32), nullable=True, unique=True, index=True
+    )
     service_id: Mapped[int] = mapped_column(
         ForeignKey("booking_services.id", ondelete="RESTRICT"),
         nullable=False,
@@ -201,6 +204,7 @@ class Booking(Base, TimestampMixin):
     customer_name: Mapped[str] = mapped_column(String(255), nullable=False)
     customer_phone: Mapped[str] = mapped_column(String(32), nullable=False)
     customer_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    customer_address: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     plant_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     plant_description: Mapped[str | None] = mapped_column(Text, nullable=True)

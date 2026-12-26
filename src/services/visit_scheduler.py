@@ -198,6 +198,7 @@ async def create_appointment(
         buffer_minutes=buffer_minutes,
         status=AppointmentStatus.SCHEDULED,
         admin_note=admin_note,
+        request_code=diagnosis.request_code,
     )
 
     session.add(appointment)
@@ -295,6 +296,7 @@ async def reschedule_appointment(
         )
 
     if diagnosis is not None:
+        appointment.request_code = diagnosis.request_code or appointment.request_code
         diagnosis.visit_scheduled_at = start_at
 
     try:

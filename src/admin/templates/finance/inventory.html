@@ -26,6 +26,300 @@
     box-sizing:border-box !important;
   }
 }
+
+/* GV INVENTORY CENTER */
+.gv-inventory-selected-title {
+  margin: 8px 0 0;
+  color: #58705c;
+  font-size: 13px;
+}
+.gv-inventory-warehouse-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 16px 0;
+}
+.gv-inventory-warehouse-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #dce8d8;
+  border-radius: 12px;
+  color: #24452b;
+  background: #f7faf2;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gv-inventory-warehouse-tab.is-current {
+  color: #fff;
+  background: #174b2a;
+  border-color: #174b2a;
+}
+.gv-inventory-warehouse-tab.is-inactive {
+  opacity: .65;
+  border-style: dashed;
+}
+.gv-inventory-warehouse-tab small {
+  font-size: 10px;
+}
+.gv-inventory-warehouse-actions,
+.gv-inventory-form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.gv-inventory-warehouse-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.gv-inventory-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 15px;
+  margin: 12px 0;
+  border: 1px solid #dce8d8;
+  border-radius: 14px;
+  background: #f8faf5;
+}
+.gv-inventory-inline-form[hidden],
+.gv-inventory-product-actions [hidden],
+.gv-inventory-inline-form [hidden] {
+  display: none !important;
+}
+.gv-inventory-inline-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 150px;
+  color: #34533a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.gv-inventory-inline-form input,
+.gv-inventory-edit-input {
+  box-sizing: border-box;
+  min-width: 90px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #cbd9c8;
+  border-radius: 9px;
+  background: #fff;
+  color: #213b27;
+  font: inherit;
+}
+.gv-inventory-products-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0 12px;
+}
+.gv-inventory-products-toolbar > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gv-inventory-products-toolbar > div span {
+  color: #748276;
+  font-size: 12px;
+}
+.gv-inventory-warehouse-message {
+  margin: 8px 0;
+  color: #315d39;
+  font-size: 13px;
+}
+.gv-inventory-products-table {
+  min-width: 1120px;
+}
+.gv-inventory-products-table th,
+.gv-inventory-products-table td {
+  vertical-align: middle;
+}
+.gv-inventory-product-name {
+  min-width: 175px;
+  font-weight: 700;
+}
+.gv-inventory-product-actions {
+  min-width: 180px;
+}
+.gv-inventory-main-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+.gv-inventory-main-actions > .gv-accounting-button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+.gv-inventory-edit-actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+.gv-inventory-status-button {
+  margin-top: 6px;
+  font-size: 11px;
+}
+.gv-inventory-product-create {
+  align-items: end;
+}
+@media (max-width: 768px) {
+  .gv-inventory-warehouse-actions,
+  .gv-inventory-products-toolbar {
+    align-items: stretch;
+  }
+  .gv-inventory-warehouse-actions button,
+  .gv-inventory-products-toolbar button {
+    flex: 1 1 auto;
+  }
+  .gv-inventory-inline-form label {
+    flex: 1 1 100%;
+  }
+}
+
+
+/* GV_INV_COMPACT_V1 */
+
+.gv-accounting-table-wrap:has(> .gv-inventory-products-table) {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
+
+.gv-inventory-products-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+}
+
+.gv-inventory-products-table th,
+.gv-inventory-products-table td {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  padding: 5px 4px !important;
+  font-size: .76rem !important;
+  line-height: 1.4 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  vertical-align: middle !important;
+}
+
+.gv-inventory-products-table .gv-inventory-product-name,
+.gv-inventory-products-table .gv-inventory-product-actions {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.gv-inventory-products-table code {
+  font-size: .68rem !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+.gv-inventory-products-table td label[data-product-edit]:has(input[name="purchase_price"]),
+.gv-inventory-products-table td label[data-product-edit]:has(input[name="sale_price"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 8px !important;
+  gap: 4px !important;
+  font-size: .74rem !important;
+}
+
+.gv-inventory-products-table td label[data-product-edit][hidden] {
+  display: none !important;
+}
+
+.gv-inventory-products-table input.gv-inventory-edit-input,
+.gv-inventory-products-table select.gv-inventory-edit-input {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 5px 6px !important;
+  font-size: .74rem !important;
+}
+
+.gv-inventory-products-table .gv-inventory-product-actions button {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 5px 6px !important;
+  font-size: .70rem !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+.gv-inventory-products-table .gv-inventory-edit-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+
+.gv-inventory-products-table .gv-inventory-status-button {
+  width: 100% !important;
+  margin-top: 4px !important;
+}
+
+@media (max-width: 900px) {
+  .gv-inventory-warehouse-table { min-width: 920px !important; }
+  .gv-inventory-services-table { min-width: 700px !important; }
+}
+
+
+/* GV_EDIT_STATE_FINAL_V1 */
+
+/* قیمت‌ها فقط در ردیف در حال ویرایش دیده شوند */
+.gv-inventory-products-table td label[data-product-edit]:not([hidden]):has(input[name="purchase_price"]),
+.gv-inventory-products-table td label[data-product-edit]:not([hidden]):has(input[name="sale_price"]) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.gv-inventory-products-table td label[data-product-edit][hidden]:has(input[name="purchase_price"]),
+.gv-inventory-products-table td label[data-product-edit][hidden]:has(input[name="sale_price"]) {
+  display: none !important;
+}
+
+/* ذخیره و انصراف فقط هنگام ویرایش */
+.gv-inventory-products-table .gv-inventory-edit-actions[hidden] {
+  display: none !important;
+}
+
+.gv-inventory-products-table .gv-inventory-edit-actions:not([hidden]) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+
+/* END GV_EDIT_STATE_FINAL_V1 */
+
+
+.gv-inventory-section-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 20px;padding:10px;background:#f7faf2;border:1px solid #dce8d8;border-radius:14px}
+.gv-inventory-section-tab{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:40px;line-height:1.35;text-align:center;text-decoration:none;appearance:none;-webkit-appearance:none;padding:10px 15px;border:1px solid #dce8d8;border-radius:12px;background:#fff;color:#24452b;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.gv-inventory-section-tab[href]{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#24452b;background:#fff;border-color:#dce8d8}
+.gv-inventory-section-tab[href].is-active{color:#fff;background:#174b2a;border-color:#174b2a}
+.gv-inventory-section-tab[href]:hover{border-color:#174b2a}
+.gv-inventory-section-tab:hover{border-color:#174b2a}
+.gv-inventory-section-tab.is-active{color:#fff;background:#174b2a;border-color:#174b2a}
+.gv-inventory-section-panel[hidden]{display:none!important}
+@media(max-width:720px){.gv-inventory-section-tabs{gap:7px;padding:8px}.gv-inventory-section-tab{flex:1 1 calc(50% - 7px);padding:10px 8px;font-size:12px}}
+
+
+html[data-gv-theme="dark"] body.gv-theme-enabled :is(#gv-panel-products,#gv-stock-adjustment-panel,#gv-stock-adjustment-history-panel,#gv-panel-opening,#gv-panel-movements) .gv-accounting-section-heading h2{color:#EAF2E8!important}
 </style>
 </head>
 <body class="gv-dashboard rv-layout">
@@ -33,69 +327,624 @@
 {% include "partials/admin-sidebar.html" %}
 
 <main class="container gv-command-main gv-finance-main gv-accounting-main">
-<header class="gv-accounting-hero">
+<header class="gv-accounting-hero gv-inventory-glass-hero">
   <div>
     <span class="gv-finance-eyebrow">GREEN VITA · INVENTORY</span>
     <h1>انبار و موجودی کالا</h1>
-    <p>موجودی قابل فروش، قرنطینه و سوابق گردش کالا</p>
+    <p style="color:#26352b !important;">موجودی قابل فروش، قرنطینه و سوابق گردش کالا</p>
   </div>
   <a class="gv-finance-primary" href="/finance/purchases/new/">ثبت فاکتور خرید</a>
 </header>
 
-<nav class="gv-accounting-nav">
-  <a class="active" href="/finance/inventory/">موجودی و کاردکس</a>
-  <a href="/finance/purchases/">فاکتورهای خرید</a>
-  <a href="/finance/sales-returns/">برگشت از فروش</a>
-  <a href="/finance/">مدیریت مالی</a>
+
+<nav class="gv-inventory-section-tabs" role="tablist" aria-label="بخش‌های انبار">
+<button type="button" class="gv-inventory-section-tab is-active" data-inventory-panel="gv-panel-products" aria-controls="gv-panel-products" aria-selected="true">کالاهای انبار</button>
+<button type="button" class="gv-inventory-section-tab" data-inventory-panel="gv-stock-adjustment-panel" aria-controls="gv-stock-adjustment-panel" aria-selected="false">انبارگردانی و تعدیل موجودی</button>
+<button type="button" class="gv-inventory-section-tab" data-inventory-panel="gv-stock-adjustment-history-panel" aria-controls="gv-stock-adjustment-history-panel" aria-selected="false">سوابق تعدیل موجودی</button>
+<button type="button" class="gv-inventory-section-tab" data-inventory-panel="gv-panel-opening" aria-controls="gv-panel-opening" aria-selected="false">ثبت موجودی اول دوره</button>
+<button type="button" class="gv-inventory-section-tab" data-inventory-panel="gv-panel-movements" aria-controls="gv-panel-movements" aria-selected="false">آخرین گردش‌های انبار</button>
 </nav>
 
-<section class="gv-accounting-panel">
+<section class="gv-accounting-panel gv-inventory-products-panel gv-inventory-section-panel" id="gv-panel-products">
   <div class="gv-accounting-section-heading">
-    <h2>موجودی کالاهای انباردار</h2>
-    <span>{{ tracked_count }} قلم کالا</span>
+    <div>
+      <h2>
+        {% if inventory_view == "services" %}
+          فهرست خدمات
+        {% else %}
+          کالاهای انبار
+        {% endif %}
+      </h2>
+      <p class="gv-inventory-selected-title">
+        {% if inventory_view == "services" %}
+          خدمات بدون موجودی و گردش انبار
+        {% else %}
+          انبار انتخاب‌شده:
+          <strong>{{ selected_warehouse.name if selected_warehouse else 'انبار موجود نیست' }}</strong>
+        {% endif %}
+      </p>
+    </div>
+    <span>
+      {% if inventory_view == "services" %}
+        {{ services_count }} خدمت
+      {% else %}
+        {{ tracked_count }} قلم کالا
+      {% endif %}
+    </span>
+  </div>
+
+
+  <div class="gv-inventory-warehouse-tabs">
+    {% for warehouse in warehouses %}
+    <a
+      href="/finance/inventory/?warehouse={{ warehouse.code }}"
+      class="gv-inventory-warehouse-tab {% if inventory_view != 'services' and selected_warehouse and selected_warehouse.code == warehouse.code %}is-current{% endif %} {% if not warehouse.is_active %}is-inactive{% endif %}"
+    >
+      <span>{{ warehouse.name }}</span>
+      {% if not warehouse.is_active %}
+      <small>غیرفعال</small>
+      {% endif %}
+    </a>
+    {% endfor %}
+
+    <a
+      href="/finance/inventory/?view=services"
+      class="gv-inventory-warehouse-tab {% if inventory_view == 'services' %}is-current{% endif %}"
+    >
+      <span>خدمات</span>
+    </a>
+  </div>
+
+  {% if inventory_view == "services" %}
+
+  <div class="gv-inventory-products-toolbar">
+    <div>
+      <strong>خدمات گرین ویتا</strong>
+      <span>این موارد موجودی انبار ندارند و در گردش کالا محاسبه نمی‌شوند.</span>
+    </div>
+    <button type="button" class="gv-accounting-button" id="gv-add-service-toggle">
+      افزودن خدمت
+    </button>
+  </div>
+
+  <div class="gv-inventory-inline-form" id="gv-add-service-form" hidden>
+    <label>
+      نام خدمت
+      <input type="text" id="gv-new-service-name" maxlength="200" required placeholder="مثلاً ویزیت گیاهان آپارتمانی">
+    </label>
+    <label>
+      واحد
+      <input type="text" id="gv-new-service-unit" maxlength="40" placeholder="نوبت، جلسه، بازدید و...">
+    </label>
+    <label>
+      دسته‌بندی
+      <select id="gv-new-service-category" required>
+        <option value="">انتخاب دسته‌بندی خدمت</option>
+        {% for category in service_categories %}
+        <option value="{{ category.code_prefix }}" data-tracked="false">{{ category.name }} ({{ category.code_prefix }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      قیمت خرید (ریال)
+      <input type="text" id="gv-new-service-purchase-price" inputmode="numeric" value="0">
+    </label>
+    <label>
+      قیمت فروش (ریال)
+      <input type="text" id="gv-new-service-sale-price" inputmode="numeric" value="0">
+    </label>
+    <div class="gv-inventory-form-buttons">
+      <button type="button" class="gv-accounting-button" id="gv-add-service-submit">ثبت خدمت</button>
+      <button type="button" class="gv-accounting-button secondary" id="gv-add-service-cancel">انصراف</button>
+    </div>
+  </div>
+
+  <div class="gv-inventory-warehouse-message" id="gv-product-message" role="status"></div>
+
+  <div class="gv-accounting-table-wrap">
+    <table class="gv-accounting-table gv-inventory-products-table gv-inventory-services-table">
+      <colgroup>
+        <col style="width:10%"><col style="width:14%">
+        <col style="width:24%"><col style="width:9%">
+        <col style="width:20%"><col style="width:9%">
+        <col style="width:14%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>کد</th>
+          <th>دسته‌بندی</th>
+          <th>نام خدمت</th>
+          <th>واحد</th>
+          <th>قیمت خرید / فروش (ریال)</th>
+          <th>وضعیت</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for service in services %}
+        <tr id="gv-product-row-{{ service.id }}" data-product-id="{{ service.id }}">
+          <td><code dir="ltr">{{ service.code }}</code></td>
+          <td>
+            <span data-product-view>{{ service.category_label }}</span>
+            <select name="category" disabled hidden data-product-edit
+              data-product-category-field data-original-value="{{ service.category }}"
+              class="gv-inventory-edit-input">
+              {% for category in categories if category.is_active or category.code_prefix == service.category %}
+              <option value="{{ category.code_prefix }}"
+                data-tracked="{{ 'true' if category.is_tracked else 'false' }}"
+                {% if category.code_prefix == service.category %}selected{% endif %}>
+                {{ category.name }} ({{ category.code_prefix }}){% if not category.is_active %} - غیرفعال{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </td>
+          <td class="gv-inventory-product-name">
+            <span data-product-view>{{ service.name }}</span>
+            <input
+              type="text"
+              name="name"
+              value="{{ service.name }}"
+              maxlength="200"
+              required
+              disabled
+              hidden
+              data-product-edit
+              data-product-field
+              class="gv-inventory-edit-input"
+            >
+          </td>
+          <td>
+            <span data-product-view>{{ service.unit or '—' }}</span>
+            <input
+              type="text"
+              name="unit"
+              value="{{ service.unit }}"
+              maxlength="40"
+              disabled
+              hidden
+              data-product-edit
+              data-product-field
+              class="gv-inventory-edit-input"
+            >
+          </td>
+          <td>
+            <div data-product-view>
+              <div>خرید: <span data-gv-inventory-price-view>{{ service.purchase_price }}</span></div>
+              <div>فروش: <span data-gv-inventory-price-view>{{ service.sale_price }}</span></div>
+            </div>
+            <label data-product-edit hidden>قیمت خرید
+              <input type="text" name="purchase_price" value="{{ service.purchase_price }}"
+                inputmode="numeric" disabled data-gv-inventory-price-input
+                data-product-field class="gv-inventory-edit-input">
+            </label>
+            <label data-product-edit hidden>قیمت فروش
+              <input type="text" name="sale_price" value="{{ service.sale_price }}"
+                inputmode="numeric" disabled data-gv-inventory-price-input
+                data-product-field class="gv-inventory-edit-input">
+            </label>
+          </td>
+          <td>
+            {% if service.is_active %}
+              <span class="gv-accounting-stock-ok">فعال</span>
+            {% else %}
+              <span class="gv-accounting-stock-low">غیرفعال</span>
+            {% endif %}
+          </td>
+          <td class="gv-inventory-product-actions">
+            <div data-product-view>
+              <button type="button" class="gv-accounting-button" data-product-edit-start>
+                ویرایش
+              </button>
+            </div>
+            <div class="gv-inventory-edit-actions" data-product-edit hidden>
+              <button type="button" class="gv-accounting-button" data-product-save>ذخیره</button>
+              <button type="button" class="gv-accounting-button secondary" data-product-cancel>انصراف</button>
+            </div>
+            <button
+              type="button"
+              class="gv-accounting-button secondary gv-inventory-status-button"
+              data-product-toggle-active
+              data-active="{{ 'true' if service.is_active else 'false' }}"
+            >{{ 'غیرفعال‌سازی' if service.is_active else 'فعال‌سازی' }}</button>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="7" class="gv-finance-empty">
+            هنوز خدمتی تعریف نشده است. از دکمه «افزودن خدمت» استفاده کن.
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  {% if selected_warehouse %}
+  <div
+    class="gv-inventory-warehouse-actions"
+    id="gv-warehouse-actions"
+    data-code="{{ selected_warehouse.code }}"
+  >
+    <button type="button" class="gv-accounting-button" id="gv-add-warehouse-toggle">
+      افزودن انبار
+    </button>
+    <button type="button" class="gv-accounting-button secondary" id="gv-rename-warehouse-toggle">
+      تغییر نام این انبار
+    </button>
+    <button
+      type="button"
+      class="gv-accounting-button secondary"
+      id="gv-toggle-warehouse-active"
+      data-active="{{ 'true' if selected_warehouse.is_active else 'false' }}"
+      {% if selected_warehouse.code in ['main', 'quarantine'] and selected_warehouse.is_active %}disabled{% endif %}
+    >
+      {{ 'غیرفعال‌سازی انبار' if selected_warehouse.is_active else 'فعال‌سازی انبار' }}
+    </button>
+  </div>
+  {% else %}
+  <p class="gv-finance-note">هنوز انباری تعریف نشده است.</p>
+  <button type="button" class="gv-accounting-button" id="gv-add-warehouse-toggle">
+    افزودن انبار
+  </button>
+  {% endif %}
+
+  <div class="gv-inventory-inline-form" id="gv-add-warehouse-form" hidden>
+    <label>
+      نام انبار جدید
+      <input type="text" id="gv-new-warehouse-name" maxlength="100" placeholder="مثلاً انبار کود و خاک">
+    </label>
+    <button type="button" class="gv-accounting-button" id="gv-add-warehouse-submit">ثبت انبار</button>
+    <button type="button" class="gv-accounting-button secondary" id="gv-add-warehouse-cancel">انصراف</button>
+  </div>
+
+  {% if selected_warehouse %}
+  <div class="gv-inventory-inline-form" id="gv-rename-warehouse-form" hidden>
+    <label>
+      نام جدید انبار
+      <input
+        type="text"
+        id="gv-rename-warehouse-name"
+        maxlength="100"
+        value="{{ selected_warehouse.name }}"
+      >
+    </label>
+    <button type="button" class="gv-accounting-button" id="gv-rename-warehouse-submit">ذخیره نام</button>
+    <button type="button" class="gv-accounting-button secondary" id="gv-rename-warehouse-cancel">انصراف</button>
+  </div>
+  {% endif %}
+
+  <div class="gv-inventory-warehouse-message" id="gv-warehouse-message" role="status"></div>
+
+  <div class="gv-inventory-products-toolbar">
+    <div>
+      <strong>فهرست کالاها</strong>
+      <span>موجودی نمایش‌داده‌شده مربوط به انبار انتخاب‌شده است.</span>
+    </div>
+    <button type="button" class="gv-accounting-button" id="gv-add-product-toggle">
+      افزودن کالای جدید
+    </button>
+  </div>
+
+  <div class="gv-inventory-inline-form gv-inventory-product-create" id="gv-add-product-form" hidden>
+    <label>
+      نام کالا
+      <input type="text" id="gv-new-product-name" maxlength="200" required placeholder="نام کالا">
+    </label>
+    <label>
+      واحد پایه
+      <select id="gv-new-product-unit" required>
+        <option value="">انتخاب واحد پایه</option>
+        {% for unit in units %}
+        <option value="{{ unit.code }}">{{ unit.name }} ({{ unit.dimension }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      دسته‌بندی
+      <select id="gv-new-product-category" required>
+        <option value="">انتخاب دسته‌بندی کالا</option>
+        {% for category in tracked_categories %}
+        <option value="{{ category.code_prefix }}" data-tracked="true">{{ category.name }} ({{ category.code_prefix }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      قیمت خرید (ریال)
+      <input type="text" id="gv-new-product-purchase-price" inputmode="numeric" value="">
+    </label>
+    <label>
+      قیمت فروش (ریال)
+      <input type="text" id="gv-new-product-sale-price" inputmode="numeric" value="">
+    </label>
+    <label>
+      حداقل موجودی
+      <input type="text" id="gv-new-product-minimum" inputmode="decimal" value="0">
+    </label>
+    <div class="gv-inventory-form-buttons">
+      <button type="button" class="gv-accounting-button" id="gv-add-product-submit">ثبت کالا</button>
+      <button type="button" class="gv-accounting-button secondary" id="gv-add-product-cancel">انصراف</button>
+    </div>
+  </div>
+
+  <div class="gv-inventory-warehouse-message" id="gv-product-message" role="status"></div>
+
+  <div class="gv-accounting-table-wrap">
+    <table class="gv-accounting-table gv-inventory-products-table gv-inventory-warehouse-table">
+      <colgroup>
+        <col style="width:8%"><col style="width:10%">
+        <col style="width:16%"><col style="width:6%">
+        <col style="width:7%"><col style="width:16%">
+        <col style="width:6%"><col style="width:9%">
+        <col style="width:22%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>کد</th>
+          <th>دسته‌بندی</th>
+          <th>نام کالا</th>
+          <th>واحد</th>
+          <th>موجودی این انبار</th>
+          <th>قیمت خرید / فروش (ریال)</th>
+          <th>حداقل موجودی</th>
+          <th>وضعیت</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in products %}
+        <tr id="gv-product-row-{{ p.id }}" data-product-id="{{ p.id }}">
+          <td><code dir="ltr">{{ p.code }}</code></td>
+          <td>
+            <span data-product-view>{{ p.category_label }}</span>
+            <select name="category" disabled hidden data-product-edit
+              data-product-category-field data-original-value="{{ p.category }}"
+              class="gv-inventory-edit-input">
+              {% for category in categories if category.is_active or category.code_prefix == p.category %}
+              <option value="{{ category.code_prefix }}"
+                data-tracked="{{ 'true' if category.is_tracked else 'false' }}"
+                {% if category.code_prefix == p.category %}selected{% endif %}>
+                {{ category.name }} ({{ category.code_prefix }}){% if not category.is_active %} - غیرفعال{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </td>
+          <td class="gv-inventory-product-name">
+            <span data-product-view>{{ p.name }}</span>
+            <input
+              type="text"
+              name="name"
+              value="{{ p.name }}"
+              maxlength="200"
+              required
+              disabled
+              hidden
+              data-product-edit
+              data-product-field
+              class="gv-inventory-edit-input"
+            >
+          </td>
+          <td>
+            <span data-product-view>{{ p.unit or '—' }}</span>
+            <select
+              name="unit_code"
+              data-original-value="{{ p.unit_code or '' }}"
+              disabled
+              hidden
+              data-product-edit
+              data-product-field
+              class="gv-inventory-edit-input"
+            >
+              {% for unit_option in p.unit_options %}
+              <option
+                value="{{ unit_option.code }}"
+                {% if unit_option.is_base %}selected{% endif %}
+              >{{ unit_option.name }}</option>
+              {% endfor %}
+              {% if not p.unit_options %}
+              <option value="" selected disabled>واحد مجاز تعریف نشده</option>
+              {% endif %}
+            </select>
+          </td>
+          <td class="gv-accounting-balance">
+            {{ p.stock }}
+          </td>
+          <td>
+            <div data-product-view>
+              <div>خرید: <span data-gv-inventory-price-view>{{ p.purchase_price }}</span></div>
+              <div>فروش: <span data-gv-inventory-price-view>{{ p.sale_price }}</span></div>
+            </div>
+            <label data-product-edit hidden>قیمت خرید
+              <input type="text" name="purchase_price" value="{{ p.purchase_price }}"
+                inputmode="numeric" disabled data-gv-inventory-price-input
+                data-product-field class="gv-inventory-edit-input">
+            </label>
+            <label data-product-edit hidden>قیمت فروش
+              <input type="text" name="sale_price" value="{{ p.sale_price }}"
+                inputmode="numeric" disabled data-gv-inventory-price-input
+                data-product-field class="gv-inventory-edit-input">
+            </label>
+          </td>
+          <td>
+            <span data-product-view>{{ p.minimum }}</span>
+            <input
+              type="text"
+              name="min_stock"
+              value="{{ p.minimum }}"
+              inputmode="decimal"
+              disabled
+              hidden
+              data-product-edit
+              data-product-field
+              class="gv-inventory-edit-input"
+            >
+          </td>
+          <td>
+            {% if p.is_active %}
+              {% if p.low %}
+              <span class="gv-accounting-stock-low">نیاز به تأمین</span>
+              {% else %}
+              <span class="gv-accounting-stock-ok">موجود</span>
+              {% endif %}
+            {% else %}
+              <span class="gv-accounting-stock-low">غیرفعال</span>
+            {% endif %}
+          </td>
+          <td class="gv-inventory-product-actions">
+            <div class="gv-inventory-main-actions" data-product-view>
+              <button type="button" class="gv-accounting-button" data-product-edit-start>
+                ویرایش
+              </button>
+              <button
+                type="button"
+                class="gv-accounting-button gv-kardex"
+                data-id="{{ p.id }}"
+                data-name="{{ p.name }}"
+              >کاردکس</button>
+            </div>
+            <div class="gv-inventory-edit-actions" data-product-edit hidden>
+              <button type="button" class="gv-accounting-button" data-product-save>ذخیره</button>
+              <button type="button" class="gv-accounting-button secondary" data-product-cancel>انصراف</button>
+            </div>
+            <button
+              type="button"
+              class="gv-accounting-button secondary gv-inventory-status-button"
+              data-product-toggle-active
+              data-active="{{ 'true' if p.is_active else 'false' }}"
+            >{{ 'غیرفعال‌سازی' if p.is_active else 'فعال‌سازی' }}</button>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="9" class="gv-finance-empty">هنوز کالای انبارداری تعریف نشده است.</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div id="gv-kardex-result" class="gv-kardex-result" hidden></div>
+  {% endif %}
+
+</section>
+
+{% if inventory_view != "services" %}
+<section class="gv-accounting-panel gv-inventory-section-panel" id="gv-stock-adjustment-panel" hidden>
+  <div class="gv-accounting-section-heading">
+    <h2>انبارگردانی و تعدیل موجودی</h2>
+    <span>اصلاح موجودی واقعی هر کالا در هر انبار</span>
+  </div>
+  <p class="gv-finance-note">
+    موجودی شمارش‌شده را وارد کن؛ سیستم اختلاف را محاسبه می‌کند.
+    برای افزایش موجودی، بهای واحد ورود لازم است؛ کاهش با میانگین بهای همان انبار ارزش‌گذاری می‌شود.
+    ردیف‌های بدون شمارش نادیده گرفته می‌شوند.
+  </p>
+
+  <form id="gv-stock-adjustment-form">
+    <div class="gv-accounting-filters">
+      <label>تاریخ انبارگردانی
+        <input type="text" id="gv-adjustment-date" data-gv-jalali-date required>
+      </label>
+      <label>علت تعدیل
+        <select id="gv-adjustment-reason" required>
+          <option value="count_difference">مغایرت انبارگردانی</option>
+          <option value="found_stock">موجودی پیدا شده</option>
+          <option value="damage_loss">کسری یا ضایعات</option>
+          <option value="expiry">انقضا یا غیرقابل‌فروش شدن</option>
+          <option value="correction">اصلاح اشتباه ثبت</option>
+          <option value="other">سایر</option>
+        </select>
+      </label>
+      <label>توضیحات
+        <input type="text" id="gv-adjustment-description" maxlength="1000"
+          placeholder="توضیح تکمیلی یا شماره برگه شمارش">
+      </label>
+    </div>
+
+    <div class="gv-inventory-products-toolbar">
+      <div>
+        <strong>اقلام شمارش</strong>
+        <span>برای تعدیل تکی یک ردیف و برای انبارگردانی چند کالا چند ردیف اضافه کن.</span>
+      </div>
+      <button type="button" class="gv-accounting-button" id="gv-adjustment-add-row">
+        افزودن کالا
+      </button>
+    </div>
+
+    <div class="gv-accounting-table-wrap">
+      <table class="gv-accounting-table" style="min-width:1050px">
+        <thead>
+          <tr>
+            <th>کالا</th>
+            <th>انبار</th>
+            <th>واحد شمارش</th>
+            <th>موجودی سیستم</th>
+            <th>موجودی واقعی</th>
+            <th>اختلاف</th>
+            <th>بهای واحد ورود (ریال)</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="gv-adjustment-rows"></tbody>
+      </table>
+    </div>
+
+    <template id="gv-adjustment-row-template">
+      <tr data-stock-adjustment-row>
+        <td><select data-field="product"><option value="">انتخاب کالا</option></select></td>
+        <td><select data-field="warehouse"></select></td>
+        <td><select data-field="unit"></select></td>
+        <td><span data-current-stock>—</span></td>
+        <td>
+          <input type="text" data-field="counted" inputmode="decimal"
+            placeholder="تعداد شمارش‌شده">
+        </td>
+        <td><strong data-difference>—</strong></td>
+        <td>
+          <input type="text" data-field="unit-cost" inputmode="decimal"
+            placeholder="فقط برای افزایش">
+        </td>
+        <td>
+          <button type="button" class="gv-accounting-button secondary"
+            data-remove-row>حذف</button>
+        </td>
+      </tr>
+    </template>
+
+    <div class="gv-inventory-form-buttons">
+      <button type="submit" class="gv-accounting-button" id="gv-adjustment-submit">
+        ثبت نهایی تعدیلات
+      </button>
+    </div>
+    <p id="gv-adjustment-message" class="gv-accounting-message" role="status"></p>
+  </form>
+</section>
+
+<section class="gv-accounting-panel gv-inventory-section-panel" id="gv-stock-adjustment-history-panel" hidden>
+  <div class="gv-accounting-section-heading">
+    <h2>سوابق تعدیل موجودی</h2>
+    <span>۵۰ سند آخر</span>
   </div>
   <div class="gv-accounting-table-wrap">
     <table class="gv-accounting-table">
       <thead>
         <tr>
-          <th>نام کالا</th>
-          <th>واحد</th>
-          {% for warehouse in warehouses %}
-          <th>{{ warehouse.name }}</th>
-          {% endfor %}
-          <th>حداقل موجودی</th>
-          <th>وضعیت</th>
-          <th>کاردکس</th>
+          <th>شماره سند</th>
+          <th>تاریخ</th>
+          <th>علت</th>
+          <th>تعداد اقلام</th>
+          <th>ارزش تعدیل (ریال)</th>
+          <th>توضیحات</th>
         </tr>
       </thead>
-      <tbody>
-      {% for p in products %}
-        <tr>
-          <td>{{ p.name }}</td>
-          <td>{{ p.unit }}</td>
-          {% for warehouse in warehouses %}
-          <td class="gv-accounting-balance">{{ p.balances.get(warehouse.code, "0") }}</td>
-          {% endfor %}
-          <td>{{ p.minimum }}</td>
-          <td>
-            {% if p.low %}
-              <span class="gv-accounting-stock-low">نیاز به تأمین</span>
-            {% else %}
-              <span class="gv-accounting-stock-ok">موجود</span>
-            {% endif %}
-          </td>
-          <td><button class="gv-accounting-button secondary gv-kardex" data-id="{{ p.id }}" data-name="{{ p.name }}">مشاهده</button></td>
-        </tr>
-      {% else %}
-        <tr><td colspan="{{ 5 + (warehouses|length) }}" class="gv-finance-empty">هنوز کالای انبارداری تعریف نشده است.</td></tr>
-      {% endfor %}
+      <tbody id="gv-adjustment-history">
+        <tr><td colspan="6" class="gv-finance-empty">در حال دریافت سوابق...</td></tr>
       </tbody>
     </table>
   </div>
-  <div id="gv-kardex-result" class="gv-kardex-result" hidden></div>
 </section>
 
-<section class="gv-accounting-panel">
+<section class="gv-accounting-panel gv-inventory-section-panel" id="gv-panel-opening" hidden>
   <div class="gv-accounting-section-heading">
     <h2>ثبت موجودی اول دوره</h2>
     <span>برای هر کالا فقط یک بار و پیش از اولین گردش</span>
@@ -112,23 +961,28 @@
         <option value="">در حال دریافت کالاها...</option>
       </select>
     </label>
+    <label>واحد شمارش
+      <select id="gv-opening-unit" required>
+        <option value="">ابتدا کالا را انتخاب کن</option>
+      </select>
+    </label>
     <label>انبار مقصد
       <select id="gv-opening-warehouse" required>
         <option value="">در حال دریافت انبارها...</option>
       </select>
     </label>
     <label>تعداد موجودی
-      <input type="number" id="gv-opening-qty" min="0.001" step="0.001" required>
+      <input id="gv-opening-qty" step="0.000000001" required type="text" inputmode="decimal">
     </label>
-    <label>بهای تمام‌شده هر واحد (ریال)
-      <input type="number" id="gv-opening-cost" min="0" step="1" required>
+    <label id="gv-opening-cost-label">بهای تمام‌شده هر واحد (ریال)
+      <input id="gv-opening-cost" step="0.001" required type="text" inputmode="decimal">
     </label>
     <button class="gv-accounting-button" id="gv-opening-submit" type="submit">ثبت موجودی اولیه</button>
   </form>
   <p id="gv-opening-message" class="gv-accounting-message" role="status"></p>
 </section>
 
-<section class="gv-accounting-panel">
+<section class="gv-accounting-panel gv-inventory-section-panel" id="gv-panel-movements" hidden>
   <div class="gv-accounting-section-heading">
     <h2>آخرین گردش‌های انبار</h2>
     <span>۱۵ عملیات آخر</span>
@@ -151,8 +1005,8 @@
           <td data-gv-date-display="{{ m.movement_date }}">{{ m.movement_date }}</td>
           <td>{{ m.product_name }}</td>
           <td>{{ warehouse_names.get(m.warehouse, m.warehouse) }}</td>
-          <td>{{ m.quantity_delta }}</td>
-          <td>{{ "{:,.0f}".format(m.unit_cost or 0) }}</td>
+          <td>{{ "{:,.2f}".format(m.quantity_delta or 0).rstrip("0").rstrip(".") }}</td>
+          <td data-gv-inventory-price-view>{{ "{:,.0f}".format(m.unit_cost or 0) }}</td>
           <td>{{ m.description or m.source_type }}</td>
         </tr>
       {% else %}
@@ -162,6 +1016,7 @@
     </table>
   </div>
 </section>
+{% endif %}
 </main>
 
 <script>
@@ -174,13 +1029,145 @@
   const submit = $('#gv-opening-submit');
   const date = $('#gv-opening-date');
   let openingProducts = [];
+  let openingFactor = 1;
 
-  const now = new Date();
-  date.value = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0')
-  ].join('-');
+  function refreshOpeningUnitOptions() {
+    const productSelect = $('#gv-opening-product');
+    const unitSelect = $('#gv-opening-unit');
+    if (!productSelect || !unitSelect) return;
+
+    const product = openingProducts.find(
+      item => String(item.id) === productSelect.value
+    );
+
+    unitSelect.innerHTML = '';
+
+    if (!product) {
+      openingFactor = 1;
+      unitSelect.innerHTML =
+        '<option value="">ابتدا کالا را انتخاب کن</option>';
+      return;
+    }
+
+    const options = Array.isArray(product.unit_options)
+      ? product.unit_options
+      : [];
+
+    if (!options.length) {
+      unitSelect.innerHTML =
+        '<option value="">واحد مجاز برای این کالا ثبت نشده است</option>';
+      return;
+    }
+
+    options.forEach(unit => {
+      const option = document.createElement('option');
+      option.value = unit.code;
+      option.textContent = unit.name;
+      option.dataset.name = unit.name;
+      option.dataset.factor = String(unit.factor_to_base || '1');
+      option.dataset.base = unit.is_base ? 'true' : 'false';
+      unitSelect.appendChild(option);
+    });
+
+    const base = options.find(unit => unit.is_base) || options[0];
+    unitSelect.value = base.code;
+    openingFactor = Number(base.factor_to_base || '1');
+
+    const costLabel = $('#gv-opening-cost-label');
+    if (costLabel) {
+      costLabel.firstChild.textContent =
+        `بهای تمام‌شده هر ${base.name} (ریال)`;
+    }
+  }
+
+  $('#gv-opening-product')?.addEventListener('change', () => {
+    // A different product has a different unit definition.
+    $('#gv-opening-qty').value = '';
+    $('#gv-opening-cost').value = '';
+    refreshOpeningUnitOptions();
+  });
+
+  $('#gv-opening-unit')?.addEventListener('change', () => {
+    const option = $('#gv-opening-unit')?.selectedOptions[0];
+    const costLabel = $('#gv-opening-cost-label');
+    if (!option) return;
+
+    const oldFactor = openingFactor;
+    const newFactor = Number(option.dataset.factor || '1');
+
+    if (!(oldFactor > 0) || !(newFactor > 0)) {
+      showInventoryMessage(
+        'gv-opening-message',
+        'ضریب تبدیل واحد معتبر نیست.',
+        true
+      );
+      return;
+    }
+
+    const qtyInput = $('#gv-opening-qty');
+    const costInput = $('#gv-opening-cost');
+
+    const normalize = value => {
+      if (typeof normalizeNumericInput === 'function') {
+        return normalizeNumericInput(value);
+      }
+      return String(value ?? '')
+        .replace(/[۰-۹٠-٩]/g, ch => {
+          const fa = '۰۱۲۳۴۵۶۷۸۹', ar = '٠١٢٣٤٥٦٧٨٩';
+          const i = fa.indexOf(ch);
+          return String(i >= 0 ? i : ar.indexOf(ch));
+        })
+        .replace(/٫/g, '.')
+        .replace(/[ ,\s٬،]/g, '');
+    };
+
+    const formatDecimal = (value, scale) => {
+      let result = Number(value).toFixed(scale);
+      if (result.includes('.')) {
+        result = result.replace(/0+$/, '').replace(/\.$/, '');
+      }
+      return result;
+    };
+
+    const qtyRaw = qtyInput.value.trim();
+    const costRaw = costInput.value.trim();
+
+    if (qtyRaw) {
+      const qty = Number(normalize(qtyRaw));
+      if (Number.isFinite(qty)) {
+        qtyInput.value = formatDecimal(
+          qty * oldFactor / newFactor,
+          9
+        );
+      }
+    }
+
+    if (costRaw) {
+      const cost = Number(normalize(costRaw));
+      if (Number.isFinite(cost)) {
+        costInput.value = formatDecimal(
+          cost * newFactor / oldFactor,
+          3
+        );
+      }
+    }
+
+    openingFactor = newFactor;
+
+    if (costLabel) {
+      costLabel.firstChild.textContent =
+        `بهای تمام‌شده هر ${option.dataset.name} (ریال)`;
+    }
+  });
+
+  if (date) {
+    const now = new Date();
+    date.value = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, '0'),
+      String(now.getDate()).padStart(2, '0')
+    ].join('-');
+  }
 
   async function loadProducts() {
     const response = await fetch('/finance/api/products', {
@@ -224,17 +1211,441 @@
       if (openingProducts.some(product => String(product.id) === previousValue)) {
         select.value = previousValue;
       }
+      refreshOpeningUnitOptions();
     };
 
     warehouseSelect.addEventListener('change', refreshProducts);
     refreshProducts();
   }
 
-  loadProducts().catch(error => {
-    message.textContent = error.message;
+  if ($('#gv-opening-form')) {
+    loadProducts().catch(error => {
+      if (message) message.textContent = error.message;
+    });
+  }
+
+
+  const normalizeNumericInput = value => String(value ?? '')
+    .replace(/[۰-۹٠-٩]/g, ch => {
+      const fa = '۰۱۲۳۴۵۶۷۸۹', ar = '٠١٢٣٤٥٦٧٨٩';
+      const i = fa.indexOf(ch);
+      return String(i >= 0 ? i : ar.indexOf(ch));
+    })
+    .replace(/٫/g, '.')
+    .replace(/[ ,\s٬،]/g, '');
+
+
+  async function inventoryRequest(url, method, body) {
+    const response = await fetch(url, {
+      method,
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body || {})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.detail || 'عملیات انجام نشد.');
+    }
+    return result;
+  }
+
+  function showInventoryMessage(id, text, isError = false) {
+    const box = $('#' + id);
+    if (!box) return;
+    box.textContent = text;
+    box.style.color = isError ? '#a32626' : '#315d39';
+  }
+
+  const addWarehouseForm = $('#gv-add-warehouse-form');
+  $('#gv-add-warehouse-toggle')?.addEventListener('click', () => {
+    if (addWarehouseForm) addWarehouseForm.hidden = !addWarehouseForm.hidden;
+  });
+  $('#gv-add-warehouse-cancel')?.addEventListener('click', () => {
+    if (addWarehouseForm) addWarehouseForm.hidden = true;
+    $('#gv-new-warehouse-name').value = '';
   });
 
-  $('#gv-opening-form').addEventListener('submit', async event => {
+  $('#gv-add-warehouse-submit')?.addEventListener('click', async () => {
+    const input = $('#gv-new-warehouse-name');
+    const name = input.value.trim();
+    if (!name) {
+      showInventoryMessage('gv-warehouse-message', 'نام انبار را وارد کن.', true);
+      input.focus();
+      return;
+    }
+
+    try {
+      const result = await inventoryRequest('/finance/api/warehouses', 'POST', {name});
+      window.location.href = '/finance/inventory/?warehouse=' +
+        encodeURIComponent(result.warehouse.code);
+    } catch (error) {
+      showInventoryMessage('gv-warehouse-message', error.message, true);
+    }
+  });
+
+  const renameWarehouseForm = $('#gv-rename-warehouse-form');
+  $('#gv-rename-warehouse-toggle')?.addEventListener('click', () => {
+    if (renameWarehouseForm) renameWarehouseForm.hidden = !renameWarehouseForm.hidden;
+  });
+  $('#gv-rename-warehouse-cancel')?.addEventListener('click', () => {
+    if (renameWarehouseForm) renameWarehouseForm.hidden = true;
+  });
+
+  $('#gv-rename-warehouse-submit')?.addEventListener('click', async () => {
+    const actions = $('#gv-warehouse-actions');
+    const input = $('#gv-rename-warehouse-name');
+    const code = actions?.dataset.code;
+    const name = input.value.trim();
+
+    if (!code || !name) {
+      showInventoryMessage('gv-warehouse-message', 'نام انبار معتبر نیست.', true);
+      return;
+    }
+
+    try {
+      await inventoryRequest(
+        '/finance/api/warehouses/' + encodeURIComponent(code),
+        'PATCH',
+        {name}
+      );
+      window.location.reload();
+    } catch (error) {
+      showInventoryMessage('gv-warehouse-message', error.message, true);
+    }
+  });
+
+  $('#gv-toggle-warehouse-active')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const actions = $('#gv-warehouse-actions');
+    const code = actions?.dataset.code;
+    const nextActive = button.dataset.active !== 'true';
+
+    if (!code) return;
+    const question = nextActive
+      ? 'این انبار فعال شود؟'
+      : 'این انبار غیرفعال شود؟ موجودی آن باید صفر باشد.';
+    if (!window.confirm(question)) return;
+
+    try {
+      await inventoryRequest(
+        '/finance/api/warehouses/' + encodeURIComponent(code),
+        'PATCH',
+        {is_active: nextActive}
+      );
+      window.location.reload();
+    } catch (error) {
+      showInventoryMessage('gv-warehouse-message', error.message, true);
+    }
+  });
+
+
+  const addServiceForm = $('#gv-add-service-form');
+
+  $('#gv-add-service-toggle')?.addEventListener('click', () => {
+    if (addServiceForm) {
+      addServiceForm.hidden = !addServiceForm.hidden;
+      if (!addServiceForm.hidden) $('#gv-new-service-name')?.focus();
+    }
+  });
+
+  $('#gv-add-service-cancel')?.addEventListener('click', () => {
+    if (addServiceForm) addServiceForm.hidden = true;
+    $('#gv-new-service-name').value = '';
+    $('#gv-new-service-unit').value = '';
+    $('#gv-new-service-category').value = '';
+    $('#gv-new-service-purchase-price').value = '0';
+    $('#gv-new-service-sale-price').value = '0';
+  });
+
+  $('#gv-add-service-submit')?.addEventListener('click', async () => {
+    const name = $('#gv-new-service-name').value.trim();
+    const unit = $('#gv-new-service-unit').value.trim();
+    const categorySelect = $('#gv-new-service-category');
+    const category = categorySelect.value;
+    const isTracked = categorySelect.selectedOptions[0]?.dataset.tracked === 'true';
+    const purchasePrice = gvInventoryRoundPriceRaw(normalizeNumericInput($('#gv-new-service-purchase-price').value) || '0') || '0';
+    const salePrice = gvInventoryRoundPriceRaw(normalizeNumericInput($('#gv-new-service-sale-price').value) || '0') || '0';
+
+    if (!name || !category) {
+      showInventoryMessage('gv-product-message', 'نام خدمت و دسته‌بندی را انتخاب کن.', true);
+      if (!name) $('#gv-new-service-name').focus();
+      else $('#gv-new-service-category').focus();
+      return;
+    }
+
+    try {
+      const id = Date.now() * 100 + Math.floor(Math.random() * 100);
+
+      await inventoryRequest('/finance/api/master-data/p', 'POST', {
+        id,
+        name,
+        unit_code: unit,
+        sale_price: salePrice,
+        purchase_price: purchasePrice,
+        category,
+        min_stock: isTracked ? '0' : '0',
+        track_inventory: isTracked
+      });
+
+      window.location.href = isTracked
+        ? '/finance/inventory/'
+        : '/finance/inventory/?view=services';
+    } catch (error) {
+      showInventoryMessage('gv-product-message', error.message, true);
+    }
+  });
+
+  const addProductForm = $('#gv-add-product-form');
+  $('#gv-add-product-toggle')?.addEventListener('click', () => {
+    if (addProductForm) addProductForm.hidden = !addProductForm.hidden;
+    if (!addProductForm.hidden) $('#gv-new-product-name')?.focus();
+  });
+  $('#gv-add-product-cancel')?.addEventListener('click', () => {
+    if (addProductForm) addProductForm.hidden = true;
+    $('#gv-new-product-name').value = '';
+    $('#gv-new-product-unit').value = '';
+    $('#gv-new-product-category').value = '';
+    $('#gv-new-product-purchase-price').value = '';
+    $('#gv-new-product-sale-price').value = '';
+    $('#gv-new-product-minimum').value = '0';
+  });
+
+  $('#gv-add-product-submit')?.addEventListener('click', async () => {
+    const name = $('#gv-new-product-name').value.trim();
+    const unitCode = $('#gv-new-product-unit').value;
+    const categorySelect = $('#gv-new-product-category');
+    const category = categorySelect.value;
+    const isTracked = categorySelect.selectedOptions[0]?.dataset.tracked === 'true';
+    const purchasePrice = gvInventoryRoundPriceRaw(normalizeNumericInput($('#gv-new-product-purchase-price').value) || '0') || '0';
+    const salePrice = gvInventoryRoundPriceRaw(normalizeNumericInput($('#gv-new-product-sale-price').value) || '0') || '0';
+    const minimum = normalizeNumericInput($('#gv-new-product-minimum').value) || '0';
+
+    if (!name || !unitCode || !category) {
+      showInventoryMessage('gv-product-message', 'نام، واحد پایه و دسته‌بندی کالا را تکمیل کن.', true);
+      return;
+    }
+
+    try {
+      const id = Date.now() * 100 + Math.floor(Math.random() * 100);
+      await inventoryRequest('/finance/api/master-data/p', 'POST', {
+        id,
+        name,
+        unit_code: unitCode,
+        sale_price: salePrice,
+        purchase_price: purchasePrice,
+        category,
+        min_stock: isTracked ? minimum : '0',
+        track_inventory: isTracked
+      });
+
+      window.location.href = isTracked
+        ? '/finance/inventory/'
+        : '/finance/inventory/?view=services';
+    } catch (error) {
+      showInventoryMessage('gv-product-message', error.message, true);
+    }
+  });
+
+  // Persian price formatting for inventory products
+  function gvInventoryPriceRaw(value) {
+    const fa = '۰۱۲۳۴۵۶۷۸۹';
+    const ar = '٠١٢٣٤٥٦٧٨٩';
+
+    return String(value ?? '')
+      .replace(/[۰-۹٠-٩]/g, ch => {
+        const index = fa.indexOf(ch);
+        return String(index >= 0 ? index : ar.indexOf(ch));
+      })
+      .replace(/[٬,،\s]/g, '')
+      .replace(/\D/g, '');
+  }
+
+  function gvInventoryRoundPriceRaw(value) {
+    const normalized = String(value ?? '')
+      .replace(/[۰-۹٠-٩]/g, ch => {
+        const fa = '۰۱۲۳۴۵۶۷۸۹';
+        const ar = '٠١٢٣٤٥٦٧٨٩';
+        const i = fa.indexOf(ch);
+        return String(i >= 0 ? i : ar.indexOf(ch));
+      })
+      .replace(/٫/g, '.')
+      .replace(/[٬,،\s]/g, '')
+      .trim();
+
+    const amount = Number(normalized);
+    if (!Number.isFinite(amount)) return '';
+
+    return String(
+      Math.sign(amount) * Math.floor(Math.abs(amount) / 1000 + 0.5) * 1000
+    );
+  }
+
+  function gvInventoryFormatPrice(value) {
+    const raw = gvInventoryPriceRaw(value);
+    return raw
+      ? raw.replace(/\B(?=(\d{3})+(?!\d))/g, '٬')
+          .replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
+      : '';
+  }
+
+  function gvInventoryFormatRoundedPrice(value) {
+    return gvInventoryFormatPrice(gvInventoryRoundPriceRaw(value));
+  }
+
+  document.querySelectorAll('[data-gv-inventory-price-view]').forEach(el => {
+    el.textContent = gvInventoryFormatRoundedPrice(el.textContent);
+  });
+
+  document.querySelectorAll('[data-gv-inventory-price-input]').forEach(input => {
+    input.value = gvInventoryFormatRoundedPrice(input.value);
+
+    input.addEventListener('input', function () {
+      const cursor = this.selectionStart ?? this.value.length;
+      const digitsBefore = gvInventoryPriceRaw(
+        this.value.slice(0, cursor)
+      ).length;
+
+      const formatted = gvInventoryFormatPrice(this.value);
+      this.value = formatted;
+
+      let position = 0;
+      let count = 0;
+
+      while (position < formatted.length && count < digitsBefore) {
+        if (/[۰-۹]/.test(formatted[position])) count++;
+        position++;
+      }
+
+      this.setSelectionRange(position, position);
+    });
+
+    input.addEventListener('blur', function () {
+      this.value = gvInventoryFormatRoundedPrice(this.value);
+    });
+  });
+
+  function toggleProductEdit(row, editing) {
+    if (!row) return;
+
+    if (editing) {
+      const priceInput = row.querySelector('[data-gv-inventory-price-input]');
+      if (priceInput) {
+        priceInput.value = gvInventoryFormatRoundedPrice(priceInput.value);
+      }
+    }
+
+    row.querySelectorAll('[data-product-view]').forEach(element => {
+      element.hidden = editing;
+    });
+    row.querySelectorAll('[data-product-edit]').forEach(element => {
+      element.hidden = !editing;
+    });
+    row.querySelectorAll('[data-product-field], [data-product-category-field]').forEach(input => {
+      input.disabled = !editing;
+      if (!editing) {
+        input.value = input.dataset.originalValue || input.defaultValue || input.value;
+      }
+    });
+
+    if (editing) {
+      row.querySelector('[data-product-field][name="name"]')?.focus();
+    }
+  }
+
+  document.querySelectorAll('[data-product-edit-start]').forEach(button => {
+    button.addEventListener('click', () => {
+      toggleProductEdit(button.closest('tr'), true);
+    });
+  });
+
+  document.querySelectorAll('[data-product-cancel]').forEach(button => {
+    button.addEventListener('click', () => {
+      toggleProductEdit(button.closest('tr'), false);
+    });
+  });
+
+  document.querySelectorAll('[data-product-save]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const row = button.closest('tr');
+      const id = row?.dataset.productId;
+      if (!id) return;
+
+      const name = row.querySelector('[name="name"]').value.trim();
+      const unitField = row.querySelector('[name="unit_code"]');
+      const legacyUnitField = row.querySelector('[name="unit"]');
+      const purchasePriceInput = row.querySelector('[name="purchase_price"]');
+      const salePriceInput = row.querySelector('[name="sale_price"]');
+      const purchasePrice = gvInventoryRoundPriceRaw(purchasePriceInput?.value || '0') || '0';
+      const salePrice = gvInventoryRoundPriceRaw(salePriceInput?.value || '0') || '0';
+      const categoryField = row.querySelector('[name="category"]');
+      const category = categoryField?.value || '';
+      const isTracked = categoryField?.selectedOptions[0]?.dataset.tracked === 'true';
+      const minimum = normalizeNumericInput(row.querySelector('[name="min_stock"]')?.value || '0') || '0';
+
+      if (!name) {
+        showInventoryMessage('gv-product-message', 'نام کالا نمی‌تواند خالی باشد.', true);
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const payload = {
+          name,
+          sale_price: salePrice,
+          purchase_price: purchasePrice,
+          category,
+          min_stock: isTracked ? minimum : '0',
+          track_inventory: isTracked
+        };
+
+        if (unitField) {
+          if (unitField.value) payload.unit_code = unitField.value;
+        } else {
+          payload.unit = legacyUnitField?.value.trim() || '';
+        }
+
+        await inventoryRequest(
+          '/finance/api/master-data/p/' + encodeURIComponent(id),
+          'PATCH',
+          payload
+        );
+
+        window.location.href = isTracked
+          ? '/finance/inventory/'
+          : '/finance/inventory/?view=services';
+      } catch (error) {
+        showInventoryMessage('gv-product-message', error.message, true);
+        button.disabled = false;
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-product-toggle-active]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const row = button.closest('tr');
+      const id = row?.dataset.productId;
+      if (!id) return;
+
+      const nextActive = button.dataset.active !== 'true';
+      const question = nextActive
+        ? 'این کالا دوباره فعال شود؟'
+        : 'کالا غیرفعال شود؟ برای غیرفعال‌سازی باید موجودی آن صفر باشد.';
+      if (!window.confirm(question)) return;
+
+      button.disabled = true;
+      try {
+        await inventoryRequest('/finance/api/master-data/p/' + encodeURIComponent(id), 'PATCH', {
+          is_active: nextActive
+        });
+        window.location.reload();
+      } catch (error) {
+        showInventoryMessage('gv-product-message', error.message, true);
+        button.disabled = false;
+      }
+    });
+  });
+
+  $('#gv-opening-form')?.addEventListener('submit', async event => {
     event.preventDefault();
     message.textContent = '';
     submit.disabled = true;
@@ -249,8 +1660,10 @@
           lines: [{
             product_id: Number($('#gv-opening-product').value),
             warehouse: $('#gv-opening-warehouse').value,
-            quantity: $('#gv-opening-qty').value,
-            unit_cost: $('#gv-opening-cost').value
+            quantity: normalizeNumericInput($('#gv-opening-qty').value),
+            unit_cost: gvInventoryRoundPriceRaw(normalizeNumericInput($('#gv-opening-cost').value)),
+            unit_code: $('#gv-opening-unit').value,
+            unit: $('#gv-opening-unit').selectedOptions[0]?.dataset.name || ''
           }]
         })
       });
@@ -272,6 +1685,12 @@
     button.addEventListener('click', async () => {
       const box = $('#gv-kardex-result');
       box.hidden = false;
+      box.style.setProperty('display', 'block', 'important');
+      box.style.setProperty('visibility', 'visible', 'important');
+      box.style.setProperty('opacity', '1', 'important');
+      box.style.setProperty('height', 'auto', 'important');
+      box.style.setProperty('max-height', 'none', 'important');
+      box.style.setProperty('overflow', 'visible', 'important');
       box.textContent = 'در حال دریافت کاردکس...';
 
       try {
@@ -281,25 +1700,47 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || 'دریافت کاردکس ناموفق بود.');
 
+        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[ch]);
+
+        const formatKardexNumber = value => {
+          const raw = String(value ?? '0')
+            .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+            .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+            .replace(/[٬,،\\s]/g, '')
+            .replace(/٫/g, '.');
+          const number = Number(raw);
+          return new Intl.NumberFormat('fa-IR', {
+            useGrouping: true,
+            maximumFractionDigits: 3
+          }).format(Number.isFinite(number) ? number : 0);
+        };
+
         const rows = data.movements.map(m => `
           <tr>
-            <td>${window.gvFormatJalaliDate(m.date)}</td>
+            <td>${escapeHtml(window.gvFormatJalaliDate(m.date))}</td>
             <td>${escapeHtml(m.warehouse_name || m.warehouse)}</td>
-            <td>${m.quantity}</td>
-            <td>${m.balance}</td>
-            <td>${m.unit_cost}</td>
-            <td>${m.description}</td>
+            <td>${escapeHtml(formatKardexNumber(m.quantity))}</td>
+            <td>${escapeHtml(formatKardexNumber(m.balance))}</td>
+            <td>${escapeHtml(gvInventoryFormatRoundedPrice(m.unit_cost))}</td>
+            <td>${escapeHtml(m.description)}</td>
           </tr>
         `).join('');
 
         box.innerHTML = `
-          <h3>کاردکس ${data.product}</h3>
+          <h3>کاردکس ${escapeHtml(data.product)}</h3>
           <div class="gv-accounting-table-wrap">
             <table class="gv-accounting-table">
               <thead><tr><th>تاریخ</th><th>انبار</th><th>ورودی/خروجی</th><th>مانده</th><th>بهای واحد</th><th>شرح</th></tr></thead>
               <tbody>${rows || '<tr><td colspan="6">گردشی موجود نیست.</td></tr>'}</tbody>
             </table>
           </div>`;
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (error) {
         box.textContent = error.message;
       }
@@ -307,6 +1748,156 @@
   });
 })();
 </script>
+
+<script id="gv-inventory-product-sort">
+
+(() => {
+  const table = [...document.querySelectorAll(
+    'table.gv-inventory-products-table'
+  )].find(t => {
+    const headers = [...t.querySelectorAll('thead th')]
+      .map(th => th.textContent.trim());
+    return headers.includes('نام کالا') &&
+           headers.includes('موجودی این انبار') &&
+           headers.includes('کد');
+  });
+
+  if (!table || table.dataset.gvSortReady === 'true') return;
+
+  const columns = [
+    { index: 0, label: 'کد کالا', type: 'text' },
+    { index: 1, label: 'دسته‌بندی', type: 'text' },
+    { index: 2, label: 'نام کالا', type: 'text' },
+    { index: 4, label: 'موجودی', type: 'number' }
+  ];
+
+  const collator = new Intl.Collator('fa', {
+    numeric: true,
+    sensitivity: 'base'
+  });
+
+  const numberValue = value => {
+    const normalized = String(value ?? '')
+      .replace(/[۰-۹]/g, c => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)))
+      .replace(/[٠-٩]/g, c => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)))
+      .replace(/[٬,،\s]/g, '')
+      .replace(/٫/g, '.');
+
+    const n = Number(normalized);
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  let activeColumn = null;
+  let direction = 1;
+
+  function sortBy(column) {
+    if (activeColumn === column.index) {
+      direction *= -1;
+    } else {
+      activeColumn = column.index;
+      direction = 1;
+    }
+
+    const tbody = table.tBodies[0];
+    if (!tbody) return;
+
+    const productRows = [...tbody.rows]
+      .filter(row => row.hasAttribute('data-product-id'));
+
+    const otherRows = [...tbody.rows]
+      .filter(row => !row.hasAttribute('data-product-id'));
+
+    const sorted = productRows.map((row, position) => ({
+      row,
+      position,
+      value: row.cells[column.index]?.textContent.trim() ?? ''
+    }));
+
+    sorted.sort((a, b) => {
+      const result = column.type === 'number'
+        ? numberValue(a.value) - numberValue(b.value)
+        : collator.compare(a.value, b.value);
+
+      return result === 0
+        ? a.position - b.position
+        : result * direction;
+    });
+
+    sorted.forEach(item => tbody.appendChild(item.row));
+    otherRows.forEach(row => tbody.appendChild(row));
+
+    columns.forEach(item => {
+      const th = table.tHead.rows[0].cells[item.index];
+      const indicator = th.querySelector('.gv-inventory-sort-indicator');
+
+      if (item.index === column.index) {
+        indicator.textContent = direction === 1 ? '▲' : '▼';
+        th.setAttribute(
+          'aria-sort',
+          direction === 1 ? 'ascending' : 'descending'
+        );
+      } else {
+        indicator.textContent = '';
+        th.removeAttribute('aria-sort');
+      }
+    });
+
+    console.info(
+      `مرتب‌سازی ${column.label}: ${direction === 1 ? 'صعودی' : 'نزولی'}`
+    );
+  }
+
+  columns.forEach(column => {
+    const th = table.tHead.rows[0].cells[column.index];
+    if (!th) return;
+
+    th.style.cursor = 'pointer';
+    th.style.userSelect = 'none';
+    th.tabIndex = 0;
+    th.title = `مرتب‌سازی بر اساس ${column.label}`;
+    th.setAttribute('aria-label', `${column.label}؛ مرتب‌سازی`);
+
+    const indicator = document.createElement('span');
+    indicator.className = 'gv-inventory-sort-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    indicator.style.cssText =
+      'display:inline-block;margin-inline-start:7px;font-size:10px;opacity:.7';
+
+    th.appendChild(indicator);
+    th.addEventListener('click', () => sortBy(column));
+
+    th.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        sortBy(column);
+      }
+    });
+  });
+
+  table.dataset.gvSortReady = 'true';
+  console.info('مرتب‌سازی کد، دسته‌بندی، نام و موجودی کالا فعال شد.');
+})();
+
+</script>
     <script src="/static/js/gv-jalali-date-picker.js?v=1"></script>
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
+<script src="/static/js/gv-stock-adjustments.js?v=20261217-1"></script>
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll("[data-inventory-panel]")];
+  const panels = [...document.querySelectorAll(".gv-inventory-section-panel")];
+  function activate(id) {
+    panels.forEach(panel => { panel.hidden = panel.id !== id; });
+    tabs.forEach(tab => {
+      const active = tab.dataset.inventoryPanel === id;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+  }
+  tabs.forEach(tab => tab.addEventListener("click", () => activate(tab.dataset.inventoryPanel)));
+  activate("gv-panel-products");
+})();
+</script>
 </body>
 </html>

@@ -40,6 +40,7 @@ from src.core.logging import get_logger
 from src.db.models.plant_identification import DifficultyLevel, PlantIdentification
 from src.repositories.plant_identification_repository import PlantIdentificationRepository
 from src.repositories.user_repository import UserRepository
+from src.services.request_codes import generate_request_code
 
 logger = get_logger("bot.handlers.identification")
 
@@ -123,6 +124,7 @@ def _format_admin_notification(identification: PlantIdentification, tg_user: TgU
 
     return (
         "📞 <b>درخواست ویزیت متخصص جدید (پس از شناسایی گیاه)</b>\n\n"
+        f"🎫 کد درخواست: <code>{identification.request_code or "—"}</code>\n"
         f"👤 کاربر: {full_name} ({username_part})\n"
         f"🆔 آیدی تلگرام: <code>{tg_user.id}</code>\n\n"
         f"🌿 گیاه شناسایی‌شده: {identification.persian_name}\n"
@@ -193,6 +195,7 @@ async def handle_identification_photo(
     identification = await identification_repo.create(
         user_id=user.id,
         telegram_file_id=file_id,
+        request_code=await generate_request_code(session, "T"),
         persian_name=result.persian_name,
         scientific_name=result.scientific_name or None,
         confidence=result.confidence,
@@ -216,6 +219,7 @@ async def handle_identification_photo(
     )
 
     message_text = _format_identification_message(result)
+    message_text += f"\n\n🎫 کد درخواست: <code>{identification.request_code}</code>"
     keyboard = (
         get_identification_result_keyboard(identification.id)
         if result.parse_succeeded and result.is_plant

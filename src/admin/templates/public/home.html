@@ -1551,7 +1551,7 @@ html body section#gv-online-diagnosis-cta > .container > p.gv-online-clinic-eyeb
                         <div class="gv-preview-price">
                             <span>هزینه ویزیت</span>
                             <strong>
-                                {{ "{:,}".format(service.price|int) }} تومان
+                                از {{ "{:,}".format(service.price|int) }} تومان
                             </strong>
                         </div>
                         {% else %}
@@ -3122,83 +3122,53 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<script>
+<script id="gv-faq-whole-card-click">
 document.addEventListener("DOMContentLoaded", () => {
-    const faqItems = [
-        ...document.querySelectorAll(".gv-home-faq .gv-faq-item")
-    ];
+    const list = document.querySelector(".gv-home-faq .gv-faq-list");
+    const items = [...document.querySelectorAll(".gv-home-faq .gv-faq-item")];
+    if (!list || !items.length) return;
 
-    faqItems.forEach(item => {
-        item.addEventListener("toggle", () => {
-            if (!item.open) return;
-
-            faqItems.forEach(other => {
-                if (other !== item) {
-                    other.open = false;
-                }
-            });
-        });
-    });
-
-    console.log("✅ FAQ single-open accordion enabled.");
-});
-</script>
-
-
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const items = [
-        ...document.querySelectorAll(".gv-home-faq .gv-faq-item")
-    ];
-
-    if (!items.length) return;
-
-    const syncIcon = (item) => {
+    const sync = item => {
         const icon = item.querySelector("summary b");
-        if (!icon) return;
-
-        icon.textContent = item.open ? "−" : "+";
-
-        icon.style.setProperty(
-            "display",
-            "flex",
-            "important"
-        );
-        icon.style.setProperty(
-            "align-items",
-            "center",
-            "important"
-        );
-        icon.style.setProperty(
-            "justify-content",
-            "center",
-            "important"
-        );
+        if (icon) icon.textContent = item.open ? "−" : "+";
     };
 
-    items.forEach(item => {
-        syncIcon(item);
+    list.addEventListener("click", event => {
+        if (event.target.closest("a, button, input, select, textarea, label")) return;
 
+        const item = event.target.closest(".gv-faq-item");
+        if (!item || !items.includes(item)) return;
+
+        event.preventDefault();
+
+        const shouldOpen = !item.open;
+        items.forEach(other => {
+            other.open = other === item && shouldOpen;
+            sync(other);
+        });
+    }, true);
+
+    items.forEach(item => {
+        item.style.cursor = "pointer";
         item.addEventListener("toggle", () => {
             if (item.open) {
                 items.forEach(other => {
-                    if (other !== item && other.open) {
-                        other.open = false;
-                        syncIcon(other);
-                    }
+                    if (other !== item && other.open) other.open = false;
+                    sync(other);
                 });
             }
-
-            syncIcon(item);
+            sync(item);
         });
+        sync(item);
     });
 
-    console.log(
-        "✅ FAQ: single-open + centered + / −"
-    );
+    console.log("Green Vita FAQ: delegated whole-card click ready.");
 });
 </script>
+
+
+
+
 
 
 
@@ -4624,113 +4594,6 @@ html body p.gv-services-select-hint {
 })();
 </script>
 
-
-<script id="gv-final-cta-only-up30">
-/* GV FINAL CTA ONLY UP 30PX; ORNAMENT FIXED V1 */
-(() => {
-  const cta = document.querySelector("section.gv-final-cta");
-
-  if (!cta || cta.dataset.gvCtaOnlyUp30 === "1") return;
-
-  function getXY(el) {
-    const value = getComputedStyle(el).translate;
-    if (value === "none") return [0, 0];
-
-    const numbers = [...value.matchAll(
-      /-?(?:\d+\.?\d*|\.\d+)px/g
-    )].map(m => parseFloat(m[0]));
-
-    return [numbers[0] || 0, numbers[1] || 0];
-  }
-
-  // Move only the final CTA section 30px upward.
-  const [sectionX, sectionY] = getXY(cta);
-
-  cta.style.setProperty(
-    "translate",
-    `${sectionX}px ${sectionY - 30}px`,
-    "important"
-  );
-
-  // Counter-move only its direct ornament to keep it visually fixed.
-  const ornament = cta.querySelector(
-    ":scope > img.gv-home-middle-ornament"
-  );
-
-  if (ornament) {
-    const [ornamentX, ornamentY] = getXY(ornament);
-
-    ornament.style.setProperty(
-      "translate",
-      `${ornamentX}px ${ornamentY + 30}px`,
-      "important"
-    );
-  }
-
-  cta.dataset.gvCtaOnlyUp30 = "1";
-
-  console.info(
-    "[Green Vita] Only final CTA content moved up 30px; ornament kept fixed."
-  );
-})();
-</script>
-
-
-<script id="gv-final-cta-content-up40">
-/* GV FINAL CTA CONTENT UP 40PX; ORNAMENT FIXED V1 */
-(() => {
-  const section = document.querySelector("section.gv-final-cta");
-
-  if (!section) {
-    console.warn("[Green Vita] Final CTA not found.");
-    return;
-  }
-
-  const ornament = section.querySelector(
-    ":scope > img.gv-home-middle-ornament"
-  );
-
-  const contents = [...section.children].filter(el =>
-    el !== ornament &&
-    !["SCRIPT", "STYLE"].includes(el.tagName)
-  );
-
-  let moved = 0;
-
-  contents.forEach(el => {
-    if (el.dataset.gvFinalCtaContentUp40 === "1") return;
-
-    const current = getComputedStyle(el).translate;
-
-    const values = current === "none"
-      ? []
-      : [...current.matchAll(
-          /-?(?:\d+\.?\d*|\.\d+)px/g
-        )].map(m => parseFloat(m[0]));
-
-    const x = values[0] || 0;
-    const y = values[1] || 0;
-
-    const translateValue = values.length > 2
-      ? `${x}px ${y - 40}px ${values[2]}px`
-      : `${x}px ${y - 40}px`;
-
-    el.style.setProperty(
-      "translate",
-      translateValue,
-      "important"
-    );
-
-    el.dataset.gvFinalCtaContentUp40 = "1";
-    moved++;
-  });
-
-  console.info(
-    "[Green Vita] Final CTA content moved up 40px. Ornament unchanged. Elements:",
-    moved
-  );
-})();
-</script>
 
 
 <script id="gv-testimonials-ornament-down20">

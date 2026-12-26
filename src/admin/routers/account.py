@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+
+import jdatetime
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -15,9 +18,13 @@ from sqlalchemy.exc import IntegrityError
 
 from src.admin.auth import require_authentication
 from src.db.models.user import User
+from src.db.models.other_party import OtherParty
+from src.db.models.inventory import InventorySupplier
+from src.db.models.person_contact_phone import PersonContactPhone
 from src.db.models.booking import Booking, BookingTimeSlot, Service
 from src.db.models.web_account import WebAccount, WebDiagnosisUsage, WebPasswordResetToken
 from src.invoices.models import InvCustomer, Invoice
+from src.invoices.name_sync import sync_customer_invoice_names
 from src.db.session import AsyncSessionLocal
 
 router = APIRouter(prefix="/account", tags=["web-account"])
@@ -49,6 +56,22 @@ def password_meets_policy(password: str) -> bool:
         and any(ch.isalpha() for ch in password)
         and any(ch.isdigit() for ch in password)
     )
+
+
+def format_activity_datetime(value: datetime | None) -> str:
+    """Format stored UTC timestamps as Jalali date and Tehran local time."""
+    if value is None:
+        return "هنوز ثبت نشده"
+
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+
+    local_value = value.astimezone(ZoneInfo("Asia/Tehran"))
+    jalali_value = jdatetime.datetime.fromgregorian(datetime=local_value)
+    formatted = jalali_value.strftime("%Y/%m/%d - %H:%M")
+    return formatted.translate(str.maketrans(
+        "0123456789", "۰۱۲۳۴۵۶۷۸۹"
+    ))
 
 
 def account_id_from_session(request: Request) -> int | None:
@@ -267,6 +290,15 @@ async def login(
 
 @router.post("/logout/", include_in_schema=False)
 async def logout(request: Request):
+    account_id = account_id_from_session(request)
+
+    if account_id is not None:
+        async with AsyncSessionLocal() as session:
+            account = await session.get(WebAccount, account_id)
+            if account is not None and account.is_active:
+                account.last_activity_at = datetime.now(timezone.utc)
+                await session.commit()
+
     request.session.pop(SESSION_KEY, None)
     return RedirectResponse("/account/login/", status_code=303)
 
@@ -852,6 +884,191 @@ async def reset_password(
     return RedirectResponse("/account/login/?reset=success", status_code=303)
 
 # GV ADMIN USERS AND CUSTOMERS DIRECTORY V1
+
+@router.post("/admin/customers/manage/", include_in_schema=False)
+async def admin_manage_invoice_customer(
+    request: Request,
+    action: str = Form(...),
+    csrf_token: str = Form(...),
+    customer_id: str = Form(default=""),
+    name: str = Form(default=""),
+    phone: str = Form(default=""),
+    phones_json: str | None = Form(default=None),
+    addr: str = Form(default=""),
+):
+    redirect = require_authentication(request)
+    if redirect:
+        return redirect
+
+    expected = request.session.get(CUSTOMER_LINK_CSRF_SESSION_KEY)
+    valid = (
+        isinstance(expected, str)
+        and isinstance(csrf_token, str)
+        and expected.isascii()
+        and csrf_token.isascii()
+        and secrets.compare_digest(expected, csrf_token)
+    )
+    if not valid:
+        notice = "csrf"
+    elif action not in {"add", "update", "delete"}:
+        notice = "invalid"
+    else:
+        name = " ".join(str(name or "").split())[:200]
+        phone = normalize_phone(str(phone or "").strip())[:40]
+        addr = str(addr or "").strip()[:1200]
+        notice = "invalid"
+
+        try:
+            submitted_phones = _parse_inline_contact_phones(phones_json)
+            if submitted_phones is not None:
+                phone = next(
+                    (x["phone"] for x in submitted_phones if x["is_primary"]), ""
+                )
+
+            async with AsyncSessionLocal() as session:
+                if action == "add":
+                    if name:
+                        new_id = int(
+                            datetime.now(timezone.utc).timestamp() * 1_000_000
+                        )
+                        while await session.get(InvCustomer, new_id):
+                            new_id += 1
+
+                        new_customer = InvCustomer(
+                            id=new_id,
+                            name=name,
+                            data={
+                                "id": new_id,
+                                "name": name,
+                                "phone": phone,
+                                "addr": addr,
+                            },
+                        )
+                        session.add(new_customer)
+                        await session.flush()
+                        if submitted_phones is not None:
+                            await _save_inline_contact_phones(
+                                session, "customer", new_customer, submitted_phones
+                            )
+                        elif phone:
+                            await _sync_primary_contact_from_legacy(
+                                session, "customer", new_customer, phone
+                            )
+                        await session.commit()
+                        notice = "created"
+
+                else:
+                    try:
+                        target_id = int(customer_id)
+                    except (TypeError, ValueError):
+                        target_id = 0
+
+                    customer = await session.scalar(
+                        select(InvCustomer)
+                        .where(InvCustomer.id == target_id)
+                        .with_for_update()
+                    ) if target_id > 0 else None
+
+                    if customer is None:
+                        notice = "not_found"
+
+                    elif action == "update" and name:
+                        data = dict(customer.data or {})
+                        old_name = str(
+                            data.get("name") or customer.name
+                        ).strip()
+
+                        original_names = [customer.name, data.get("name")]
+                        existing_aliases = data.get("legacy_names")
+                        if isinstance(existing_aliases, list):
+                            original_names.extend(existing_aliases)
+
+                        name_changed = (
+                            old_name != name
+                            or str(customer.name or "").strip() != name
+                        )
+
+                        if old_name and old_name != name:
+                            aliases = data.get("legacy_names")
+                            aliases = list(aliases) if isinstance(aliases, list) else []
+                            for old in (old_name, customer.name):
+                                if old and old != name and old not in aliases:
+                                    aliases.append(old)
+                            data["legacy_names"] = aliases
+
+                        data.update({
+                            "id": customer.id,
+                            "name": name,
+                            "phone": phone,
+                            "addr": addr,
+                        })
+                        customer.name = name
+                        customer.data = data
+                        customer.updated_at = datetime.now(timezone.utc)
+
+                        if submitted_phones is not None:
+                            await _save_inline_contact_phones(
+                                session, "customer", customer, submitted_phones
+                            )
+                        else:
+                            await _sync_primary_contact_from_legacy(
+                                session, "customer", customer, phone
+                            )
+
+                        if name_changed:
+                            await sync_customer_invoice_names(
+                                session,
+                                customer.id,
+                                original_names,
+                                name,
+                            )
+
+                        await session.commit()
+                        notice = "updated"
+
+                    elif action == "delete":
+                        if customer.web_account_id is not None:
+                            notice = "protected_link"
+                        else:
+                            data = dict(customer.data or {})
+                            aliases = data.get("legacy_names")
+                            aliases = aliases if isinstance(aliases, list) else []
+
+                            names = list(dict.fromkeys(
+                                str(v).strip()
+                                for v in [customer.name, data.get("name"), *aliases]
+                                if v and str(v).strip()
+                            ))
+
+                            conditions = [
+                                Invoice.customer_id == customer.id
+                            ]
+                            if names:
+                                conditions.extend([
+                                    Invoice.customer_name.in_(names),
+                                    Invoice.data["cust"]["name"].astext.in_(names),
+                                ])
+
+                            count = await session.scalar(
+                                select(func.count(Invoice.id)).where(or_(*conditions))
+                            ) or 0
+
+                            if count:
+                                notice = "protected_invoices"
+                            else:
+                                await session.delete(customer)
+                                await session.commit()
+                                notice = "deleted"
+
+        except Exception:
+            notice = "failed"
+
+    return RedirectResponse(
+        f"/account/admin/users/?tab=customers&customer_notice={notice}",
+        status_code=303,
+)
+
+
 @router.get("/admin/users/", include_in_schema=False)
 async def admin_users_directory(
     request: Request,
@@ -863,7 +1080,7 @@ async def admin_users_directory(
     if redirect:
         return redirect
 
-    allowed_tabs = {"customers", "site", "bots", "reset"}
+    allowed_tabs = {"customers", "site", "bots", "reset", "other", "suppliers"}
     if tab not in allowed_tabs:
         tab = "customers"
 
@@ -876,15 +1093,15 @@ async def admin_users_directory(
     customer_rows = []
     site_rows = []
     bot_rows = []
+    other_rows = []
+    supplier_rows = []
     total_rows = 0
 
     async with AsyncSessionLocal() as session:
         # Summary counts: each group is counted independently.
         counts = {
             "customers": await session.scalar(
-                select(func.count(InvCustomer.id)).where(
-                    InvCustomer.web_account_id.is_(None)
-                )
+                select(func.count(InvCustomer.id))
             ),
             "customers_linked": await session.scalar(
                 select(func.count(InvCustomer.id)).where(
@@ -930,9 +1147,15 @@ async def admin_users_directory(
             ),
         }
         counts = {key: int(value or 0) for key, value in counts.items()}
+        counts["other"] = int(await session.scalar(
+            select(func.count(OtherParty.id))
+        ) or 0)
+        counts["suppliers"] = int(await session.scalar(
+            select(func.count(InventorySupplier.id))
+        ) or 0)
 
         if tab == "customers":
-            filters = [InvCustomer.web_account_id.is_(None)]
+            filters = []
 
             if q:
                 filters.append(
@@ -953,7 +1176,11 @@ async def admin_users_directory(
 
             invoice_count = (
                 select(func.count(Invoice.id))
-                .where(Invoice.customer_id == InvCustomer.id)
+                .where(or_(
+                    Invoice.customer_id == InvCustomer.id,
+                    Invoice.customer_name == InvCustomer.name,
+                    Invoice.data["cust"]["name"].astext == InvCustomer.name,
+                ))
                 .correlate(InvCustomer)
                 .scalar_subquery()
             )
@@ -1057,6 +1284,94 @@ async def admin_users_directory(
             )
             bot_rows = list(result.all())
 
+        elif tab == "other":
+            filters = []
+            if q:
+                filters.append(or_(
+                    OtherParty.name.ilike(pattern),
+                    OtherParty.phone.ilike(pattern),
+                    OtherParty.address.ilike(pattern),
+                    OtherParty.description.ilike(pattern),
+                    cast(OtherParty.id, String).ilike(pattern),
+                ))
+
+            total_rows = int(await session.scalar(
+                select(func.count(OtherParty.id)).where(*filters)
+            ) or 0)
+
+            result = await session.scalars(
+                select(OtherParty)
+                .where(*filters)
+                .order_by(OtherParty.id.desc())
+                .offset(offset)
+                .limit(page_size)
+            )
+            other_rows = list(result.all())
+
+        elif tab == "suppliers":
+            filters = []
+            if q:
+                filters.append(or_(
+                    InventorySupplier.name.ilike(pattern),
+                    InventorySupplier.phone.ilike(pattern),
+                    InventorySupplier.address.ilike(pattern),
+                    cast(InventorySupplier.id, String).ilike(pattern),
+                ))
+
+            total_rows = int(await session.scalar(
+                select(func.count(InventorySupplier.id)).where(*filters)
+            ) or 0)
+
+            result = await session.scalars(
+                select(InventorySupplier)
+                .where(*filters)
+                .order_by(InventorySupplier.id.desc())
+                .offset(offset)
+                .limit(page_size)
+            )
+            supplier_rows = list(result.all())
+
+        # Load all contact phones for the records in the active party tab.
+        contact_phones = {}
+        phone_owner_config = {
+            "customers": (
+                "customer",
+                PersonContactPhone.customer_id,
+                [row["customer"].id for row in customer_rows],
+            ),
+            "suppliers": (
+                "supplier",
+                PersonContactPhone.supplier_id,
+                [row.id for row in supplier_rows],
+            ),
+            "other": (
+                "other_party",
+                PersonContactPhone.other_party_id,
+                [row.id for row in other_rows],
+            ),
+        }
+
+        if tab in phone_owner_config:
+            owner_type, owner_column, owner_ids = phone_owner_config[tab]
+            if owner_ids:
+                phone_result = await session.scalars(
+                    select(PersonContactPhone)
+                    .where(owner_column.in_(owner_ids))
+                    .order_by(
+                        PersonContactPhone.is_primary.desc(),
+                        PersonContactPhone.id.asc(),
+                    )
+                )
+                for phone_record in phone_result.all():
+                    owner_id = getattr(phone_record, f"{owner_type}_id")
+                    key = f"{owner_type}:{owner_id}"
+                    contact_phones.setdefault(key, []).append({
+                        "id": phone_record.id,
+                        "label": phone_record.label,
+                        "phone": phone_record.phone,
+                        "is_primary": bool(phone_record.is_primary),
+                    })
+
     total_pages = max(1, (total_rows + page_size - 1) // page_size)
     page = min(page, total_pages)
 
@@ -1077,9 +1392,599 @@ async def admin_users_directory(
             "total_rows": total_rows,
             "total_pages": total_pages,
             "counts": counts,
+            "customer_notice": {
+                "created": "مشتری جدید با موفقیت اضافه شد.",
+                "updated": "اطلاعات مشتری ذخیره شد.",
+                "deleted": "پرونده مشتری حذف شد.",
+                "not_found": "پرونده مشتری پیدا نشد.",
+                "protected_link": "این مشتری به حساب سایت متصل است و حذف نمی‌شود.",
+                "protected_invoices": "این مشتری سابقه فاکتور دارد و حذف آن مجاز نیست.",
+                "csrf": "نشست شما معتبر نیست؛ صفحه را تازه‌سازی کنید.",
+                "invalid": "اطلاعات واردشده معتبر نیست.",
+                "failed": "ذخیره تغییرات انجام نشد.",
+            }.get(request.query_params.get("customer_notice"), ""),
+            "format_activity_datetime": format_activity_datetime,
             "customer_rows": customer_rows,
+            "other_rows": other_rows,
+            "supplier_rows": supplier_rows,
+            "contact_phones": contact_phones,
+            "phone_notice": {
+                "created": "شماره تماس اضافه شد.",
+                "updated": "شماره تماس ویرایش شد.",
+                "deleted": "شماره تماس حذف شد.",
+                "primary": "شماره اصلی تغییر کرد.",
+                "not_found": "شماره یا پرونده پیدا نشد.",
+                "csrf": "نشست معتبر نیست؛ صفحه را تازه‌سازی کنید.",
+                "invalid": "اطلاعات شماره تماس معتبر نیست.",
+                "failed": "ذخیره تغییرات شماره تماس انجام نشد.",
+            }.get(request.query_params.get("phone_notice"), ""),
+            "supplier_notice": {
+                "created": "فروشنده با موفقیت ثبت شد.",
+                "updated": "اطلاعات فروشنده ذخیره شد.",
+                "not_found": "پرونده فروشنده پیدا نشد.",
+                "csrf": "نشست معتبر نیست؛ صفحه را تازه‌سازی کنید.",
+                "invalid": "اطلاعات واردشده معتبر نیست.",
+                "failed": "ذخیره تغییرات انجام نشد.",
+            }.get(request.query_params.get("supplier_notice"), ""),
+            "other_notice": {
+                "created": "طرف‌حساب جدید ثبت شد.",
+                "updated": "اطلاعات طرف‌حساب ذخیره شد.",
+                "not_found": "پرونده طرف‌حساب پیدا نشد.",
+                "csrf": "نشست معتبر نیست؛ صفحه را تازه‌سازی کنید.",
+                "invalid": "اطلاعات واردشده معتبر نیست.",
+                "failed": "ذخیره تغییرات انجام نشد.",
+            }.get(request.query_params.get("other_notice"), ""),
             "site_rows": site_rows,
             "bot_rows": bot_rows,
         },
     )
 
+
+@router.post("/admin/other-parties/manage/", include_in_schema=False)
+async def admin_manage_other_party(
+    request: Request,
+    action: str = Form(...),
+    csrf_token: str = Form(...),
+    party_id: str = Form(default=""),
+    name: str = Form(default=""),
+    phone: str = Form(default=""),
+    address: str = Form(default=""),
+    description: str = Form(default=""),
+):
+    redirect = require_authentication(request)
+    if redirect:
+        return redirect
+
+    expected = request.session.get(CUSTOMER_LINK_CSRF_SESSION_KEY)
+    valid = (
+        isinstance(expected, str)
+        and isinstance(csrf_token, str)
+        and expected.isascii()
+        and csrf_token.isascii()
+        and secrets.compare_digest(expected, csrf_token)
+    )
+
+    if not valid:
+        notice = "csrf"
+    elif action not in {"add", "update"}:
+        notice = "invalid"
+    else:
+        name = " ".join(str(name or "").split())[:200]
+        phone = normalize_phone(str(phone or "").strip())[:40]
+        address = str(address or "").strip()[:5000]
+        description = str(description or "").strip()[:5000]
+        notice = "invalid"
+
+        if name:
+            try:
+                async with AsyncSessionLocal() as session:
+                    if action == "add":
+                        new_party = OtherParty(
+                            name=name,
+                            phone=phone,
+                            address=address,
+                            description=description,
+                        )
+                        session.add(new_party)
+                        await session.flush()
+                        if phone:
+                            await _sync_primary_contact_from_legacy(
+                                session, "other_party", new_party, phone
+                            )
+                        await session.commit()
+                        notice = "created"
+                    else:
+                        try:
+                            target_id = int(party_id)
+                        except (TypeError, ValueError):
+                            target_id = 0
+
+                        party = await session.scalar(
+                            select(OtherParty)
+                            .where(OtherParty.id == target_id)
+                            .with_for_update()
+                        ) if target_id > 0 else None
+
+                        if party is None:
+                            notice = "not_found"
+                        else:
+                            party.name = name
+                            party.phone = phone
+                            party.address = address
+                            party.description = description
+                            await _sync_primary_contact_from_legacy(
+                                session, "other_party", party, phone
+                            )
+                            await session.commit()
+                            notice = "updated"
+            except Exception:
+                notice = "failed"
+
+    return RedirectResponse(
+        f"/account/admin/users/?tab=other&other_notice={notice}",
+        status_code=303,
+    )
+
+
+@router.post("/admin/suppliers/manage/", include_in_schema=False)
+async def admin_manage_supplier(
+    request: Request,
+    action: str = Form(...),
+    csrf_token: str = Form(...),
+    supplier_id: str = Form(default=""),
+    name: str = Form(default=""),
+    phone: str = Form(default=""),
+    phones_json: str | None = Form(default=None),
+    address: str = Form(default=""),
+):
+    redirect = require_authentication(request)
+    if redirect:
+        return redirect
+
+    expected = request.session.get(CUSTOMER_LINK_CSRF_SESSION_KEY)
+    valid = (
+        isinstance(expected, str)
+        and isinstance(csrf_token, str)
+        and expected.isascii()
+        and csrf_token.isascii()
+        and secrets.compare_digest(expected, csrf_token)
+    )
+
+    notice = "invalid"
+    if not valid:
+        notice = "csrf"
+    elif action in {"add", "update"}:
+        name = " ".join(str(name or "").split())[:200]
+        phone = normalize_phone(str(phone or "").strip())[:40]
+        address = str(address or "").strip()[:5000]
+
+        if name:
+            try:
+                submitted_phones = _parse_inline_contact_phones(phones_json)
+                if submitted_phones is not None:
+                    phone = next(
+                        (x["phone"] for x in submitted_phones if x["is_primary"]), ""
+                    )
+
+                async with AsyncSessionLocal() as session:
+                    if action == "add":
+                        new_supplier = InventorySupplier(
+                            name=name,
+                            phone=phone,
+                            address=address,
+                        )
+                        session.add(new_supplier)
+                        await session.flush()
+                        if submitted_phones is not None:
+                            await _save_inline_contact_phones(
+                                session, "supplier", new_supplier, submitted_phones
+                            )
+                        elif phone:
+                            await _sync_primary_contact_from_legacy(
+                                session, "supplier", new_supplier, phone
+                            )
+                        await session.commit()
+                        notice = "created"
+                    else:
+                        try:
+                            target_id = int(supplier_id)
+                        except (TypeError, ValueError):
+                            target_id = 0
+
+                        supplier = await session.scalar(
+                            select(InventorySupplier)
+                            .where(InventorySupplier.id == target_id)
+                            .with_for_update()
+                        ) if target_id > 0 else None
+
+                        if supplier is None:
+                            notice = "not_found"
+                        else:
+                            supplier.name = name
+                            supplier.phone = phone
+                            supplier.address = address
+                            if submitted_phones is not None:
+                                await _save_inline_contact_phones(
+                                    session, "supplier", supplier, submitted_phones
+                                )
+                            else:
+                                await _sync_primary_contact_from_legacy(
+                                    session, "supplier", supplier, phone
+                                )
+                            await session.commit()
+                            notice = "updated"
+            except Exception:
+                notice = "failed"
+
+    return RedirectResponse(
+        f"/account/admin/users/?tab=suppliers&supplier_notice={notice}",
+        status_code=303,
+    )
+
+async def _set_legacy_contact_phone(owner_type, owner, phone):
+    """Keep the original phone field synchronized with the primary number."""
+    phone = normalize_phone(str(phone or "").strip())[:40]
+
+    if owner_type == "customer":
+        data = dict(owner.data or {})
+        data["phone"] = phone
+        owner.data = data
+        owner.updated_at = datetime.now(timezone.utc)
+    elif owner_type == "supplier":
+        owner.phone = phone
+    elif owner_type == "other_party":
+        owner.phone = phone
+
+
+async def _sync_primary_contact_from_legacy(session, owner_type, owner, phone):
+    """Synchronize edits made through legacy party forms."""
+    owner_column = {
+        "customer": PersonContactPhone.customer_id,
+        "supplier": PersonContactPhone.supplier_id,
+        "other_party": PersonContactPhone.other_party_id,
+    }[owner_type]
+
+    primary = await session.scalar(
+        select(PersonContactPhone)
+        .where(
+            owner_column == owner.id,
+            PersonContactPhone.is_primary.is_(True),
+        )
+        .with_for_update()
+    )
+
+    phone = normalize_phone(str(phone or "").strip())[:40]
+
+    if phone:
+        if primary:
+            primary.phone = phone
+        else:
+            session.add(PersonContactPhone(
+                customer_id=owner.id if owner_type == "customer" else None,
+                supplier_id=owner.id if owner_type == "supplier" else None,
+                other_party_id=owner.id if owner_type == "other_party" else None,
+                label="اصلی",
+                phone=phone,
+                is_primary=True,
+            ))
+    elif primary:
+        replacement = await session.scalar(
+            select(PersonContactPhone)
+            .where(
+                owner_column == owner.id,
+                PersonContactPhone.id != primary.id,
+            )
+            .order_by(PersonContactPhone.id.asc())
+            .with_for_update()
+        )
+
+        if replacement is not None:
+            primary.is_primary = False
+            await session.flush()
+            replacement.is_primary = True
+            await _set_legacy_contact_phone(
+                owner_type, owner, replacement.phone
+            )
+        else:
+            await session.delete(primary)
+            await _set_legacy_contact_phone(owner_type, owner, "")
+
+
+
+def _parse_inline_contact_phones(raw):
+    if raw is None:
+        return None
+
+    try:
+        payload = json.loads(raw or "[]")
+    except (TypeError, ValueError) as exc:
+        raise ValueError("فهرست شماره‌های تماس معتبر نیست.") from exc
+
+    if not isinstance(payload, list):
+        raise ValueError("ساختار شماره‌های تماس معتبر نیست.")
+
+    result = []
+    ids = set()
+
+    for item in payload:
+        if not isinstance(item, dict):
+            raise ValueError("ردیف شماره تماس معتبر نیست.")
+
+        raw_id = item.get("id")
+        record_id = None
+        if raw_id not in (None, ""):
+            try:
+                record_id = int(raw_id)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("شناسه شماره تماس معتبر نیست.") from exc
+            if record_id <= 0 or record_id in ids:
+                raise ValueError("شناسه شماره تماس تکراری یا نامعتبر است.")
+            ids.add(record_id)
+
+        label = " ".join(str(item.get("label") or "").split())[:80]
+        phone = normalize_phone(str(item.get("phone") or "").strip())[:40]
+
+        if not phone:
+            continue
+        if not label:
+            raise ValueError("عنوان هر شماره تماس الزامی است.")
+
+        result.append({
+            "id": record_id,
+            "label": label,
+            "phone": phone,
+            "is_primary": item.get("is_primary") is True,
+        })
+
+    if sum(x["is_primary"] for x in result) > 1:
+        raise ValueError("فقط یک شماره می‌تواند اصلی باشد.")
+
+    if result and not any(x["is_primary"] for x in result):
+        result[0]["is_primary"] = True
+
+    return result
+
+
+async def _save_inline_contact_phones(session, owner_type, owner, submitted):
+    config = {
+        "customer": (PersonContactPhone.customer_id, "customer_id"),
+        "supplier": (PersonContactPhone.supplier_id, "supplier_id"),
+    }
+    if owner_type not in config:
+        raise ValueError("نوع پرونده نامعتبر است.")
+
+    owner_column, foreign_key = config[owner_type]
+    result = await session.scalars(
+        select(PersonContactPhone)
+        .where(owner_column == owner.id)
+        .order_by(PersonContactPhone.id)
+        .with_for_update()
+    )
+    existing = list(result.all())
+    by_id = {int(x.id): x for x in existing}
+
+    submitted_ids = {x["id"] for x in submitted if x["id"] is not None}
+    if not submitted_ids.issubset(by_id):
+        raise ValueError("شماره انتخاب‌شده متعلق به این پرونده نیست.")
+
+    for record in existing:
+        record.is_primary = False
+    await session.flush()
+
+    keep_ids = set()
+    saved = []
+
+    for item in submitted:
+        if item["id"] is not None:
+            record = by_id[item["id"]]
+            keep_ids.add(item["id"])
+        else:
+            record = PersonContactPhone(
+                **{foreign_key: owner.id},
+                label=item["label"],
+                phone=item["phone"],
+                is_primary=False,
+            )
+            session.add(record)
+
+        record.label = item["label"]
+        record.phone = item["phone"]
+        saved.append((record, item))
+
+    for record in existing:
+        if int(record.id) not in keep_ids:
+            await session.delete(record)
+
+    await session.flush()
+
+    primary_phone = ""
+    for record, item in saved:
+        if item["is_primary"]:
+            record.is_primary = True
+            primary_phone = record.phone
+            break
+
+    await session.flush()
+    await _set_legacy_contact_phone(owner_type, owner, primary_phone)
+
+
+@router.post("/admin/contact-phones/manage/", include_in_schema=False)
+async def admin_manage_contact_phone(
+    request: Request,
+    action: str = Form(...),
+    csrf_token: str = Form(...),
+    owner_type: str = Form(...),
+    owner_id: str = Form(...),
+    phone_id: str = Form(default=""),
+    label: str = Form(default=""),
+    phone: str = Form(default=""),
+):
+    redirect = require_authentication(request)
+    if redirect:
+        return redirect
+
+    expected = request.session.get(CUSTOMER_LINK_CSRF_SESSION_KEY)
+    valid = (
+        isinstance(expected, str)
+        and isinstance(csrf_token, str)
+        and expected.isascii()
+        and csrf_token.isascii()
+        and secrets.compare_digest(expected, csrf_token)
+    )
+
+    owner_config = {
+        "customer": (
+            InvCustomer,
+            PersonContactPhone.customer_id,
+            "customers",
+        ),
+        "supplier": (
+            InventorySupplier,
+            PersonContactPhone.supplier_id,
+            "suppliers",
+        ),
+        "other_party": (
+            OtherParty,
+            PersonContactPhone.other_party_id,
+            "other",
+        ),
+    }
+
+    tab = owner_config.get(owner_type, (None, None, "customers"))[2]
+    notice = "invalid"
+
+    if not valid:
+        notice = "csrf"
+    elif owner_type not in owner_config:
+        notice = "invalid"
+    elif action not in {"add", "update", "delete", "set_primary"}:
+        notice = "invalid"
+    else:
+        try:
+            target_owner_id = int(owner_id)
+        except (TypeError, ValueError):
+            target_owner_id = 0
+
+        try:
+            target_phone_id = int(phone_id)
+        except (TypeError, ValueError):
+            target_phone_id = 0
+
+        label = " ".join(str(label or "").split())[:80]
+        phone = normalize_phone(str(phone or "").strip())[:40]
+
+        if target_owner_id <= 0:
+            notice = "not_found"
+        elif action in {"add", "update"} and (not label or not phone):
+            notice = "invalid"
+        else:
+            owner_model, owner_column, tab = owner_config[owner_type]
+
+            try:
+                async with AsyncSessionLocal() as session:
+                    owner = await session.scalar(
+                        select(owner_model)
+                        .where(owner_model.id == target_owner_id)
+                        .with_for_update()
+                    )
+
+                    if owner is None:
+                        notice = "not_found"
+                    else:
+                        records_result = await session.scalars(
+                            select(PersonContactPhone)
+                            .where(owner_column == target_owner_id)
+                            .order_by(PersonContactPhone.id.asc())
+                            .with_for_update()
+                        )
+                        records = list(records_result.all())
+
+                        if action == "add":
+                            make_primary = not any(
+                                item.is_primary for item in records
+                            )
+                            new_record = PersonContactPhone(
+                                customer_id=target_owner_id if owner_type == "customer" else None,
+                                supplier_id=target_owner_id if owner_type == "supplier" else None,
+                                other_party_id=target_owner_id if owner_type == "other_party" else None,
+                                label=label,
+                                phone=phone,
+                                is_primary=make_primary,
+                            )
+                            session.add(new_record)
+                            await session.flush()
+
+                            if make_primary:
+                                await _set_legacy_contact_phone(
+                                    owner_type, owner, phone
+                                )
+                            notice = "created"
+
+                        else:
+                            selected = next(
+                                (
+                                    item for item in records
+                                    if item.id == target_phone_id
+                                ),
+                                None,
+                            )
+
+                            if selected is None:
+                                notice = "not_found"
+
+                            elif action == "update":
+                                selected.label = label
+                                selected.phone = phone
+
+                                if selected.is_primary:
+                                    await _set_legacy_contact_phone(
+                                        owner_type, owner, phone
+                                    )
+                                notice = "updated"
+
+                            elif action == "set_primary":
+                                for item in records:
+                                    item.is_primary = False
+                                await session.flush()
+
+                                selected.is_primary = True
+                                await _set_legacy_contact_phone(
+                                    owner_type, owner, selected.phone
+                                )
+                                notice = "primary"
+
+                            elif action == "delete":
+                                if selected.is_primary:
+                                    replacement = next(
+                                        (
+                                            item for item in records
+                                            if item.id != selected.id
+                                        ),
+                                        None,
+                                    )
+
+                                    selected.is_primary = False
+                                    await session.flush()
+
+                                    if replacement:
+                                        replacement.is_primary = True
+                                        await _set_legacy_contact_phone(
+                                            owner_type, owner, replacement.phone
+                                        )
+                                    else:
+                                        await _set_legacy_contact_phone(
+                                            owner_type, owner, ""
+                                        )
+
+                                await session.delete(selected)
+                                notice = "deleted"
+
+                        await session.commit()
+
+            except Exception:
+                notice = "failed"
+
+    return RedirectResponse(
+        f"/account/admin/users/?tab={tab}&phone_notice={notice}",
+        status_code=303,
+    )

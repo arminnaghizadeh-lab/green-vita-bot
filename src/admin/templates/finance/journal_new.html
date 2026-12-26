@@ -69,7 +69,7 @@
                     <tr>
                         <th>حساب</th>
                         <th>نوع طرف حساب</th>
-                        <th>نام طرف حساب</th>
+                        <th>انتخاب پرونده طرف حساب</th>
                         <th>شرح ردیف</th>
                         <th>بدهکار (ریال)</th>
                         <th>بستانکار (ریال)</th>
@@ -102,16 +102,13 @@
     </p>
 </main>
 
-<datalist id="gv-customer-list">
-{% for name in customer_names %}
-    <option value="{{ name }}">
-{% endfor %}
-</datalist>
+<script id="gv-party-options" type="application/json">{{ party_options|tojson }}</script>
 
 <script id="gv-account-options" type="application/json">{{ account_options|tojson }}</script>
 <script>
 (() => {
     const accounts = JSON.parse(document.getElementById('gv-account-options').textContent);
+    const partyOptions = JSON.parse(document.getElementById('gv-party-options').textContent);
     const body = document.getElementById('gv-journal-lines');
     const message = document.getElementById('gv-journal-message');
     const addButton = document.getElementById('gv-add-line');
@@ -124,14 +121,19 @@
         return i >= 0 ? String(i) : String(ar.indexOf(ch));
     });
 
+    const gvRoundRial = value => {
+        const n = Number(value) || 0;
+        return Math.sign(n) * Math.floor(Math.abs(n) / 1000 + 0.5) * 1000;
+    };
+
     const amount = input => {
         const raw = digits(input.value).replace(/[,\s٬،]/g, '');
         const n = Number(raw || 0);
-        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+        return Number.isFinite(n) && n >= 0 ? gvRoundRial(Math.floor(n)) : 0;
     };
 
     const format = value =>
-        new Intl.NumberFormat('fa-IR').format(value || 0);
+        new Intl.NumberFormat('fa-IR').format(gvRoundRial(value || 0));
 
     function makeCell(className) {
         const td = document.createElement('td');
@@ -167,13 +169,39 @@
         partyTypeCell.appendChild(partyType);
         tr.appendChild(partyTypeCell);
 
-        const partyNameCell = makeCell();
-        const partyName = document.createElement('input');
-        partyName.className = 'gv-line-party-name';
-        partyName.setAttribute('list', 'gv-customer-list');
-        partyName.placeholder = 'نام طرف حساب';
-        partyNameCell.appendChild(partyName);
-        tr.appendChild(partyNameCell);
+        const partyIdCell = makeCell();
+        const partyId = document.createElement('select');
+        partyId.className = 'gv-line-party-id';
+        partyId.disabled = true;
+        partyIdCell.appendChild(partyId);
+        tr.appendChild(partyIdCell);
+
+        const refreshPartyOptions = () => {
+            const options = partyOptions[partyType.value] || [];
+            partyId.replaceChildren();
+
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+
+            if (!partyType.value) {
+                placeholder.textContent = 'ابتدا نوع طرف حساب را انتخاب کنید';
+            } else if (!options.length) {
+                placeholder.textContent = 'در این گروه پرونده‌ای ثبت نشده است';
+            } else {
+                placeholder.textContent = 'انتخاب پرونده...';
+            }
+
+            partyId.appendChild(placeholder);
+
+            options.forEach(item => {
+                const option = document.createElement('option');
+                option.value = String(item.id);
+                option.textContent = item.name + ' — شناسه ' + item.id;
+                partyId.appendChild(option);
+            });
+
+            partyId.disabled = !partyType.value || !options.length;
+        };
 
         const descriptionCell = makeCell();
         const lineDescription = document.createElement('input');
@@ -184,7 +212,7 @@
 
         const debitCell = makeCell();
         const debit = document.createElement('input');
-        debit.type = 'number';
+        debit.type = 'text';
         debit.min = '0';
         debit.step = '1';
         debit.inputMode = 'numeric';
@@ -195,7 +223,7 @@
 
         const creditCell = makeCell();
         const credit = document.createElement('input');
-        credit.type = 'number';
+        credit.type = 'text';
         credit.min = '0';
         credit.step = '1';
         credit.inputMode = 'numeric';
@@ -224,19 +252,25 @@
         accountSelect.addEventListener('change', () => {
             const account = accounts.find(a => String(a.id) === accountSelect.value);
             const required = Boolean(account && account.requires_party);
-            partyType.disabled = !required && !partyName.value.trim();
-            partyName.required = required;
-            if (required && !partyType.value) partyType.value = 'customer';
+
+            if (required && !partyType.value) {
+                partyType.value = 'customer';
+                refreshPartyOptions();
+            }
+
             updateTotals();
         });
 
-        partyName.addEventListener('input', () => {
-            partyType.disabled = false;
-        });
+        partyType.addEventListener('change', refreshPartyOptions);
 
         [debit, credit].forEach(input => input.addEventListener('input', () => {
             const other = input === debit ? credit : debit;
             if (amount(input) > 0) other.value = '';
+            updateTotals();
+        }));
+
+        [debit, credit].forEach(input => input.addEventListener('blur', () => {
+            if (input.value.trim()) input.value = format(amount(input));
             updateTotals();
         }));
 
@@ -292,7 +326,13 @@
         body.querySelectorAll('tr').forEach((row, index) => {
             const accountId = row.querySelector('.gv-line-account').value;
             const partyType = row.querySelector('.gv-line-party-type').value;
-            const partyName = row.querySelector('.gv-line-party-name').value.trim();
+            const partyId = row.querySelector('.gv-line-party-id').value;
+            const selectedParty = partyId
+                ? (partyOptions[partyType] || []).find(
+                    item => String(item.id) === partyId
+                  )
+                : null;
+
             const account = accounts.find(a => String(a.id) === accountId);
             const debit = amount(row.querySelector('.gv-line-debit'));
             const credit = amount(row.querySelector('.gv-line-credit'));
@@ -303,16 +343,29 @@
                 return;
             }
 
-            if (account.requires_party && !partyName) {
-                message.textContent = 'برای حساب «' + account.name + '» باید طرف حساب وارد شود.';
+            if (partyType && !selectedParty) {
+                message.textContent = 'پرونده طرف حساب ردیف ' + (index + 1) + ' را از فهرست انتخاب کنید.';
+                invalid = true;
+                return;
+            }
+
+            if (partyId && !selectedParty) {
+                message.textContent = 'انتخاب طرف حساب ردیف ' + (index + 1) + ' معتبر نیست.';
+                invalid = true;
+                return;
+            }
+
+            if (account.requires_party && !selectedParty) {
+                message.textContent = 'برای حساب «' + account.name + '» باید پرونده طرف حساب انتخاب شود.';
                 invalid = true;
                 return;
             }
 
             lines.push({
                 account_id: Number(accountId),
-                party_type: partyType,
-                party_name: partyName,
+                party_type: selectedParty ? partyType : '',
+                party_id: selectedParty ? Number(selectedParty.id) : null,
+                party_name: selectedParty ? selectedParty.name : '',
                 description: row.querySelector('.gv-line-description').value.trim(),
                 debit,
                 credit
@@ -370,5 +423,7 @@
 })();
 </script>
     <script src="/static/js/gv-jalali-date-picker.js?v=1"></script>
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
 </body>
 </html>

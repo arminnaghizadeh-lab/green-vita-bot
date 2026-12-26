@@ -38,18 +38,61 @@
 #gv-hw-save,#gv-hw-cancel{margin-top:12px}
 #gv-hw-cancel{background:#e6eee1;color:#254b2d}
 @media(max-width:600px){.gv-home-widgets{padding:13px}.gv-hw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* GV HOME WIDGETS DARK MODE V1 */
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-home-widgets {
+  background:var(--gv-theme-surface)!important;
+  color:var(--gv-theme-text)!important;
+  border-color:var(--gv-theme-border)!important;
+  box-shadow:var(--gv-theme-shadow)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-home-widgets .gv-hw-head h2,
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-home-widgets .gv-hw-option label {
+  color:var(--gv-theme-text)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-home-widgets p {
+  color:var(--gv-theme-muted)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-hw-card,
+html[data-gv-theme="dark"] body.gv-theme-enabled #gv-hw-editor {
+  background:var(--gv-theme-surface-soft)!important;
+  color:var(--gv-theme-text)!important;
+  border-color:var(--gv-theme-border)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-hw-option {
+  border-color:var(--gv-theme-border)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-hw-option button {
+  background:var(--gv-theme-surface)!important;
+  color:var(--gv-theme-text)!important;
+  border-color:var(--gv-theme-border)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled #gv-hw-cancel {
+  background:var(--gv-theme-surface-soft)!important;
+  color:var(--gv-theme-text)!important;
+  border:1px solid var(--gv-theme-border)!important;
+}
+html[data-gv-theme="dark"] body.gv-theme-enabled .gv-hw-option input {
+  accent-color:var(--gv-theme-accent);
+}
+/* END GV HOME WIDGETS DARK MODE V1 */
+
 </style>
 
 <script id="gv-home-widgets-ui-v1">
 (() => {
   const catalog = [
-    ["reservations","تقویم رزروها","/reservations","📅"],
-    ["visits","ویزیت‌ها","/visits","🪴"],
-    ["finance","امور مالی","/finance/","💳"],
-    ["invoices","فاکتورها","/admin/invoices","🧾"],
-    ["users","مدیریت کاربران","/account/admin/users/","👥"],
-    ["contact","ارتباط با مشتریان","/contactus/","✉️"],
-    ["website","مشاهده وب‌سایت","/","🌿"]
+    ["dashboard","داشبورد","/dashboard/","🏠"],
+    ["reservations","مدیریت رزروهای سایت","/reservations","🗓"],
+    ["visits","درخواست‌های ویزیت","/visits","🩺"],
+    ["master_data","اطلاعات پایه","/finance/master-data/","🗂️"],
+    ["inventory","انبار","/finance/inventory/","📦"],
+    ["finance","مدیریت مالی و حسابداری","/finance/","💼"],
+    ["users","مدیریت کاربران و مشتریان","/account/admin/users/","👥"],
+    ["invoices","صدور و مدیریت فاکتور","/admin/invoices","🧾"],
+    ["contact","آمار Smart Bio","/contactus/","📊"],
+    ["website","مشاهده صفحه عمومی","/","🌐"],
+    ["theme","تنظیمات ظاهری","#","⚙️","theme"]
   ];
 
   const $ = id => document.getElementById(id);
@@ -74,6 +117,14 @@
       a.className = "gv-hw-card";
       a.href = item[2];
       a.innerHTML = `<span>${item[3]}</span><strong>${item[1]}</strong>`;
+
+      if (item[4] === "theme") {
+        a.addEventListener("click", event => {
+          event.preventDefault();
+          document.getElementById("gv-theme-settings-open")?.click();
+        });
+      }
+
       cards.appendChild(a);
     });
 

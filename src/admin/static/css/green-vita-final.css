@@ -3460,3 +3460,16 @@ body:has(.rv-layout) .rv-sidebar {
     background: var(--gold) !important;
 }
 
+
+/* ============================================================
+   GV SIDEBAR UNIFIED BACKGROUND FINAL V1
+   Use the sidebar background consistently behind every menu item.
+   Preserve active link and theme settings button styling.
+   ============================================================ */
+#gv-mobile-sidebar .gv-admin-sidebar-nav {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+}
+/* END GV SIDEBAR UNIFIED BACKGROUND FINAL V1 */
+

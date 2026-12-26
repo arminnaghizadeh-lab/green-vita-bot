@@ -77,6 +77,9 @@ from src.db.models.inventory import (
     InventoryDocument,
     InventoryDocumentLine,
     InventoryMovement,
+    InventoryProductUnit,
+    InventorySupplier,
+    InventoryUnit,
     InventoryWarehouse,
 )
 
@@ -84,7 +87,36 @@ __all__ += [
     "InventoryDocument",
     "InventoryDocumentLine",
     "InventoryMovement",
+    "InventoryProductUnit",
+    "InventorySupplier",
+    "InventoryUnit",
     "InventoryWarehouse",
 ]
 from src.db.models.admin_dashboard_preference import AdminDashboardPreference
 __all__ += ["AdminDashboardPreference"]
+
+from src.db.models.request_code import DailyRequestCode
+__all__ += ["DailyRequestCode"]
+
+from src.db.models.other_party import OtherParty
+__all__ += ["OtherParty"]
+
+from src.db.models.person_contact_phone import PersonContactPhone
+__all__ += ["PersonContactPhone"]
+
+# Website support chat models — kept separate from AI assistant conversations.
+from src.db.models.support_chat import (
+    SupportChatCustomer,
+    SupportChatConversation,
+    SupportChatMessage,
+)
+
+__all__ += [
+    "SupportChatCustomer",
+    "SupportChatConversation",
+    "SupportChatMessage",
+]
+
+
+from src.db.models.support_chat import SupportChatAttachment
+__all__ += ["SupportChatAttachment"]

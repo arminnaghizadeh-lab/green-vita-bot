@@ -1,7 +1,7 @@
 from __future__ import annotations
+from sqlalchemy import or_
 import re
 
-import secrets
 from datetime import datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -29,6 +29,7 @@ from src.admin.services.badge import get_admin_badge_count
 from src.services.appointment_availability import (
     get_visit_occupied_slot_starts,
 )
+from src.services.request_codes import generate_request_code
 
 router = APIRouter(prefix="/booking", tags=["booking"])
 templates = Jinja2Templates(directory="src/admin/templates")
@@ -74,8 +75,6 @@ async def _send_booking_push_safe(
         )
 
 
-def generate_tracking_code() -> str:
-    return "GV-" + secrets.token_hex(5).upper()
 
 
 def jalali_to_tehran_date(jalali_date: str):
@@ -369,7 +368,9 @@ async def booking_track(
     tracking_code: str = Form(...),
     customer_phone: str = Form(...),
 ):
-    tracking_code = tracking_code.strip().upper()
+    tracking_code = tracking_code.translate(
+        str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    ).strip().upper()
     customer_phone = customer_phone.strip()
 
     if not tracking_code or not customer_phone:
@@ -394,7 +395,10 @@ async def booking_track(
                 Booking.time_slot_id == BookingTimeSlot.id,
             )
             .where(
-                Booking.tracking_code == tracking_code,
+                or_(
+                    Booking.tracking_code == tracking_code,
+                    Booking.legacy_tracking_code == tracking_code,
+                ),
                 Booking.customer_phone == customer_phone,
             )
         )
@@ -451,6 +455,7 @@ async def booking_track(
                 "customer_name": booking.customer_name,
                 "customer_phone": booking.customer_phone,
                 "customer_email": booking.customer_email or "",
+                "customer_address": booking.customer_address or "",
                 "plant_name": booking.plant_name or "",
                 "plant_description": booking.plant_description or "",
                 "notes": booking.notes or "",
@@ -701,14 +706,18 @@ async def edit_booking(
     duration_hours: int = Form(...),
     customer_name: str = Form(...),
     customer_email: str = Form(""),
+    customer_address: str = Form(""),
     plant_name: str = Form(""),
     plant_description: str = Form(""),
     notes: str = Form(""),
 ):
-    tracking_code = tracking_code.strip().upper()
+    tracking_code = tracking_code.translate(
+        str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    ).strip().upper()
     customer_phone = customer_phone.strip()
     customer_name = customer_name.strip()
     customer_email = customer_email.strip() or None
+    customer_address = customer_address.strip() or None
     plant_name = plant_name.strip() or None
     plant_description = plant_description.strip() or None
     notes = notes.strip() or None
@@ -741,7 +750,10 @@ async def edit_booking(
                 select(Booking)
                 .where(
                     Booking.id == booking_id,
+                    or_(
                     Booking.tracking_code == tracking_code,
+                    Booking.legacy_tracking_code == tracking_code,
+                ),
                     Booking.customer_phone == customer_phone,
                 )
                 .with_for_update()
@@ -993,6 +1005,7 @@ async def edit_booking(
             booking.time_slot_id = start_slot.id
             booking.customer_name = customer_name
             booking.customer_email = customer_email
+            booking.customer_address = customer_address
             booking.plant_name = plant_name
             booking.plant_description = plant_description
             booking.notes = notes
@@ -1227,6 +1240,7 @@ async def create_booking(
     customer_name: str = Form(...),
     customer_phone: str = Form(...),
     customer_email: str = Form(""),
+    customer_address: str = Form(""),
     plant_name: str = Form(""),
     plant_description: str = Form(""),
     notes: str = Form(""),
@@ -1234,6 +1248,7 @@ async def create_booking(
     customer_name = customer_name.strip()
     # Keep the phone exactly as entered; whitespace must be rejected.
     customer_email = customer_email.strip() or None
+    customer_address = customer_address.strip() or None
     plant_name = plant_name.strip() or None
     plant_description = (
         plant_description.strip()
@@ -1501,16 +1516,7 @@ async def create_booking(
             discount_amount = Decimal("0")
             final_amount = base_amount
 
-            tracking_code = generate_tracking_code()
-
-            existing = await session.execute(
-                select(Booking.id).where(
-                    Booking.tracking_code == tracking_code
-                )
-            )
-
-            if existing.scalar_one_or_none() is not None:
-                tracking_code = generate_tracking_code()
+            tracking_code = await generate_request_code(session, "S")
 
             booking_user_id = None
             raw_account_id = request.session.get("web_account_id")
@@ -1540,6 +1546,7 @@ async def create_booking(
                 customer_name=customer_name,
                 customer_phone=customer_phone,
                 customer_email=customer_email,
+                customer_address=customer_address,
                 plant_name=plant_name,
                 plant_description=plant_description,
                 notes=notes,

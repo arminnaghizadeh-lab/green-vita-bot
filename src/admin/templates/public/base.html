@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="/static/css/global-vazir.css?v=20261119-remove-after-v1">
     <link rel="stylesheet" href="/static/css/gv-tokens.css?v=1">
     <link rel="stylesheet" href="/static/css/gv-luxury-theme.css?v=13">
-    <link rel="stylesheet" href="/static/css/green-vita-ui.css?v=20261021-footer-ticker-tight1">
+    <link rel="stylesheet" href="/static/css/green-vita-ui.css?v=20261223-glass-cloud-v5">
     
     
     
@@ -111,6 +111,16 @@
 
             <div class="gv-footer-column">
                 <h3>ارتباط با ما</h3>
+                <a class="gv-footer-phone-fixed"
+                   href="tel:+982144133154"
+                   aria-label="تماس با تلفن ثابت گرین ویتا">
+                    تلفن ثابت: <bdi dir="ltr">۰۲۱ ۴۴۱ ۳۳۱ ۵۴</bdi>
+                </a>
+                <a class="gv-footer-phone-mobile"
+                   href="tel:+989128111058"
+                   aria-label="تماس با تلفن همراه گرین ویتا">
+                    تلفن همراه: <bdi dir="ltr">۰۹۱۲ ۸۱۱ ۱۰ ۵۸</bdi>
+                </a>
                 <a href="https://instagram.com/greenvita_clinic"
                    target="_blank"
                    rel="noopener noreferrer">
@@ -139,17 +149,44 @@
     </div>
 </footer>
 <div class="gv-contact-float-wrap">
+    <button
+        type="button"
+        class="gv-contact-popup"
+        id="gv-contact-popup"
+        aria-label="باز کردن راه‌های ارتباطی گرین ویتا"
+    >
+        <span>گیاهت مشکل داره؟</span>
+        <strong>به من بگو</strong>
+    </button>
     <div
         id="gv-contact-float-menu"
         class="gv-contact-float-menu"
         aria-hidden="true"
     >
+        <a class="gv-contact-float-item gv-contact-float-chat"
+           href="/support-chat/">
+            <span class="gv-contact-float-icon">💬</span>
+            <span class="gv-contact-float-text">
+                <strong>گفتگوی آنلاین با کارشناس</strong>
+                <small>ارسال پیام و عکس گیاه</small>
+            </span>
+        </a>
+
         <a class="gv-contact-float-item gv-contact-float-phone"
            href="tel:+989128111058">
             <span class="gv-contact-float-icon">📞</span>
             <span class="gv-contact-float-text">
-                <strong>تماس تلفنی</strong>
-                <small>09128111058</small>
+                <strong>موبایل</strong>
+                <small><bdi dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block">۰۹۱۲ ۸۱۱ ۱۰ ۵۸</bdi></small>
+            </span>
+        </a>
+
+        <a class="gv-contact-float-item gv-contact-float-phone gv-contact-float-landline"
+           href="tel:+982144133154">
+            <span class="gv-contact-float-icon">☎️</span>
+            <span class="gv-contact-float-text">
+                <strong>تلفن ثابت</strong>
+                <small><bdi dir="ltr">۰۲۱ ۴۴۱ ۳۳۱ ۵۴</bdi></small>
             </span>
         </a>
 
@@ -196,9 +233,12 @@
         aria-expanded="false"
         title="راه‌های ارتباطی"
     >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.5 3.5A11.7 11.7 0 0 0 12.16 0C5.73 0 .5 5.23.5 11.66c0 2.05.54 4.05 1.57 5.82L.4 23.6l6.26-1.64a11.64 11.64 0 0 0 5.5 1.4h.01c6.43 0 11.66-5.23 11.66-11.66 0-3.12-1.21-6.05-3.33-8.2ZM12.17 21.4h-.01a9.7 9.7 0 0 1-4.94-1.35l-.35-.21-3.71.97.99-3.62-.23-.37a9.73 9.73 0 1 1 8.25 4.58Zm5.34-7.3c-.29-.15-1.71-.84-1.98-.94-.27-.1-.47-.15-.67.15-.2.29-.77.94-.94 1.13-.17.2-.35.22-.64.07-.29-.15-1.25-.46-2.39-1.47-.88-.78-1.48-1.74-1.65-2.03-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.52.15-.17.2-.29.3-.49.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.29-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.11 3.22 5.1 4.52.71.31 1.27.5 1.7.64.71.23 1.36.2 1.87.12.57-.08 1.71-.7 1.95-1.37.24-.67.24-1.24.17-1.37-.07-.12-.27-.2-.57-.34Z"/>
-        </svg>
+        <img
+            src="/static/videos/greenvita_transparent_animated.webp?v=20261223-2008"
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+        />
     </button>
 </div>
 <footer class="site-footer">
@@ -223,6 +263,7 @@
 <script id="gv-contact-float-script">
 document.addEventListener("DOMContentLoaded", function () {
     const toggle = document.getElementById("gv-contact-float-toggle");
+    const popup = document.getElementById("gv-contact-popup");
     const menu = document.getElementById("gv-contact-float-menu");
     const wrap = document.querySelector(".gv-contact-float-wrap");
 
@@ -232,12 +273,29 @@ document.addEventListener("DOMContentLoaded", function () {
         wrap.classList.toggle("is-open", open);
         menu.setAttribute("aria-hidden", open ? "false" : "true");
         toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        if (popup) {
+            popup.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+    }
+
+    function toggleMenu(event) {
+        event.stopPropagation();
+        setOpen(!wrap.classList.contains("is-open"));
     }
 
     toggle.addEventListener("click", function (event) {
+        event.preventDefault();
         event.stopPropagation();
-        setOpen(!wrap.classList.contains("is-open"));
+        window.location.href = "/support-chat/";
     });
+
+    if (popup) {
+        popup.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            window.location.href = "/support-chat/";
+        });
+    }
 
     menu.addEventListener("click", function (event) {
         event.stopPropagation();

@@ -47,6 +47,7 @@ from src.admin.services.badge import get_admin_badge_count
 from src.db.models.diagnosis import Diagnosis, DiagnosisSeverity
 from src.repositories.diagnosis_repository import DiagnosisRepository
 from src.repositories.user_repository import UserRepository
+from src.services.request_codes import generate_request_code
 
 logger = get_logger("bot.handlers.diagnosis")
 
@@ -139,6 +140,7 @@ def _format_admin_notification(
 
     return (
         "📞 <b>درخواست ویزیت متخصص جدید</b>\n\n"
+        f"🎫 کد درخواست: <code>{diagnosis.request_code or "—"}</code>\n"
         f"👤 نام و نام خانوادگی: {contact_name}\n"
         f"📱 شماره تماس: <code>{contact_phone}</code>\n"
         f"👤 تلگرام: {username_part}\n"
@@ -485,6 +487,7 @@ async def _finish_expert_visit(
             raw_response=None,
             expert_visit_requested=True,
             expert_visit_source="telegram",
+            request_code=await generate_request_code(session, "T"),
         )
 
         await _notify_admins_of_expert_visit(
@@ -506,12 +509,18 @@ async def _finish_expert_visit(
             )
             return
 
-        if not diagnosis.expert_visit_requested:
-            await diagnosis_repo.update(
-                diagnosis,
-                expert_visit_requested=True,
-                expert_visit_source=diagnosis.expert_visit_source or "telegram",
-            )
+        request_channel = diagnosis.expert_visit_source
+        if request_channel not in {"telegram", "bale"}:
+            request_channel = "telegram"
+        request_code = diagnosis.request_code or await generate_request_code(
+            session, "B" if request_channel == "bale" else "T"
+        )
+        await diagnosis_repo.update(
+            diagnosis,
+            expert_visit_requested=True,
+            expert_visit_source=request_channel,
+            request_code=request_code,
+        )
 
         await _notify_admins_of_expert_visit(
             message.bot,
@@ -537,12 +546,18 @@ async def _finish_expert_visit(
             )
             return
 
-        if not identification.expert_visit_requested:
-            await identification_repo.update(
-                identification,
-                expert_visit_requested=True,
-                expert_visit_source=identification.expert_visit_source or "telegram",
-            )
+        request_channel = identification.expert_visit_source
+        if request_channel not in {"telegram", "bale"}:
+            request_channel = "telegram"
+        request_code = identification.request_code or await generate_request_code(
+            session, "B" if request_channel == "bale" else "T"
+        )
+        await identification_repo.update(
+            identification,
+            expert_visit_requested=True,
+            expert_visit_source=request_channel,
+            request_code=request_code,
+        )
 
         await _notify_admins(
             message.bot,
@@ -557,13 +572,21 @@ async def _finish_expert_visit(
         )
         return
 
+    visit_code = (
+        identification.request_code
+        if source == "identification"
+        else diagnosis.request_code
+    )
+    if not visit_code:
+        raise RuntimeError("Telegram visit request has no request code")
+
     # Notify the installed Green Vita PWA about the new visit request.
     await session.flush()
     badge_count = await get_admin_badge_count(session)
     await send_push(
         session,
         title="🌿 گرین ویتا",
-        body="درخواست ویزیت متخصص جدید ثبت شد.",
+        body=f"درخواست ویزیت متخصص جدید | کد: {visit_code}",
         url="/visits",
         badge_count=badge_count,
     )
@@ -571,9 +594,6 @@ async def _finish_expert_visit(
     await state.clear()
 
     # Remove the temporary "send phone number" keyboard first.
-    visit_record_id = diagnosis.id if source != "identification" else identification.id
-    visit_code = f"{20000 + visit_record_id:06d}"
-
     await message.answer(
         "✅ درخواست ویزیت متخصص شما با کد "
         f"<b>{visit_code}</b> با موفقیت ثبت شد. "

@@ -67,6 +67,9 @@ class VisitAppointment(Base, TimestampMixin):
     )
 
     admin_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    request_code: Mapped[str | None] = mapped_column(
+        String(20), nullable=True, index=True
+    )
 
     # رزروهای خارج از درخواست بات
     source: Mapped[str] = mapped_column(

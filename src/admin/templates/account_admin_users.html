@@ -4,44 +4,61 @@
 {% block content %}
 <section class="max-w-7xl mx-auto px-4 py-7" dir="rtl">
 
-  <header class="mb-7">
-    <p class="text-sm font-semibold tracking-wide text-green-800">
-      GREEN VITA · PEOPLE DIRECTORY
-    </p>
-    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mt-2">
+<style id="gv-customer-grid-style">
+.gv-customer-grid-table {
+  border-collapse: collapse !important;
+  border: 1px solid #aebdaf !important;
+}
+.gv-customer-grid-table th,
+.gv-customer-grid-table td {
+  border: 1px solid #cbd5cc !important;
+}
+.gv-customer-grid-table thead th {
+  background: #edf4eb !important;
+  border-color: #aebdaf !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+/* GV CUSTOMER TABLE ALTERNATING ROWS */
+.gv-customer-grid-table tbody tr:nth-child(odd) {
+  background-color: #ffffff !important;
+}
+.gv-customer-grid-table tbody tr:nth-child(even) {
+  background-color: #f3f7f0 !important;
+}
+.gv-customer-grid-table tbody tr:hover {
+  background-color: #e8f1e4 !important;
+}
+.gv-customer-grid-table tbody tr {
+  transition: background-color .18s ease;
+}
+</style>
+
+
+
+
+
+<header class="mb-7" style="
+  background:rgba(240,253,244,.5)!important;
+  border:1px solid #bbf7d0!important;
+  border-radius:16px!important;
+  padding:16px!important;
+  box-sizing:border-box!important;
+">
+
+    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mt-2" style="color:#183b28!important;">
       مدیریت کاربران و مشتریان
     </h1>
-    <p class="text-sm text-gray-500 mt-2">
+    <p class="text-sm text-gray-500 mt-2" style="color:#405347!important;">
       فهرست مستقل مشتریان فاکتور، اعضای سایت و کاربران پیام‌رسان‌ها
     </p>
   </header>
 
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-    <article class="rounded-2xl border bg-white p-4 shadow-sm">
-      <div class="text-sm text-gray-500">مشتریان بدون اتصال سایت</div>
-      <strong class="block text-2xl mt-2">{{ counts.customers }}</strong>
-    </article>
-    <article class="rounded-2xl border bg-white p-4 shadow-sm">
-      <div class="text-sm text-gray-500">کل اعضای سایت</div>
-      <strong class="block text-2xl mt-2">{{ counts.site }}</strong>
-      <small class="text-gray-500">فعال: {{ counts.site_active }} · غیرفعال: {{ counts.site_inactive }}</small>
-    </article>
-    <article class="rounded-2xl border bg-white p-4 shadow-sm">
-      <div class="text-sm text-gray-500">کاربران بات</div>
-      <strong class="block text-2xl mt-2">{{ counts.bots }}</strong>
-      <small class="text-gray-500">رکوردهای مستقل کاربران پیام‌رسان</small>
-    </article>
-    <article class="rounded-2xl border bg-white p-4 shadow-sm">
-      <div class="text-sm text-gray-500">اتصال‌های ثبت‌شده مشتری به سایت</div>
-      <strong class="block text-2xl mt-2">{{ counts.customers_linked }}</strong>
-      <small class="text-gray-500">بدون تطبیق خودکار هویت</small>
-    </article>
-  </div>
-
-  <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5" aria-label="گروه کاربران">
+  <nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5" aria-label="گروه کاربران">
     <a href="/account/admin/users/?tab=customers"
        class="rounded-2xl border p-4 {% if tab == 'customers' %}bg-green-50 border-green-700{% else %}bg-white{% endif %}">
-      <strong>مشتریان بدون اتصال</strong>
+      <strong>مدیریت مشتریان</strong>
       <span class="block text-sm text-gray-500 mt-1">{{ counts.customers }} پرونده</span>
     </a>
     <a href="/account/admin/users/?tab=site"
@@ -56,6 +73,16 @@
         {{ counts.bots }} رکورد · تلگرام {{ counts.telegram }} · بله {{ counts.bale }}
       </span>
     </a>
+    <a href="/account/admin/users/?tab=suppliers"
+       class="rounded-2xl border p-4 {% if tab == 'suppliers' %}bg-green-50 border-green-700{% else %}bg-white{% endif %}">
+      <strong>فروشندگان و تأمین‌کنندگان</strong>
+      <span class="block text-sm text-gray-500 mt-1">{{ counts.suppliers }} پرونده</span>
+    </a>
+    <a href="/account/admin/users/?tab=other"
+       class="rounded-2xl border p-4 {% if tab == 'other' %}bg-green-50 border-green-700{% else %}bg-white{% endif %}">
+      <strong>سایر طرف‌حساب‌ها</strong>
+      <span class="block text-sm text-gray-500 mt-1">{{ counts.other }} پرونده</span>
+    </a>
     <a href="/account/admin/users/?tab=reset"
        class="rounded-2xl border p-4 {% if tab == 'reset' %}bg-green-50 border-green-700{% else %}bg-white{% endif %}">
       <strong>بازیابی رمز عبور</strong>
@@ -68,14 +95,20 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
       <div>
         {% if tab == 'customers' %}
-          <h2 class="text-xl font-bold">مشتریان بدون اتصال به حساب سایت</h2>
-          <p class="text-sm text-gray-500 mt-1">پرونده‌هایی که هنوز به حساب سایت متصل نشده‌اند.</p>
+          <h2 class="text-xl font-bold" style="color:#6f9f50!important;">مدیریت پرونده‌های مشتریان</h2>
+          <p class="text-sm text-gray-500 mt-1">مرجع واحد اطلاعات مشتریان فاکتور؛ شامل پرونده‌های متصل و مستقل.</p>
         {% elif tab == 'site' %}
           <h2 class="text-xl font-bold">اعضای سایت</h2>
           <p class="text-sm text-gray-500 mt-1">تمام حساب‌های سایت، فعال و غیرفعال.</p>
         {% elif tab == 'bots' %}
           <h2 class="text-xl font-bold">کاربران تلگرام و بله</h2>
           <p class="text-sm text-gray-500 mt-1">هر رکورد بر اساس شناسه پیام‌رسان خودش نمایش داده می‌شود.</p>
+        {% elif tab == 'suppliers' %}
+          <h2 class="text-xl font-bold">فروشندگان و تأمین‌کنندگان</h2>
+          <p class="text-sm text-gray-500 mt-1">پرونده‌های متصل به اسناد خرید و موجودی انبار.</p>
+        {% elif tab == 'other' %}
+          <h2 class="text-xl font-bold">سایر طرف‌حساب‌ها</h2>
+          <p class="text-sm text-gray-500 mt-1">اشخاص حقیقی و حقوقی خارج از گروه مشتریان و تأمین‌کنندگان.</p>
         {% else %}
           <h2 class="text-xl font-bold">بازیابی رمز عبور اعضای سایت</h2>
           <p class="text-sm text-gray-500 mt-1">ساخت لینک یک‌بارمصرف برای حساب فعال سایت</p>
@@ -93,12 +126,24 @@
       <input type="hidden" name="tab" value="{{ tab }}">
       <input type="search" name="q" value="{{ q }}"
              placeholder="جست‌وجو بر اساس نام، تلفن، شناسه یا نام کاربری"
-             class="w-full rounded-xl border border-gray-300 px-4 py-3">
+             class="w-full min-w-0 sm:flex-1 sm:w-auto rounded-xl border border-gray-300 px-4 py-3">
       <button type="submit"
               class="rounded-xl px-6 py-3 text-white font-semibold"
               style="background:#174d2c">
         جست‌وجو
       </button>
+      {% if tab == "customers" %}
+      <button type="button" onclick="gvOpenCustomerCreate()"
+              class="rounded-xl px-4 py-3 text-white font-semibold whitespace-nowrap shrink-0" style="background:#174d2c">
+        + ثبت مشتری
+      </button>
+      {% endif %}
+      {% if tab == "suppliers" %}
+      <button type="button" onclick="gvOpenSupplierCreate()"
+              class="rounded-xl px-4 py-3 text-white font-semibold whitespace-nowrap shrink-0" style="background:#174d2c">
+        + ثبت فروشنده
+      </button>
+      {% endif %}
       {% if q %}
         <a href="/account/admin/users/?tab={{ tab }}"
            class="rounded-xl border px-5 py-3 text-center">
@@ -108,35 +153,183 @@
     </form>
     {% endif %}
 
+    {% if phone_notice|default('') %}
+      <div role="status" class="mb-5 rounded-xl border border-green-200 bg-green-50 text-green-900 p-4">
+        {{ phone_notice }}
+      </div>
+    {% endif %}
+
     {% if tab == 'customers' %}
+
+      {% if customer_notice %}
+        <div role="status"
+             class="mb-5 rounded-xl border border-green-200 bg-green-50 text-green-900 p-4">
+          {{ customer_notice }}
+        </div>
+      {% endif %}
+
+      <div id="gv-customer-create-modal" aria-hidden="true">
+<div class="gv-customer-create-card" role="dialog" aria-modal="true" dir="rtl" aria-labelledby="gv-customer-create-title">
+<form id="gv-customer-create-form" method="post" action="/account/admin/customers/manage/" class="p-1">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="add">
+
+        <div class="flex items-center justify-between mb-5 border-b border-green-100 pb-4">
+<h2 id="gv-customer-create-title" class="text-lg font-black text-green-900">ثبت مشتری جدید</h2>
+<button type="button" onclick="gvCloseCustomerCreate()" class="rounded-lg bg-green-50 px-3 py-1 text-2xl">×</button>
+</div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <label class="block text-sm md:col-span-3">
+            نام مشتری *
+            <input name="name" required maxlength="200"
+                   class="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-3"
+                   placeholder="نام و نام خانوادگی">
+          </label>
+
+          <div class="md:col-span-3 gv-inline-phone-widget" data-inline-phone-widget>
+            <label class="block text-sm font-semibold">شماره‌های تماس مشتری</label>
+            <div data-phone-rows class="mt-2 space-y-2"></div>
+            <button type="button" data-phone-add
+                    class="mt-2 rounded-lg border border-green-300 bg-white px-4 py-2 text-sm text-green-800">
+              + افزودن شماره دیگر
+            </button>
+            <input type="hidden" name="phones_json" value="[]" data-phone-json>
+          </div>
+
+          <label class="block text-sm md:col-span-3">
+            آدرس
+            <input id="gv-customer-create-address" name="addr" maxlength="1200"
+                   class="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-3"
+                   placeholder="آدرس مشتری" dir="ltr" style="text-align:right">
+          </label>
+        </div>
+
+        <div class="flex gap-2 mt-4">
+<button type="submit" class="rounded-xl px-6 py-3 text-white font-semibold" style="background:#174d2c">ذخیره مشتری</button>
+<button type="button" onclick="gvCloseCustomerCreate()" class="rounded-xl border px-6 py-3">انصراف</button>
+</div>
+      </form>
+</div>
+</div>
+
       {% if customer_rows %}
-        <div class="space-y-3">
-          {% for item in customer_rows %}
-            <article class="rounded-xl border p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <div>
-                <strong class="text-base">{{ item.customer.name }}</strong>
-                <div class="text-sm text-gray-500 mt-2">
-                  تلفن: <span dir="ltr">{{ item.customer.data.get('phone') or 'ثبت نشده' }}</span>
-                </div>
-                <div class="text-xs text-gray-400 mt-1">
-                  شناسه پرونده: {{ item.customer.id }} · تعداد فاکتورها: {{ item.invoice_count }}
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <span class="rounded-full bg-amber-50 text-amber-800 px-3 py-2 text-xs">
-                  بدون اتصال به حساب سایت
-                </span>
-                <a href="/account/admin/customer-links/"
-                   class="rounded-xl px-4 py-2 text-sm font-semibold text-white"
-                   style="background:#174d2c">
-                  مدیریت اتصال
-                </a>
-              </div>
-            </article>
-          {% endfor %}
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full min-w-[1050px] text-sm text-right gv-customer-grid-table" style="table-layout:fixed!important;">
+            <colgroup>
+              <col style="width:150px">
+              <col style="width:150px"><col><col><col><col>
+            </colgroup>
+            <thead class="bg-gray-50 text-gray-600">
+              <tr>
+                <th class="px-4 py-3 font-semibold" style="width:150px;max-width:150px;">نام مشتری</th>
+                <th class="px-4 py-3 font-semibold" style="width:150px;min-width:150px;max-width:150px;">شماره تماس</th>
+                <th class="px-4 py-3 font-semibold">نشانی</th>
+                <th class="px-4 py-3 font-semibold">شناسه و فاکتورها</th>
+                <th class="px-4 py-3 font-semibold">وضعیت اتصال</th>
+                <th class="px-4 py-3 font-semibold">عملیات</th>
+              </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100">
+              {% for item in customer_rows %}
+                {% set customer_data = item.customer.data or {} %}
+                {% set update_form = "customer-update-" ~ item.customer.id %}
+{% set phone_items = (contact_phones|default({})).get("customer:" ~ item.customer.id, [])|sort(attribute="is_primary", reverse=true) %}
+
+                <tr id="customer-row-{{ item.customer.id }}" class="hover:bg-gray-50/80" data-contact-phones='{{ phone_items|tojson|forceescape }}'>
+                  <td class="px-3 py-3" style="width:150px;min-width:150px;max-width:150px;overflow-wrap:anywhere;">
+                    <form id="{{ update_form }}"
+                          method="post"
+                          action="/account/admin/customers/manage/">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="action" value="update">
+                      <input type="hidden" name="customer_id" value="{{ item.customer.id }}">
+                      <input type="hidden" name="phones_json" value="[]">
+                    </form>
+
+                    <div data-customer-view class="font-semibold text-gray-900">
+                      {{ customer_data.get('name') or item.customer.name or '—' }}
+                    </div>
+                    <input form="{{ update_form }}" name="name" required maxlength="200"
+                           value="{{ customer_data.get('name') or item.customer.name or '' }}"
+                           disabled data-customer-edit data-customer-field
+                           class="hidden w-full rounded-lg border border-gray-300 px-3 py-2">
+                  </td>
+
+                  <td class="px-3 py-3" style="width:150px;min-width:150px;max-width:150px;text-align:center!important;">
+                    <div data-customer-view dir="ltr" class="text-center" style="display:block;width:100%;text-align:center!important;">
+                      {% if phone_items %}
+                        {% for cp in phone_items %}
+                          <div class="py-1">
+                            {% if cp.is_primary %}{% endif %}
+                            {{ cp.label }}:
+                            <span dir="ltr">{{ cp.phone|replace('0','۰')|replace('1','۱')|replace('2','۲')|replace('3','۳')|replace('4','۴')|replace('5','۵')|replace('6','۶')|replace('7','۷')|replace('8','۸')|replace('9','۹') }}</span>
+                          </div>
+                        {% endfor %}
+                      {% else %}—{% endif %}
+                    </div>
+                    <input form="{{ update_form }}" name="phone" type="tel" maxlength="40"
+                           value="{{ customer_data.get('phone') or '' }}"
+                           disabled data-customer-edit data-customer-field
+                           class="hidden w-full rounded-lg border border-gray-300 px-3 py-2"
+                           dir="ltr">
+                  </td>
+
+                  <td class="px-3 py-3 min-w-[220px]">
+                    <div data-customer-view class="max-w-xs whitespace-normal">
+                      {{ customer_data.get('addr') or customer_data.get('address') or '—' }}
+                    </div>
+                    <textarea form="{{ update_form }}" name="addr" maxlength="1200"
+                              rows="5" wrap="soft"
+                              disabled data-customer-edit data-customer-field
+                              oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+                              class="hidden w-full min-w-[220px] rounded-lg border border-gray-300 bg-white px-3 py-2 leading-7"
+                              style="min-height:130px;white-space:pre-wrap;resize:vertical;">{{ customer_data.get('addr') or customer_data.get('address') or '' }}</textarea>
+                  </td>
+
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="text-xs text-gray-500">
+                      شناسه: {{ item.customer.id }}
+                    </div>
+                    <div class="font-semibold text-gray-800 mt-1">
+                      {{ item.invoice_count }} فاکتور
+                    </div>
+                  </td>
+
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    {% if item.customer.web_account_id %}
+                      <span class="inline-block rounded-full bg-blue-50 text-blue-800 px-3 py-1.5 text-xs">
+                        متصل به سایت
+                      </span>
+                      <a href="/account/admin/customer-links/"
+                         class="block text-xs text-green-800 underline mt-2">
+                        مدیریت اتصال
+                      </a>
+                    {% else %}
+                      <span class="inline-block rounded-full bg-gray-100 text-gray-700 px-3 py-1.5 text-xs">
+                        بدون اتصال
+                      </span>
+                    {% endif %}
+                  </td>
+
+                  <td class="px-3 py-3 whitespace-nowrap">
+                    <button type="button"
+                            onclick="gvOpenCustomerEdit('{{ item.customer.id }}')"
+                            class="rounded-xl bg-green-800 text-white px-4 py-2 text-xs font-semibold hover:bg-green-900">
+                      ویرایش
+                    </button>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
       {% else %}
-        <p class="text-center text-gray-500 py-10">مشتری بدون اتصال با این جست‌وجو پیدا نشد.</p>
+        <p class="text-center text-gray-500 py-10">
+          هیچ مشتری با این جست‌وجو پیدا نشد.
+        </p>
       {% endif %}
 
     {% elif tab == 'site' %}
@@ -150,6 +343,14 @@
                   <div class="text-sm text-gray-500 mt-2" dir="ltr">{{ item.account.phone_number }}</div>
                   <div class="text-xs text-gray-400 mt-1">
                     شناسه حساب: {{ item.account.id }} · شناسه رکورد کاربر: {{ item.user.id }}
+                  </div>
+                  <div class="text-sm text-gray-600 mt-2">
+                    تاریخ عضویت:
+                    <span dir="ltr">{{ format_activity_datetime(item.user.created_at) }}</span>
+                  </div>
+                  <div class="text-sm text-gray-600 mt-1">
+                    آخرین فعالیت در سایت:
+                    <span dir="ltr">{{ format_activity_datetime(item.account.last_activity_at) }}</span>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -189,6 +390,14 @@
                     تلفن: {{ item.phone_number or 'ثبت نشده' }}
                   </div>
                   <div class="text-xs text-gray-400 mt-1">شناسه رکورد کاربر: {{ item.id }}</div>
+                  <div class="text-sm text-gray-600 mt-2">
+                    تاریخ عضویت:
+                    <span dir="ltr">{{ format_activity_datetime(item.created_at) }}</span>
+                  </div>
+                  <div class="text-sm text-gray-600 mt-1">
+                    آخرین فعالیت در بات:
+                    <span dir="ltr">{{ format_activity_datetime(item.last_activity_at) }}</span>
+                  </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
                   {% if item.telegram_id is not none %}
@@ -216,6 +425,252 @@
         </div>
       {% else %}
         <p class="text-center text-gray-500 py-10">کاربر بات با این جست‌وجو پیدا نشد.</p>
+      {% endif %}
+
+    {% elif tab == 'other' %}
+
+      {% if other_notice %}
+        <div role="status" class="mb-5 rounded-xl border border-green-200 bg-green-50 text-green-900 p-4">
+          {{ other_notice }}
+        </div>
+      {% endif %}
+
+      <form method="post" action="/account/admin/other-parties/manage/"
+            class="mb-6 rounded-2xl border border-green-200 bg-green-50/50 p-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="add">
+
+        <h3 class="font-bold text-base mb-4">افزودن طرف‌حساب جدید</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="block text-sm">
+            نام شخص یا مجموعه *
+            <input name="name" required maxlength="200"
+                   class="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-3"
+                   placeholder="نام شخص یا شرکت">
+          </label>
+          <label class="block text-sm">
+            شماره تماس
+            <input name="phone" type="tel" maxlength="40"
+                   dir="ltr"
+                   class="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-3"
+                   placeholder="شماره تماس">
+          </label>
+          <label class="block text-sm md:col-span-2">
+            نشانی
+            <textarea name="address" maxlength="5000" rows="2"
+                      class="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-3"
+                      placeholder="نشانی کامل"></textarea>
+          </label>
+          <label class="block text-sm md:col-span-2">
+            توضیحات
+            <textarea name="description" maxlength="5000" rows="2"
+                      class="mt-1 w-full rounded-xl border border-gray-300 bg-white px-3 py-3"
+                      placeholder="توضیحات تکمیلی و یادداشت داخلی"></textarea>
+          </label>
+        </div>
+
+        <button type="submit" class="mt-4 rounded-xl px-6 py-3 text-white font-semibold"
+                style="background:#174d2c">
+          + افزودن طرف‌حساب
+        </button>
+      </form>
+
+      {% if other_rows %}
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full min-w-[950px] text-sm text-right gv-customer-grid-table" style="table-layout:fixed!important;">
+            <colgroup>
+              <col style="width:190px">
+              <col style="width:145px">
+              <col>
+              <col>
+              <col style="width:90px">
+              <col style="width:110px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="px-3 py-3">نام شخص یا مجموعه</th>
+                <th class="px-3 py-3">شماره تماس</th>
+                <th class="px-3 py-3">نشانی</th>
+                <th class="px-3 py-3">توضیحات</th>
+                <th class="px-3 py-3">شناسه</th>
+                <th class="px-3 py-3">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in other_rows %}
+                {% set update_form = "other-update-" ~ item.id %}
+{% set phone_items = (contact_phones|default({})).get("other_party:" ~ item.id, []) %}
+                <tr id="other-row-{{ item.id }}">
+                  <td class="px-3 py-3 font-semibold" style="overflow-wrap:anywhere;">
+                    <form id="{{ update_form }}" method="post"
+                          action="/account/admin/other-parties/manage/">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="action" value="update">
+                      <input type="hidden" name="party_id" value="{{ item.id }}">
+                    </form>
+                    <div data-other-view>{{ item.name }}</div>
+                    <input form="{{ update_form }}" name="name" required maxlength="200"
+                           value="{{ item.name }}" disabled data-other-edit
+                           class="hidden w-full rounded-lg border px-2 py-2">
+                  </td>
+                  <td class="px-3 py-3" dir="ltr">
+                    <div data-other-view>
+                      {% if phone_items %}
+                        {% for cp in phone_items %}
+                          <div class="py-1">
+                            {% if cp.is_primary %}<strong class="text-green-800">اصلی · </strong>{% endif %}
+                            {{ cp.label }}:
+                            <span dir="ltr">{{ cp.phone|replace('0','۰')|replace('1','۱')|replace('2','۲')|replace('3','۳')|replace('4','۴')|replace('5','۵')|replace('6','۶')|replace('7','۷')|replace('8','۸')|replace('9','۹') }}</span>
+                          </div>
+                        {% endfor %}
+                      {% else %}—{% endif %}
+                    </div>
+                    <input form="{{ update_form }}" name="phone" type="tel" maxlength="40"
+                           value="{{ item.phone or '' }}" disabled data-other-edit
+                           class="hidden w-full rounded-lg border px-2 py-2">
+                  </td>
+                  <td class="px-3 py-3">
+                    <div data-other-view class="whitespace-pre-wrap">{{ item.address or '—' }}</div>
+                    <textarea form="{{ update_form }}" name="address" maxlength="5000"
+                              disabled data-other-edit
+                              class="hidden w-full rounded-lg border px-2 py-2">{{ item.address or '' }}</textarea>
+                  </td>
+                  <td class="px-3 py-3">
+                    <div data-other-view class="whitespace-pre-wrap">{{ item.description or '—' }}</div>
+                    <textarea form="{{ update_form }}" name="description" maxlength="5000"
+                              disabled data-other-edit
+                              class="hidden w-full rounded-lg border px-2 py-2">{{ item.description or '' }}</textarea>
+                  </td>
+                  <td class="px-3 py-3 text-center">{{ item.id }}</td>
+                  <td class="px-3 py-3 text-center">
+                    <button type="button" onclick="gvOpenOtherEdit('{{ item.id }}')"
+                            class="rounded-xl bg-green-800 text-white px-4 py-2 text-xs font-semibold">
+                      ویرایش
+                    </button>
+                    <button type="button"
+                            data-owner-type="other_party"
+                            data-owner-id="{{ item.id }}"
+                            data-phones='{{ phone_items|tojson|forceescape }}'
+                            onclick="gvOpenContactPhones(this)"
+                            class="mt-2 rounded-xl border border-green-300 bg-green-50 text-green-900 px-3 py-2 text-xs font-semibold">
+                      شماره‌های تماس ({{ phone_items|length }})
+                    </button>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-center text-gray-500 py-10">هنوز طرف‌حساب دیگری ثبت نشده است.</p>
+      {% endif %}
+
+    {% elif tab == 'suppliers' %}
+
+      {% if supplier_notice %}
+        <div role="status" class="mb-5 rounded-xl border border-green-200 bg-green-50 text-green-900 p-4">
+          {{ supplier_notice }}
+        </div>
+      {% endif %}
+
+      <div id="gv-supplier-create-modal" aria-hidden="true">
+<div class="gv-supplier-create-card" role="dialog" aria-modal="true" dir="rtl">
+<form id="gv-supplier-create-form" method="post" action="/account/admin/suppliers/manage/"
+            class="p-1">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="add">
+    <div class="flex items-center justify-between mb-5 border-b border-green-100 pb-4">
+      <h2 class="text-lg font-black text-green-900">ثبت فروشنده جدید</h2>
+      <button type="button" onclick="gvCloseSupplierCreate()" class="rounded-lg bg-green-50 px-3 py-1 text-2xl">×</button>
+    </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <label class="block text-sm md:col-span-3">نام فروشنده *
+            <input name="name" required maxlength="200"
+                   class="mt-1 w-full rounded-xl border bg-white px-3 py-3">
+          </label>
+          <div class="md:col-span-3 gv-inline-phone-widget" data-inline-phone-widget>
+            <label class="block text-sm font-semibold">شماره‌های تماس فروشنده</label>
+            <div data-phone-rows class="mt-2 space-y-2"></div>
+            <button type="button" data-phone-add
+                    class="mt-2 rounded-lg border border-green-300 bg-white px-4 py-2 text-sm text-green-800">
+              + افزودن شماره دیگر
+            </button>
+            <input type="hidden" name="phones_json" value="[]" data-phone-json>
+          </div>
+          <label class="block text-sm md:col-span-3">نشانی
+            <input id="gv-supplier-create-address" name="address" maxlength="5000"
+                   class="mt-1 w-full rounded-xl border bg-white px-3 py-3" dir="ltr" style="text-align:right">
+          </label>
+        </div>
+        <button type="submit" class="mt-4 rounded-xl px-6 py-3 text-white font-semibold"
+                style="background:#174d2c">ذخیره فروشنده</button><button type="button" onclick="gvCloseSupplierCreate()" class="ml-2 rounded-xl border px-6 py-3">انصراف</button>
+      </form>
+</div>
+</div>
+
+      {% if supplier_rows %}
+        <div class="overflow-x-auto rounded-xl border">
+          <table class="w-full min-w-[850px] text-sm text-right gv-customer-grid-table">
+            <thead>
+              <tr>
+                <th class="px-3 py-3">نام فروشنده</th>
+                <th class="px-3 py-3" style="width:1%;white-space:nowrap;padding-left:10px!important;padding-right:10px!important;">شماره تماس</th>
+                <th class="px-3 py-3">نشانی</th>
+                <th class="px-3 py-3">شناسه</th>
+                <th class="px-3 py-3">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in supplier_rows %}
+                {% set update_form = "supplier-update-" ~ item.id %}
+{% set phone_items = (contact_phones|default({})).get("supplier:" ~ item.id, [])|sort(attribute="is_primary", reverse=true) %}
+                <tr id="supplier-row-{{ item.id }}" data-contact-phones='{{ phone_items|tojson|forceescape }}'>
+                  <td class="px-3 py-3">
+                    <form id="{{ update_form }}" method="post" action="/account/admin/suppliers/manage/">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="action" value="update">
+                      <input type="hidden" name="supplier_id" value="{{ item.id }}">
+                      <input type="hidden" name="phones_json" value="[]">
+                    </form>
+                    <div data-supplier-view class="font-semibold">{{ item.name }}</div>
+                    <input form="{{ update_form }}" name="name" required maxlength="200"
+                           value="{{ item.name }}" disabled class="hidden">
+                  </td>
+                  <td class="px-3 py-3" dir="ltr" style="width:1%;white-space:nowrap;padding-left:10px!important;padding-right:10px!important;">
+                    <div data-supplier-view>
+                      {% if phone_items %}
+                        {% for cp in phone_items %}
+                          <div class="py-1">
+                            {% if cp.is_primary %}{% endif %}
+                            {{ cp.label }}:
+                            <span dir="ltr">{{ cp.phone|replace('0','۰')|replace('1','۱')|replace('2','۲')|replace('3','۳')|replace('4','۴')|replace('5','۵')|replace('6','۶')|replace('7','۷')|replace('8','۸')|replace('9','۹') }}</span>
+                          </div>
+                        {% endfor %}
+                      {% else %}—{% endif %}
+                    </div>
+                    <input form="{{ update_form }}" name="phone" type="tel" maxlength="40"
+                           value="{{ item.phone or '' }}" disabled class="hidden">
+                  </td>
+                  <td class="px-3 py-3">
+                    <div data-supplier-view dir="rtl" style="unicode-bidi:plaintext" class="whitespace-pre-wrap">{{ item.address or '—' }}</div>
+                    <textarea form="{{ update_form }}" name="address" maxlength="5000"
+                              disabled class="hidden">{{ item.address or '' }}</textarea>
+                  </td>
+                  <td class="px-3 py-3 text-center">{{ item.id }}</td>
+                  <td class="px-3 py-3 text-center">
+                    <button type="button" onclick="gvOpenSupplierEdit('{{ item.id }}')"
+                            class="rounded-xl bg-green-800 text-white px-4 py-2 text-xs font-semibold">
+                      ویرایش
+                    </button>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-center text-gray-500 py-10">فروشنده‌ای با این جست‌وجو پیدا نشد.</p>
       {% endif %}
 
     {% else %}
@@ -318,4 +773,847 @@
   </p>
 
 </section>
+
+
+<style id="gv-customer-edit-modal-style">
+#gv-customer-edit-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 25, 12, .58);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+#gv-customer-edit-modal.is-open {
+  display: flex;
+}
+#gv-customer-edit-modal .gv-modal-card {
+  width: min(620px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(145deg, #ffffff, #f3f8ef);
+  border: 1px solid rgba(139,197,61,.38);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 25px 75px rgba(0,0,0,.28),
+              inset 0 1px 0 #fff;
+}
+#gv-customer-edit-modal .gv-modal-field {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 7px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5cc;
+  border-radius: 11px;
+  background: #fff;
+  color: #173b27;
+  outline: none;
+  font: inherit;
+}
+#gv-customer-edit-modal .gv-modal-field:focus {
+  border-color: #568b51;
+  box-shadow: 0 0 0 3px rgba(86,139,81,.13);
+}
+#gv-customer-edit-modal textarea.gv-modal-field {
+  min-height: 170px;
+  line-height: 2;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+#gv-customer-edit-modal .gv-modal-label {
+  display: block;
+  margin-top: 17px;
+  color: #34533a;
+  font-size: 13px;
+  font-weight: 700;
+}
+</style>
+
+<div id="gv-customer-edit-modal"
+     aria-hidden="true"
+     role="presentation">
+
+  <div class="gv-modal-card"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="gv-customer-modal-title"
+       dir="rtl">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #dce8d8;">
+      <div>
+        <h2 id="gv-customer-modal-title"
+            style="font-size:19px;font-weight:900;color:#174d2c;">
+          ویرایش پرونده مشتری
+        </h2>
+        <p id="gv-customer-modal-id"
+           style="font-size:12px;color:#718174;margin-top:5px;">
+          اطلاعات مشتری
+        </p>
+      </div>
+
+      <button type="button"
+              onclick="gvCloseCustomerEdit()"
+              aria-label="بستن پنجره"
+              style="width:36px;height:36px;border-radius:10px;background:#edf4eb;color:#34533a;font-size:23px;">
+        ×
+      </button>
+    </div>
+
+    <label class="gv-modal-label">
+      نام مشتری
+      <input id="gv-modal-customer-name"
+             class="gv-modal-field"
+             type="text"
+             maxlength="200"
+             required>
+    </label>
+
+    <div id="gv-customer-edit-phone-widget"
+         class="gv-inline-phone-widget mt-4"
+         data-inline-phone-widget>
+      <label class="gv-modal-label">شماره‌های تماس مشتری</label>
+      <div data-phone-rows class="mt-2 space-y-2"></div>
+      <button type="button" data-phone-add
+              class="mt-3 rounded-lg border border-green-300 px-4 py-2 text-sm text-green-800">
+        + افزودن شماره دیگر
+      </button>
+      <input type="hidden" data-phone-json value="[]">
+    </div>
+    <input type="hidden" id="gv-modal-customer-phone">
+
+    <label class="gv-modal-label">
+      آدرس کامل
+      <textarea id="gv-modal-customer-address"
+                class="gv-modal-field"
+                maxlength="1200"
+                rows="6"
+                placeholder="آدرس کامل مشتری را وارد کنید..." dir="ltr" style="text-align:right"></textarea>
+    </label>
+
+    <div style="display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap;margin-top:23px;padding-top:16px;border-top:1px solid #dce8d8;">
+      <button type="button"
+              id="gv-modal-customer-save"
+              onclick="gvSaveCustomerEdit()"
+              style="border:0;border-radius:11px;background:#174d2c;color:white;padding:11px 25px;font-weight:800;">
+        ذخیره تغییرات
+      </button>
+
+      <button type="button"
+              onclick="gvCloseCustomerEdit()"
+              style="border:1px solid #cbd5cc;border-radius:11px;background:white;color:#405347;padding:11px 23px;font-weight:700;">
+        انصراف
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  const modal = document.getElementById("gv-customer-edit-modal");
+  const nameInput = document.getElementById("gv-modal-customer-name");
+  const phoneInput = document.getElementById("gv-modal-customer-phone");
+  const addressInput = document.getElementById("gv-modal-customer-address");
+  const saveButton = document.getElementById("gv-modal-customer-save");
+
+  if (!modal) return;
+
+  window.gvOpenCustomerEdit = function (id) {
+    const row = document.getElementById("customer-row-" + id);
+    if (!row) return;
+
+    const name = row.querySelector('[name="name"]');
+    const phone = row.querySelector('[name="phone"]');
+    const address = row.querySelector('[name="addr"]');
+
+    if (!name || !phone || !address) {
+      console.error("فیلدهای مشتری پیدا نشدند.");
+      return;
+    }
+
+    modal.dataset.customerId = String(id);
+
+    let phoneRecords = [];
+    try { phoneRecords = JSON.parse(row.dataset.contactPhones || "[]"); }
+    catch (error) { console.error("Invalid customer phones", error); }
+
+    if (!phoneRecords.length && phone.value.trim()) {
+      phoneRecords = [{label:"اصلی", phone:phone.value, is_primary:true}];
+    }
+
+    window.gvLoadInlinePhoneWidget(
+      document.getElementById("gv-customer-edit-phone-widget"),
+      phoneRecords
+    );
+
+    nameInput.value = name.value;
+    phoneInput.value = phone.value;
+    addressInput.value = window.gvToPersianPhoneDigits(address.value);
+
+    document.getElementById("gv-customer-modal-id").textContent =
+      "شناسه پرونده: " + id;
+
+    saveButton.disabled = false;
+    saveButton.textContent = "ذخیره تغییرات";
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    nameInput.focus();
+  };
+
+  window.gvCloseCustomerEdit = function () {
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    delete modal.dataset.customerId;
+    document.body.style.overflow = "";
+  };
+
+  window.gvSaveCustomerEdit = function () {
+    const id = modal.dataset.customerId;
+    if (!id) return;
+
+    if (!nameInput.reportValidity()) return;
+
+    const row = document.getElementById("customer-row-" + id);
+    const form = document.getElementById("customer-update-" + id);
+
+    if (!row || !form) {
+      console.error("فرم ذخیره مشتری پیدا نشد.");
+      return;
+    }
+
+    const name = row.querySelector('[name="name"]');
+    const phone = row.querySelector('[name="phone"]');
+    const address = row.querySelector('[name="addr"]');
+
+    if (!name || !phone || !address) return;
+
+    name.value = nameInput.value.trim();
+
+    const phoneWidget = document.getElementById("gv-customer-edit-phone-widget");
+    const phonePayload = phoneWidget.querySelector("[data-phone-json]").value;
+    const phonesField = form.querySelector('[name="phones_json"]');
+    if (!phonesField) return;
+
+    phonesField.value = phonePayload;
+    const primaryPhone = JSON.parse(phonePayload).find(item => item.is_primary);
+    phone.value = primaryPhone ? primaryPhone.phone : "";
+
+    address.value = addressInput.value;
+
+    // این کنترل‌ها به فرم اصلی هر مشتری متصل هستند.
+    name.disabled = false;
+    phone.disabled = false;
+    address.disabled = false;
+
+    if (!form.reportValidity()) {
+      name.disabled = true;
+      phone.disabled = true;
+      address.disabled = true;
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "در حال ذخیره...";
+
+    // ارسال با همان مسیر فعلی، توکن CSRF و شناسه مشتری
+    form.requestSubmit();
+  };
+
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) {
+      window.gvCloseCustomerEdit();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && modal.classList.contains("is-open")) {
+      window.gvCloseCustomerEdit();
+    }
+  });
+})();
+</script>
+
+
+
+<style>
+#gv-other-edit-modal {
+  display:none;position:fixed;inset:0;z-index:100000;
+  align-items:center;justify-content:center;padding:18px;
+  background:rgba(3,25,12,.58);
+  backdrop-filter:blur(7px);
+}
+#gv-other-edit-modal.is-open {display:flex}
+#gv-other-edit-modal .gv-other-card {
+  width:min(620px,100%);max-height:92vh;overflow-y:auto;
+  background:linear-gradient(145deg,#fff,#f3f8ef);
+  border:1px solid rgba(139,197,61,.38);border-radius:22px;
+  padding:24px;box-shadow:0 25px 75px rgba(0,0,0,.28);
+}
+#gv-other-edit-modal .gv-other-field {
+  display:block;width:100%;box-sizing:border-box;margin-top:7px;
+  padding:12px 14px;border:1px solid #cbd5cc;border-radius:11px;
+  background:#fff;color:#173b27;font:inherit;
+}
+#gv-other-edit-modal .gv-other-label {
+  display:block;margin-top:16px;color:#34533a;
+  font-size:13px;font-weight:700;
+}
+#gv-other-edit-modal .gv-other-field:focus {
+  outline:none;border-color:#568b51;
+  box-shadow:0 0 0 3px rgba(86,139,81,.13);
+}
+</style>
+
+<div id="gv-other-edit-modal" aria-hidden="true" role="presentation">
+  <div class="gv-other-card" role="dialog" aria-modal="true"
+       aria-labelledby="gv-other-modal-title" dir="rtl">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid #dce8d8;">
+      <div>
+        <h2 id="gv-other-modal-title" style="font-size:19px;font-weight:900;color:#174d2c;">
+          ویرایش طرف‌حساب
+        </h2>
+        <p id="gv-other-modal-id" style="font-size:12px;color:#718174;margin-top:5px;"></p>
+      </div>
+      <button type="button" onclick="gvCloseOtherEdit()"
+              aria-label="بستن پنجره"
+              style="width:36px;height:36px;border-radius:10px;background:#edf4eb;color:#34533a;font-size:23px;">×</button>
+    </div>
+
+    <label class="gv-other-label">نام شخص یا مجموعه *
+      <input id="gv-other-name" class="gv-other-field" maxlength="200" required>
+    </label>
+
+    <label class="gv-other-label">شماره تماس
+      <input id="gv-other-phone" class="gv-other-field" type="tel"
+             maxlength="40" dir="ltr">
+    </label>
+
+    <label class="gv-other-label">نشانی
+      <textarea id="gv-other-address" class="gv-other-field"
+                maxlength="5000" rows="3"></textarea>
+    </label>
+
+    <label class="gv-other-label">توضیحات
+      <textarea id="gv-other-description" class="gv-other-field"
+                maxlength="5000" rows="4"></textarea>
+    </label>
+
+    <div style="display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap;margin-top:23px;padding-top:16px;border-top:1px solid #dce8d8;">
+      <button type="button" id="gv-other-save" onclick="gvSaveOtherEdit()"
+              style="border:0;border-radius:11px;background:#174d2c;color:white;padding:11px 25px;font-weight:800;">
+        ذخیره تغییرات
+      </button>
+      <button type="button" onclick="gvCloseOtherEdit()"
+              style="border:1px solid #cbd5cc;border-radius:11px;background:white;color:#405347;padding:11px 23px;font-weight:700;">
+        انصراف
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const modal = document.getElementById("gv-other-edit-modal");
+  if (!modal) return;
+
+  const nameInput = document.getElementById("gv-other-name");
+  const phoneInput = document.getElementById("gv-other-phone");
+  const addressInput = document.getElementById("gv-other-address");
+  const descriptionInput = document.getElementById("gv-other-description");
+  const saveButton = document.getElementById("gv-other-save");
+
+  window.gvOpenOtherEdit = function (id) {
+    const row = document.getElementById("other-row-" + id);
+    if (!row) return;
+
+    const fields = {
+      name: row.querySelector('[name="name"]'),
+      phone: row.querySelector('[name="phone"]'),
+      address: row.querySelector('[name="address"]'),
+      description: row.querySelector('[name="description"]')
+    };
+
+    if (Object.values(fields).some(field => !field)) {
+      console.error("فیلدهای طرف‌حساب پیدا نشدند.");
+      return;
+    }
+
+    modal.dataset.partyId = String(id);
+    nameInput.value = fields.name.value;
+    phoneInput.value = fields.phone.value;
+    addressInput.value = fields.address.value;
+    descriptionInput.value = fields.description.value;
+
+    document.getElementById("gv-other-modal-id").textContent =
+      "شناسه پرونده: " + id;
+
+    saveButton.disabled = false;
+    saveButton.textContent = "ذخیره تغییرات";
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    nameInput.focus();
+  };
+
+  window.gvCloseOtherEdit = function () {
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    delete modal.dataset.partyId;
+    document.body.style.overflow = "";
+  };
+
+  window.gvSaveOtherEdit = function () {
+    const id = modal.dataset.partyId;
+    if (!id || !nameInput.reportValidity()) return;
+
+    const form = document.getElementById("other-update-" + id);
+    if (!form) {
+      console.error("فرم ذخیره طرف‌حساب پیدا نشد.");
+      return;
+    }
+
+    const values = {
+      name: nameInput.value.trim(),
+      phone: phoneInput.value.trim(),
+      address: addressInput.value,
+      description: descriptionInput.value
+    };
+
+    const controls = Object.entries(values).map(([field, value]) => {
+      const input = form.querySelector('[name="' + field + '"]');
+      if (input) {
+        input.value = value;
+        input.disabled = false;
+      }
+      return input;
+    }).filter(Boolean);
+
+    if (!form.reportValidity()) {
+      controls.forEach(input => input.disabled = true);
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "در حال ذخیره...";
+    form.requestSubmit();
+  };
+
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) window.gvCloseOtherEdit();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && modal.classList.contains("is-open")) {
+      window.gvCloseOtherEdit();
+    }
+  });
+})();
+</script>
+
+
+<style>
+
+#gv-customer-create-modal{display:none;position:fixed;inset:0;z-index:100003;align-items:center;justify-content:center;padding:18px;background:rgba(3,25,12,.58);backdrop-filter:blur(7px)}
+#gv-customer-create-modal.is-open{display:flex}
+#gv-customer-create-modal .gv-customer-create-card{width:min(620px,100%);max-height:92vh;overflow-y:auto;background:linear-gradient(145deg,#fff,#f3f8ef);border:1px solid rgba(139,197,61,.38);border-radius:22px;padding:24px;box-shadow:0 25px 75px rgba(0,0,0,.28)}
+#gv-supplier-create-modal{display:none;position:fixed;inset:0;z-index:100002;align-items:center;justify-content:center;padding:18px;background:rgba(3,25,12,.58);backdrop-filter:blur(7px)}
+#gv-supplier-create-modal.is-open{display:flex}
+#gv-supplier-create-modal .gv-supplier-create-card{width:min(620px,100%);max-height:92vh;overflow-y:auto;background:linear-gradient(145deg,#fff,#f3f8ef);border:1px solid rgba(139,197,61,.38);border-radius:22px;padding:24px;box-shadow:0 25px 75px rgba(0,0,0,.28)}
+
+#gv-supplier-edit-modal{display:none;position:fixed;inset:0;z-index:100001;align-items:center;justify-content:center;padding:18px;background:rgba(3,25,12,.58);backdrop-filter:blur(7px)}
+#gv-supplier-edit-modal.is-open{display:flex}
+#gv-supplier-edit-modal .gv-supplier-card{width:min(620px,100%);max-height:92vh;overflow-y:auto;background:linear-gradient(145deg,#fff,#f3f8ef);border:1px solid rgba(139,197,61,.38);border-radius:22px;padding:24px;box-shadow:0 25px 75px rgba(0,0,0,.28)}
+#gv-supplier-edit-modal .gv-supplier-field{display:block;width:100%;box-sizing:border-box;margin-top:7px;padding:12px 14px;border:1px solid #cbd5cc;border-radius:11px;background:#fff;color:#173b27;font:inherit}
+#gv-supplier-edit-modal .gv-supplier-label{display:block;margin-top:16px;color:#34533a;font-size:13px;font-weight:700}
+#gv-supplier-edit-modal .gv-supplier-field:focus{outline:none;border-color:#568b51;box-shadow:0 0 0 3px rgba(86,139,81,.13)}
+</style>
+
+<div id="gv-supplier-edit-modal" aria-hidden="true" role="presentation">
+  <div class="gv-supplier-card" role="dialog" aria-modal="true" dir="rtl"
+       aria-labelledby="gv-supplier-modal-title">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #dce8d8">
+      <div>
+        <h2 id="gv-supplier-modal-title" style="font-size:19px;font-weight:900;color:#174d2c">ویرایش فروشنده یا تأمین‌کننده</h2>
+        <p id="gv-supplier-modal-id" style="font-size:12px;color:#718174;margin-top:5px"></p>
+      </div>
+      <button type="button" onclick="gvCloseSupplierEdit()" aria-label="بستن پنجره"
+              style="width:36px;height:36px;border-radius:10px;background:#edf4eb;color:#34533a;font-size:23px">×</button>
+    </div>
+
+    <label class="gv-supplier-label">نام فروشنده *
+      <input id="gv-supplier-name" class="gv-supplier-field" maxlength="200" required>
+    </label>
+    <div id="gv-supplier-edit-phone-widget"
+         class="gv-inline-phone-widget mt-4"
+         data-inline-phone-widget>
+      <label class="gv-supplier-label">شماره‌های تماس فروشنده و تأمین‌کننده</label>
+      <div data-phone-rows class="mt-2 space-y-2"></div>
+      <button type="button" data-phone-add
+              class="mt-3 rounded-lg border border-green-300 px-4 py-2 text-sm text-green-800">
+        + افزودن شماره دیگر
+      </button>
+      <input type="hidden" data-phone-json value="[]">
+    </div>
+    <input type="hidden" id="gv-supplier-phone">
+    <label class="gv-supplier-label">نشانی
+      <textarea id="gv-supplier-address" class="gv-supplier-field" maxlength="5000" rows="5" dir="ltr" style="text-align:right"></textarea>
+    </label>
+
+    <div style="display:flex;gap:10px;margin-top:23px;padding-top:16px;border-top:1px solid #dce8d8">
+      <button type="button" id="gv-supplier-save" onclick="gvSaveSupplierEdit()"
+              style="border:0;border-radius:11px;background:#174d2c;color:white;padding:11px 25px;font-weight:800">ذخیره تغییرات</button>
+      <button type="button" onclick="gvCloseSupplierEdit()"
+              style="border:1px solid #cbd5cc;border-radius:11px;background:white;color:#405347;padding:11px 23px;font-weight:700">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.gvToPersianPhoneDigits = function(value) {
+  const latin = "0123456789٠١٢٣٤٥٦٧٨٩";
+  const persian = "۰۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹";
+  return String(value ?? "").replace(/[0-9٠-٩]/g, ch =>
+    persian[latin.indexOf(ch)] || ch
+  );
+};
+
+window.gvBindPersianPhoneDigits = function(input) {
+  if (!input || input.dataset.gvPersianPhoneBound === "1") return;
+  input.dataset.gvPersianPhoneBound = "1";
+
+  const convert = function() {
+    const position = input.selectionStart;
+    const value = window.gvToPersianPhoneDigits(input.value);
+
+    if (value !== input.value) {
+      input.value = value;
+      try {
+        if (position !== null) input.setSelectionRange(position, position);
+      } catch (_) {}
+    }
+  };
+
+  input.value = window.gvToPersianPhoneDigits(input.value);
+  input.addEventListener("input", convert);
+};
+
+(function(){
+  const modal=document.getElementById("gv-supplier-edit-modal");
+  if(!modal)return;
+  const nameInput=document.getElementById("gv-supplier-name");
+  const phoneInput=document.getElementById("gv-supplier-phone");
+  const addressInput=document.getElementById("gv-supplier-address");
+  const saveButton=document.getElementById("gv-supplier-save");
+  window.gvBindPersianPhoneDigits(
+    document.getElementById("gv-supplier-create-phone")
+  );
+  window.gvBindPersianPhoneDigits(phoneInput);
+  window.gvOpenSupplierEdit=function(id){
+    const row=document.getElementById("supplier-row-"+id);
+    if(!row)return;
+    const name=row.querySelector('[name="name"]');
+    const phone=row.querySelector('[name="phone"]');
+    const address=row.querySelector('[name="address"]');
+    if(!name||!phone||!address)return;
+    modal.dataset.supplierId=String(id);
+    let records=[];
+    try{records=JSON.parse(row.dataset.contactPhones||"[]");}catch(e){console.error(e);}
+    if(!records.length&&phone.value.trim())
+      records=[{label:"اصلی",phone:phone.value,is_primary:true}];
+    window.gvLoadInlinePhoneWidget(
+      document.getElementById("gv-supplier-edit-phone-widget"),records
+    );
+    nameInput.value=name.value;
+    phoneInput.value=window.gvToPersianPhoneDigits(phone.value);
+    addressInput.value=address.value;
+    document.getElementById("gv-supplier-modal-id").textContent="شناسه پرونده: "+id;
+    saveButton.disabled=false;
+    saveButton.textContent="ذخیره تغییرات";
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+    nameInput.focus();
+  };
+
+  window.gvCloseSupplierEdit=function(){
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden","true");
+    delete modal.dataset.supplierId;
+    document.body.style.overflow="";
+  };
+
+  window.gvSaveSupplierEdit=function(){
+    const id=modal.dataset.supplierId;
+    if(!id||!nameInput.reportValidity())return;
+    const row=document.getElementById("supplier-row-"+id);
+    const form=document.getElementById("supplier-update-"+id);
+    if(!row||!form)return;
+
+    const name=row.querySelector('[name="name"]');
+    const phone=row.querySelector('[name="phone"]');
+    const address=row.querySelector('[name="address"]');
+    if(!name||!phone||!address)return;
+    name.value=nameInput.value.trim();
+    const widget=document.getElementById("gv-supplier-edit-phone-widget");
+    const payload=widget.querySelector("[data-phone-json]").value;
+    const field=form.querySelector('[name="phones_json"]');
+    if(!field)return;
+    field.value=payload;
+    const primary=JSON.parse(payload).find(item=>item.is_primary);
+    phone.value=primary?primary.phone:"";
+    address.value=addressInput.value;
+    [name,phone,address].forEach(field=>field.disabled=false);
+    if(!form.reportValidity()){
+      [name,phone,address].forEach(field=>field.disabled=true);
+      return;
+    }
+    saveButton.disabled=true;
+    saveButton.textContent="در حال ذخیره...";
+    form.requestSubmit();
+  };
+
+  modal.addEventListener("click",event=>{
+    if(event.target===modal)window.gvCloseSupplierEdit();
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&modal.classList.contains("is-open"))window.gvCloseSupplierEdit();
+  });
+})();
+</script>
+
+
+<style>
+#gv-contact-phones-modal{display:none;position:fixed;inset:0;z-index:100002;align-items:center;justify-content:center;padding:16px;background:rgba(3,25,12,.60);backdrop-filter:blur(7px)}
+#gv-contact-phones-modal.is-open{display:flex}
+#gv-contact-phones-modal .gv-contact-card{width:min(760px,100%);max-height:92vh;overflow-y:auto;background:linear-gradient(145deg,#fff,#f3f8ef);border:1px solid rgba(139,197,61,.38);border-radius:22px;padding:22px;box-shadow:0 25px 75px rgba(0,0,0,.28)}
+#gv-contact-phones-modal input{min-width:0;width:100%;box-sizing:border-box;border:1px solid #cbd5cc;border-radius:10px;padding:10px;background:#fff;color:#173b27}
+#gv-contact-phones-modal input:focus{outline:none;border-color:#568b51;box-shadow:0 0 0 3px rgba(86,139,81,.13)}
+#gv-contact-phones-modal .gv-phone-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(150px,1.3fr) auto;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid #e3ebe0}
+#gv-contact-phones-modal button{cursor:pointer}
+#gv-contact-phones-modal .gv-phone-action{border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:560px){ #gv-contact-phones-modal .gv-phone-row{grid-template-columns:1fr 1fr}.gv-phone-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}}
+</style>
+
+<datalist id="gv-contact-phone-label-options">
+  <option value="موبایل">
+  <option value="موبایل ۲">
+  <option value="موبایل ۳">
+  <option value="فروشگاه">
+  <option value="فروشگاه ۲">
+  <option value="دفتر">
+  <option value="دفتر مرکزی">
+  <option value="منزل">
+  <option value="واتساپ">
+  <option value="انبار">
+  <option value="حسابداری">
+  <option value="سایر">
+</datalist>
+
+<div id="gv-contact-phones-modal" aria-hidden="true" role="presentation">
+  <div class="gv-contact-card" role="dialog" aria-modal="true" aria-labelledby="gv-contact-phones-title" dir="rtl">
+    <div class="flex items-center justify-between gap-3 pb-4 border-b border-green-100">
+      <div>
+        <h2 id="gv-contact-phones-title" class="text-lg font-black text-green-900">مدیریت شماره‌های تماس</h2>
+        <p id="gv-contact-phones-owner" class="text-xs text-gray-500 mt-1"></p>
+      </div>
+      <button type="button" onclick="gvCloseContactPhones()" aria-label="بستن"
+              class="rounded-xl bg-green-50 text-green-900 text-2xl w-9 h-9">×</button>
+    </div>
+
+    <div class="mt-4">
+      <h3 class="font-bold text-sm text-green-900 mb-2">شماره‌های ثبت‌شده</h3>
+      <div id="gv-contact-phones-list"></div>
+      <p id="gv-contact-phones-empty" class="hidden text-center text-gray-500 py-5 text-sm">
+        هنوز شماره‌ای برای این پرونده ثبت نشده است.
+      </p>
+    </div>
+
+    <div class="mt-5 pt-4 border-t border-green-100">
+      <h3 class="font-bold text-sm text-green-900 mb-3">افزودن شماره جدید</h3>
+      <form id="gv-contact-phone-add-form" method="post" action="/account/admin/contact-phones/manage/"
+            class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="owner_type">
+        <input type="hidden" name="owner_id">
+        <label class="text-xs font-bold text-gray-600">
+          عنوان شماره
+          <input name="label" list="gv-contact-phone-label-options" required maxlength="80" placeholder="انتخاب یا تایپ عنوان دلخواه">
+        </label>
+        <label class="text-xs font-bold text-gray-600">
+          شماره تلفن
+          <input name="phone" required maxlength="40" type="tel" dir="ltr" placeholder="0912...">
+        </label>
+        <div class="sm:col-span-2">
+          <button type="submit" name="action" value="add"
+                  class="rounded-xl bg-green-800 text-white px-5 py-3 text-sm font-bold">
+            + افزودن شماره
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flex justify-start mt-5 pt-4 border-t border-green-100">
+      <button type="button" onclick="gvCloseContactPhones()"
+              class="rounded-xl border border-gray-300 bg-white px-5 py-2 text-sm font-semibold">بستن</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const modal=document.getElementById("gv-contact-phones-modal");
+  if(!modal)return;
+  const list=document.getElementById("gv-contact-phones-list");
+  const empty=document.getElementById("gv-contact-phones-empty");
+  const addForm=document.getElementById("gv-contact-phone-add-form");
+  const ownerText=document.getElementById("gv-contact-phones-owner");
+  let currentOwnerType="",currentOwnerId="";
+
+  function hidden(form,name,value){
+    const input=document.createElement("input");
+    input.type="hidden";input.name=name;input.value=String(value??"");
+    form.appendChild(input);
+  }
+
+  function button(text,action,style,confirmation){
+    const b=document.createElement("button");
+    b.type="submit";b.name="action";b.value=action;
+    b.textContent=text;b.className="gv-phone-action "+style;
+    if(confirmation)b.addEventListener("click",event=>{
+      if(!window.confirm(confirmation))event.preventDefault();
+    });
+    return b;
+  }
+
+  function makeRow(record){
+    const form=document.createElement("form");
+    form.method="post";form.action="/account/admin/contact-phones/manage/";
+    form.className="gv-phone-row";
+    hidden(form,"csrf_token",{{ csrf_token|tojson }});
+    hidden(form,"owner_type",currentOwnerType);
+    hidden(form,"owner_id",currentOwnerId);
+    hidden(form,"phone_id",record.id);
+
+    const label=document.createElement("input");
+    label.name="label";label.required=true;label.maxLength=80;
+    label.setAttribute("list","gv-contact-phone-label-options");
+    label.value=record.label||"";label.setAttribute("aria-label","عنوان شماره");
+
+    const phone=document.createElement("input");
+    phone.name="phone";phone.required=true;phone.maxLength=40;
+    phone.type="tel";phone.inputMode="numeric";phone.dir="ltr";
+    phone.value=window.gvToPersianPhoneDigits(record.phone||"");
+    window.gvBindPersianPhoneDigits(phone);
+    phone.setAttribute("aria-label","شماره تلفن");
+
+    const actions=document.createElement("div");
+    actions.className="gv-phone-actions flex flex-wrap gap-1";
+    actions.appendChild(button("ذخیره","update","bg-green-800 text-white"));
+
+    if(record.is_primary){
+      const badge=document.createElement("span");
+      badge.className="gv-phone-action bg-green-50 text-green-800";
+      badge.textContent="شماره اصلی";actions.appendChild(badge);
+    }else{
+      actions.appendChild(button("اصلی‌کردن","set_primary","bg-blue-50 text-blue-800 border border-blue-200"));
+    }
+
+    actions.appendChild(button("حذف","delete","bg-red-50 text-red-700 border border-red-200","این شماره تماس حذف شود؟"));
+    form.append(label,phone,actions);
+    return form;
+  }
+
+  window.gvOpenContactPhones=function(trigger){
+    currentOwnerType=trigger.dataset.ownerType||"";
+    currentOwnerId=trigger.dataset.ownerId||"";
+    let phones=[];
+    try{phones=JSON.parse(trigger.dataset.phones||"[]");}
+    catch(error){console.error("Invalid contact phone data",error);return;}
+
+    const names={customer:"مشتری",supplier:"فروشنده / تأمین‌کننده",other_party:"سایر طرف‌حساب"};
+    ownerText.textContent=names[currentOwnerType]+" · شناسه: "+currentOwnerId;
+    list.replaceChildren();
+    phones.forEach(record=>list.appendChild(makeRow(record)));
+    empty.classList.toggle("hidden",phones.length!==0);
+
+    addForm.elements.owner_type.value=currentOwnerType;
+    addForm.elements.owner_id.value=currentOwnerId;
+    window.gvBindPersianPhoneDigits(addForm.elements.phone);
+    addForm.elements.label.value="";
+    addForm.elements.phone.value="";
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+    addForm.elements.label.focus();
+  };
+
+  window.gvCloseContactPhones=function(){
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden","true");
+    document.body.style.overflow="";
+  };
+
+  modal.addEventListener("click",event=>{
+    if(event.target===modal)window.gvCloseContactPhones();
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&modal.classList.contains("is-open"))window.gvCloseContactPhones();
+  });
+})();
+</script>
+
+<script>
+(function(){
+ const modal=document.getElementById("gv-supplier-create-modal");
+ if(!modal)return;
+ window.gvOpenSupplierCreate=function(){
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  modal.querySelector('[name="name"]').focus();
+ };
+ window.gvCloseSupplierCreate=function(){
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+ };
+ modal.addEventListener("click",e=>{if(e.target===modal)window.gvCloseSupplierCreate();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("is-open"))window.gvCloseSupplierCreate();});
+})();
+</script>
+<script>
+(function(){
+ const modal=document.getElementById("gv-customer-create-modal");
+ if(!modal)return;
+ window.gvOpenCustomerCreate=function(){
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  modal.querySelector('[name="name"]').focus();
+ };
+ window.gvCloseCustomerCreate=function(){
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+ };
+ modal.addEventListener("click",e=>{
+  if(e.target===modal)window.gvCloseCustomerCreate();
+ });
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&modal.classList.contains("is-open"))window.gvCloseCustomerCreate();
+ });
+})();
+</script>
+<script src="/static/js/gv-inline-contact-phones.js?v=20261214-1"></script>
 {% endblock %}

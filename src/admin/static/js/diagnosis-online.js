@@ -216,6 +216,10 @@
   function renderResult(mode, data) {
     resultContent.replaceChildren();
 
+    if (data.request_code) {
+      resultContent.appendChild(make("p", "gv-dx-badge", `کد درخواست: ${data.request_code}`));
+    }
+
     const summary = make("div", "gv-dx-summary");
     const grid = make("div", "gv-dx-result-grid");
 

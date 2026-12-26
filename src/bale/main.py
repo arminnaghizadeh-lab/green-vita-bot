@@ -4,16 +4,23 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import datetime, timezone
 from typing import Any
 
 from src.bale.client import BaleApiError, BaleClient
 from src.bale.handlers import dispatch_callback, dispatch_message
 from src.core.config import get_settings
+from src.db.session import session_scope
+from src.repositories.user_repository import UserRepository
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
+
+# Never expose bot credentials embedded in HTTP request URLs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 logger = logging.getLogger("green-vita-bale")
 
@@ -32,6 +39,28 @@ def _callback_from_update(
     return callback if isinstance(callback, dict) else None
 
 
+async def _record_bale_activity(sender: dict[str, Any]) -> None:
+    raw_id = sender.get("id")
+    if raw_id is None:
+        return
+
+    try:
+        bale_id = int(raw_id)
+    except (TypeError, ValueError):
+        return
+
+    async with session_scope() as session:
+        user_repo = UserRepository(session)
+        user, _ = await user_repo.get_or_create_bale(
+            bale_id,
+            username=sender.get("username"),
+            first_name=sender.get("first_name"),
+            last_name=sender.get("last_name"),
+            language_code=sender.get("language_code"),
+        )
+        user.last_activity_at = datetime.now(timezone.utc)
+
+
 async def handle_message(
     client: BaleClient,
     message: dict[str, Any],
@@ -42,6 +71,8 @@ async def handle_message(
     if chat_id is None:
         logger.warning("Ignoring Bale message without chat id")
         return
+
+    await _record_bale_activity(message.get("from") or {})
 
     await dispatch_message(
         client,
@@ -84,6 +115,7 @@ async def handle_callback(
         return
 
     sender = callback.get("from") or {}
+    await _record_bale_activity(sender)
 
     message = {
         "from": sender,

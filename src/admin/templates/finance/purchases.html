@@ -48,7 +48,7 @@
 <section class="gv-accounting-panel">
 <div class="gv-accounting-table-wrap">
 <table class="gv-accounting-table">
-<thead><tr><th>شماره سند</th><th>تاریخ</th><th>تأمین‌کننده</th><th>شرح</th><th>مبلغ (ریال)</th><th>وضعیت</th></tr></thead>
+<thead><tr><th>شماره سند</th><th>تاریخ</th><th>تأمین‌کننده</th><th>شرح</th><th>مبلغ (ریال)</th><th>وضعیت</th><th>عملیات</th></tr></thead>
 <tbody>
 {% for d in documents %}
 <tr>
@@ -58,9 +58,10 @@
 <td>{{ d.description or "—" }}</td>
 <td>{{ "{:,.0f}".format(d.total_amount or 0) }}</td>
 <td>{{ "قطعی" if d.status == "posted" else "باطل" }}</td>
+<td><a class="gv-finance-primary" href="/finance/purchases/{{ d.id }}/">مشاهده، ویرایش و چاپ</a></td>
 </tr>
 {% else %}
-<tr><td colspan="6" class="gv-finance-empty">هنوز فاکتور خریدی ثبت نشده است.</td></tr>
+<tr><td colspan="7" class="gv-finance-empty">هنوز فاکتور خریدی ثبت نشده است.</td></tr>
 {% endfor %}
 </tbody>
 </table>
@@ -68,5 +69,7 @@
 </section>
 </main>
     <script src="/static/js/gv-jalali-date-picker.js?v=1"></script>
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
 </body>
 </html>

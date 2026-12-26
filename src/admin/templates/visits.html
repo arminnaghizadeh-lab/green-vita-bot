@@ -1,8 +1,357 @@
 <link rel="stylesheet" href="/static/css/global-vazir.css?v=20261119-remove-after-v1">
 {% extends "base.html" %}
-{% block title %}صف یکپارچه ویزیت | {{ app_name }}{% endblock %}
+{% block title %}صف یکپارچه ویزیت | {{ app_name }}
+
+
+{% endblock %}
 
 {% block content %}
+
+<style id="gv-visits-table-mobile-scroll-v1">
+/* اسکرول فقط داخل جدول درخواست‌ها و رزروها */
+.gv-visits-table-scroll {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+@media (max-width: 768px) {
+    html:has(.gv-visits-table-scroll),
+    body:has(.gv-visits-table-scroll) {
+        overflow-x: hidden !important;
+    }
+
+    body:has(.gv-visits-table-scroll) .gv-visits-table-scroll {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x pan-y;
+        scrollbar-width: thin;
+    }
+
+    body:has(.gv-visits-table-scroll) .gv-visits-table-scroll > .gv-visits-table {
+        display: table !important;
+        width: max-content !important;
+        min-width: 980px !important;
+        max-width: none !important;
+        overflow: visible !important;
+        white-space: nowrap !important;
+    }
+}
+
+/* Dynamic column sizing: widest content + 20px. */
+.gv-visits-table {
+    table-layout: auto !important;
+    width: max-content !important;
+    min-width: 0 !important;
+    max-width: none !important;
+}
+
+.gv-visits-table th,
+.gv-visits-table td {
+    white-space: nowrap !important;
+}
+
+/* Compact row-number column */
+.gv-visits-table th:first-child,
+.gv-visits-table td:first-child {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    white-space: nowrap !important;
+}
+
+/* Plant / service column: fixed 160px with wrapped content. */
+.gv-visits-table th:nth-child(5),
+.gv-visits-table td:nth-child(5) {
+    box-sizing: border-box !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+}
+
+.gv-visits-table th:nth-child(5) *,
+.gv-visits-table td:nth-child(5) * {
+    white-space: normal !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+}
+
+
+/* GV visits header alignment v1 */
+.gv-visits-table thead th {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+
+/* GV visits all-cell centering v1 */
+.gv-visits-table thead th,
+.gv-visits-table tbody td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+.gv-visits-table thead th *,
+.gv-visits-table tbody td * {
+    text-align: center !important;
+}
+
+.gv-visits-table td form {
+    justify-content: center !important;
+}
+
+.gv-visits-table select {
+    text-align: center !important;
+    text-align-last: center !important;
+}
+
+/* Preserve 160px wrapped plant/service column. */
+.gv-visits-table th:nth-child(5),
+.gv-visits-table td:nth-child(5) {
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+}
+
+.gv-visits-table th:nth-child(5) *,
+.gv-visits-table td:nth-child(5) * {
+    text-align: center !important;
+    white-space: normal !important;
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+}
+
+
+/* GV visits interactive donut chart v1 */
+.gv-visits-donut-card {
+    width: 100%;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+}
+
+.gv-visits-donut-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.gv-visits-donut-heading h2 {
+    margin: 0;
+    font-weight: 800;
+    font-size: 16px;
+    color: #111827;
+}
+
+.gv-visits-donut-heading p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.gv-visits-donut-total-label {
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+.gv-visits-donut-layout {
+    display: grid;
+    grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+    gap: 26px;
+    align-items: center;
+}
+
+.gv-visits-donut-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.gv-visits-donut-wrap {
+    position: relative;
+    width: min(100%, 290px);
+    aspect-ratio: 1;
+}
+
+.gv-visits-donut-wrap svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.gv-visits-donut-wrap svg circle[data-category] {
+    transition: stroke-width .18s ease, opacity .18s ease;
+    pointer-events: stroke;
+}
+
+.gv-visits-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.gv-visits-donut-center strong {
+    color: #111827;
+    font-size: 36px;
+    line-height: 1.2;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.gv-visits-donut-center span {
+    margin-top: 5px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.gv-visits-donut-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.gv-visits-donut-legend-item {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    padding: 11px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 11px;
+    background: #fff;
+    text-align: right;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.gv-visits-donut-legend-item:hover,
+.gv-visits-donut-legend-item.is-selected {
+    background: #f8fafc;
+    border-color: #9ca3af;
+}
+
+.gv-visits-donut-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+.gv-visits-donut-legend-label {
+    min-width: 0;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+.gv-visits-donut-legend-count {
+    color: #111827;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.gv-visits-donut-details {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.gv-visits-donut-hint,
+.gv-visits-donut-empty {
+    padding: 16px;
+    border-radius: 11px;
+    background: #f9fafb;
+    color: #6b7280;
+    text-align: center;
+    font-size: 13px;
+}
+
+.gv-visits-donut-detail-heading {
+    margin: 0 0 12px;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.gv-visits-donut-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.gv-visits-donut-detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.gv-visits-donut-detail-table th,
+.gv-visits-donut-detail-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.gv-visits-donut-detail-table th {
+    background: #f9fafb;
+    color: #4b5563;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.gv-visits-donut-detail-table td {
+    color: #374151;
+}
+
+@media (max-width: 720px) {
+    .gv-visits-donut-card {
+        padding: 14px;
+    }
+
+    .gv-visits-donut-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .gv-visits-donut-wrap {
+        width: min(78vw, 260px);
+    }
+
+    .gv-visits-donut-legend {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+</style>
 
 {% include "partials/visit_scheduler_picker.html" %}
 
@@ -28,53 +377,251 @@
 </div>
     </div>
 
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
 
-        <div class="bg-white border rounded-2xl p-4">
-            <div class="text-xs text-gray-500">کل صف</div>
-            <div class="text-2xl font-bold mt-1">{{ queue_metrics.total }}</div>
+    <section id="gv-visits-donut" class="gv-visits-donut-card" aria-labelledby="gv-visits-donut-title">
+        <div class="gv-visits-donut-heading">
+            <div>
+                <h2 id="gv-visits-donut-title">ترکیب وضعیت صف ویزیت</h2>
+                <p>برای مشاهده جزئیات، روی هر بخش رنگی یا عنوان آن کلیک کنید.</p>
+            </div>
+            <span class="gv-visits-donut-total-label">کل درخواست‌ها</span>
         </div>
 
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-            <div class="text-xs text-amber-700">در انتظار زمان‌بندی</div>
-            <div class="text-2xl font-bold mt-1 text-amber-900">
-                {{ queue_metrics.needs_schedule }}
+        <div class="gv-visits-donut-layout">
+            <div class="gv-visits-donut-visual">
+                <div class="gv-visits-donut-wrap">
+                    <svg id="gv-visits-donut-svg"
+                         viewBox="0 0 240 240"
+                         role="group"
+                         aria-label="نمودار دوناتی وضعیت درخواست‌ها">
+                        <circle cx="120" cy="120" r="82"
+                                fill="none"
+                                stroke="#e5e7eb"
+                                stroke-width="30"></circle>
+                        <g id="gv-visits-donut-segments"></g>
+                    </svg>
+                    <div class="gv-visits-donut-center" aria-live="polite">
+                        <strong>{{ queue_metrics.total }}</strong>
+                        <span>کل صف</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="gv-visits-donut-legend"
+                 class="gv-visits-donut-legend"
+                 aria-label="دسته‌بندی درخواست‌ها">
             </div>
         </div>
 
-        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
-            <div class="text-xs text-blue-700">زمان‌بندی‌شده</div>
-            <div class="text-2xl font-bold mt-1 text-blue-900">
-                {{ queue_metrics.scheduled }}
+        <section id="gv-visits-donut-details"
+                 class="gv-visits-donut-details"
+                 aria-live="polite">
+            <div class="gv-visits-donut-hint">
+                برای دیدن کد درخواست، نام مراجع، گیاه یا سرویس و وضعیت، یکی از بخش‌های نمودار را انتخاب کنید.
             </div>
-        </div>
+        </section>
+    </section>
 
-        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
-            <div class="text-xs text-indigo-700">در حال انجام</div>
-            <div class="text-2xl font-bold mt-1 text-indigo-900">
-                {{ queue_metrics.in_progress }}
-            </div>
-        </div>
+<script id="gv-visits-donut-chart-v1">
+(() => {
+    "use strict";
 
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-            <div class="text-xs text-emerald-700">انجام‌شده</div>
-            <div class="text-2xl font-bold mt-1 text-emerald-900">
-                {{ queue_metrics.completed }}
-            </div>
-        </div>
+    const chart = document.getElementById("gv-visits-donut");
+    if (!chart) return;
 
-        <div class="bg-gray-50 border rounded-2xl p-4">
-            <div class="text-xs text-gray-500">لغوشده</div>
-            <div class="text-2xl font-bold mt-1">{{ queue_metrics.cancelled }}</div>
-        </div>
+    const categories = {{ queue_chart_data | tojson }};
+    const segmentLayer = document.getElementById("gv-visits-donut-segments");
+    const legend = document.getElementById("gv-visits-donut-legend");
+    const details = document.getElementById("gv-visits-donut-details");
 
-        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
-            <div class="text-xs text-purple-700">رزرو سایت</div>
-            <div class="text-2xl font-bold mt-1 text-purple-900">
-                {{ queue_metrics.website_pending + queue_metrics.website_confirmed }}
-            </div>
-        </div>
-    </div>
+    if (!segmentLayer || !legend || !details || !Array.isArray(categories)) {
+        console.error("[GV visits] Donut chart elements or data are missing.");
+        return;
+    }
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const total = categories.reduce(
+        (sum, category) => sum + Math.max(0, Number(category.value) || 0),
+        0
+    );
+
+    const circumference = 2 * Math.PI * 82;
+    const positiveCount = categories.filter(
+        category => Number(category.value) > 0
+    ).length;
+
+    const segmentElements = new Map();
+    const legendElements = new Map();
+
+    function addText(parent, tag, className, value) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = value;
+        parent.appendChild(element);
+        return element;
+    }
+
+    function showCategory(category) {
+        details.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.className = "gv-visits-donut-detail-heading";
+        heading.textContent = `${category.label} — ${category.value} درخواست`;
+        details.appendChild(heading);
+
+        for (const [key, element] of segmentElements) {
+            element.setAttribute(
+                "stroke-width",
+                key === category.key ? "36" : "30"
+            );
+            element.setAttribute(
+                "aria-pressed",
+                String(key === category.key)
+            );
+        }
+
+        for (const [key, button] of legendElements) {
+            button.classList.toggle("is-selected", key === category.key);
+            button.setAttribute(
+                "aria-pressed",
+                String(key === category.key)
+            );
+        }
+
+        if (!category.items.length) {
+            addText(
+                details,
+                "p",
+                "gv-visits-donut-empty",
+                "در این دسته درخواستی وجود ندارد."
+            );
+            return;
+        }
+
+        const scroll = document.createElement("div");
+        scroll.className = "gv-visits-donut-table-scroll";
+
+        const table = document.createElement("table");
+        table.className = "gv-visits-donut-detail-table";
+
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        ["کد درخواست", "نام مراجع", "گیاه / سرویس", "وضعیت"].forEach(label => {
+            addText(headerRow, "th", "", label);
+        });
+
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+
+        category.items.forEach(item => {
+            const row = document.createElement("tr");
+
+            [
+                item.number,
+                item.user_name,
+                item.plant_name,
+                item.status_label
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value || "—";
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+
+        table.appendChild(tbody);
+        scroll.appendChild(table);
+        details.appendChild(scroll);
+    }
+
+    let offset = 0;
+
+    categories.forEach(category => {
+        const value = Math.max(0, Number(category.value) || 0);
+        const ratio = total > 0 ? value / total : 0;
+        const segmentLength = ratio * circumference;
+
+        if (value > 0) {
+            const visibleLength = Math.max(
+                0.5,
+                segmentLength - (positiveCount > 1 ? 2.5 : 0)
+            );
+
+            const circle = document.createElementNS(svgNS, "circle");
+            circle.setAttribute("cx", "120");
+            circle.setAttribute("cy", "120");
+            circle.setAttribute("r", "82");
+            circle.setAttribute("fill", "none");
+            circle.setAttribute("stroke", category.color);
+            circle.setAttribute("stroke-width", "30");
+            circle.setAttribute("stroke-linecap", "butt");
+            circle.setAttribute(
+                "stroke-dasharray",
+                `${visibleLength} ${circumference - visibleLength}`
+            );
+            circle.setAttribute("stroke-dashoffset", String(-offset));
+            circle.setAttribute("transform", "rotate(-90 120 120)");
+            circle.setAttribute("data-category", category.key);
+            circle.setAttribute("role", "button");
+            circle.setAttribute("tabindex", "0");
+            circle.setAttribute("aria-label", `${category.label}: ${value}`);
+            circle.setAttribute("aria-pressed", "false");
+            circle.style.cursor = "pointer";
+
+            circle.addEventListener("click", () => showCategory(category));
+            circle.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    showCategory(category);
+                }
+            });
+
+            segmentLayer.appendChild(circle);
+            segmentElements.set(category.key, circle);
+        }
+
+        offset += segmentLength;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "gv-visits-donut-legend-item";
+        button.setAttribute("aria-pressed", "false");
+
+        const swatch = document.createElement("span");
+        swatch.className = "gv-visits-donut-swatch";
+        swatch.style.backgroundColor = category.color;
+
+        const label = document.createElement("span");
+        label.className = "gv-visits-donut-legend-label";
+        label.textContent = category.label;
+
+        const count = document.createElement("strong");
+        count.className = "gv-visits-donut-legend-count";
+        count.textContent = String(value);
+
+        button.append(swatch, label, count);
+        button.addEventListener("click", () => showCategory(category));
+
+        legend.appendChild(button);
+        legendElements.set(category.key, button);
+    });
+
+    chart.dataset.ready = "true";
+    chart.dataset.total = String(total);
+
+    console.log("[GV visits] Interactive donut chart ready:", {
+        total,
+        categories: categories.map(item => ({
+            label: item.label,
+            value: item.value
+        }))
+    });
+})();
+</script>
 
     {% if queue_needs_schedule %}
     <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
@@ -124,12 +671,13 @@
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
 
         {% if items %}
-        <div class="overflow-x-auto">
+        <div class="gv-visits-table-scroll" role="region" aria-label="جدول درخواست‌ها و رزروها" tabindex="0">
 
-            <table class="w-full text-sm">
+            <table class="gv-visits-table w-full text-sm">
 
                 <thead class="bg-gray-50 border-b">
                 <tr>
+                    <th class="px-4 py-3 text-right">ردیف</th>
                     <th class="px-4 py-3 text-right">درخواست</th>
                     <th class="px-4 py-3 text-right">منبع</th>
                     <th class="px-4 py-3 text-right">مراجع</th>
@@ -145,6 +693,10 @@
                 {% for item in items %}
 
                 <tr class="{% if item.needs_schedule %}bg-amber-50/50{% else %}hover:bg-gray-50{% endif %}">
+
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="font-semibold tabular-nums">{{ loop.revindex }}</span>
+                    </td>
 
                     <td class="px-4 py-4">
                         <div class="font-bold font-mono">
@@ -209,6 +761,14 @@
 
                         <div class="space-y-2 min-w-[220px]">
 
+                            <button
+                                type="button"
+                                class="w-full px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200"
+                                data-visit-details="{{ item.details_json | e }}"
+                            >
+                                📄 پرونده
+                            </button>
+
                             {% if item.needs_schedule %}
 
                             <button
@@ -219,29 +779,6 @@
                             >
                                 📅 انتخاب تاریخ و زمان
                             </button>
-
-                            {% endif %}
-
-                            {% if item.kind == "diagnosis" %}
-
-                            <a href="/visits/{{ item.id }}"
-                               class="block text-center px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold">
-                                📄 پرونده
-                            </a>
-
-                            {% elif item.kind == "identification" %}
-
-                            <a href="/visits/identification/{{ item.id }}"
-                               class="block text-center px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold">
-                                🌱 پرونده
-                            </a>
-
-                            {% elif item.kind == "booking" %}
-
-                            <a href="/reservations?booking_id={{ item.id }}"
-                               class="block text-center px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold">
-                                🌐 رزرو سایت
-                            </a>
 
                             {% endif %}
 
@@ -299,7 +836,29 @@
 
                             </form>
 
-                            {% endif %}
+
+                            {% elif item.kind == "manual" %}
+
+                            <form method="post"
+                                  action="/api/visit-queue/manual/{{ item.id }}/status"
+                                  class="flex gap-2">
+                                <select name="status"
+                                        class="flex-1 border rounded-lg px-2 py-2 text-xs">
+                                    {% for key, label in status_labels.items() %}
+                                    {% if key in ["scheduled", "confirmed", "in_progress", "completed", "cancelled"] %}
+                                    <option value="{{ key }}" {% if item.status == key %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                    {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <button type="submit"
+                                        class="px-3 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-semibold">
+                                    ثبت
+                                </button>
+                            </form>
+
+{% endif %}
 
                         </div>
                     </td>
@@ -329,5 +888,369 @@
 
 
 
-{% endblock %}
+<!-- Visit Queue Details Modal -->
+<div
+    id="visitDetailsModal"
+    class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/50 p-3 sm:p-5"
+    aria-hidden="true"
+>
+    <section
+        class="w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl bg-white shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="visitDetailsTitle"
+        dir="rtl"
+    >
+        <header class="flex items-center justify-between gap-3 border-b bg-emerald-50 px-5 py-4">
+            <div>
+                <h2 id="visitDetailsTitle" class="text-lg font-bold text-emerald-950">
+                    جزئیات درخواست ویزیت
+                </h2>
+                <p class="mt-1 text-xs text-emerald-800">
+                    اطلاعات ثبت‌شده برای این درخواست
+                </p>
+            </div>
 
+            <button
+                type="button"
+                id="visitDetailsClose"
+                class="shrink-0 rounded-xl bg-white border border-emerald-200 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+                بستن
+            </button>
+        </header>
+
+        <div
+            id="visitDetailsContent"
+            class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto p-4 sm:p-5"
+            style="max-height: calc(90vh - 90px);"
+        ></div>
+    </section>
+</div>
+
+<script id="gv-visits-table-content-widths-v1">
+(() => {
+    "use strict";
+
+    const table = document.querySelector(".gv-visits-table");
+    if (!table || !table.tHead || !table.tHead.rows.length) return;
+
+    const expectedHeaders = [
+        "ردیف",
+        "درخواست",
+        "منبع",
+        "مراجع",
+        "گیاه / سرویس",
+        "وضعیت",
+        "زمان درخواست",
+        "عملیات"
+    ];
+
+    const normalize = value => String(value || "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const headerCells = Array.from(table.tHead.rows[0].cells);
+    const actualHeaders = headerCells.map(cell => normalize(cell.textContent));
+
+    if (
+        actualHeaders.length !== expectedHeaders.length ||
+        !expectedHeaders.every((name, index) => actualHeaders[index] === name)
+    ) {
+        console.warn(
+            "[GV visits] Table headers differ; automatic sizing skipped.",
+            actualHeaders
+        );
+        return;
+    }
+
+    function measureAndApply() {
+        if (!table.isConnected) return;
+
+        const probe = table.cloneNode(true);
+
+        Object.assign(probe.style, {
+            position: "fixed",
+            left: "-100000px",
+            top: "0",
+            visibility: "hidden",
+            pointerEvents: "none",
+            display: "table"
+        });
+
+        probe.style.setProperty("width", "max-content", "important");
+        probe.style.setProperty("min-width", "0", "important");
+        probe.style.setProperty("max-width", "none", "important");
+        probe.style.setProperty("table-layout", "auto", "important");
+
+        probe.querySelectorAll("th, td").forEach(cell => {
+            cell.style.setProperty("white-space", "nowrap", "important");
+            cell.style.setProperty("width", "auto", "important");
+            cell.style.setProperty("min-width", "0", "important");
+            cell.style.setProperty("max-width", "none", "important");
+        });
+
+        probe.querySelectorAll("th *, td *").forEach(element => {
+            element.style.setProperty("white-space", "nowrap", "important");
+            element.style.setProperty("max-width", "none", "important");
+        });
+
+        document.body.appendChild(probe);
+
+        const widths = expectedHeaders.map((_, columnIndex) => {
+            if (columnIndex === 4) return 160;
+
+            let maximum = 0;
+
+            Array.from(probe.rows).forEach(row => {
+                const cell = row.cells[columnIndex];
+
+                if (cell && cell.colSpan === 1) {
+                    maximum = Math.max(
+                        maximum,
+                        cell.getBoundingClientRect().width
+                    );
+                }
+            });
+
+            return Math.ceil(maximum + (columnIndex === 0 ? 0 : 20));
+        });
+
+        probe.remove();
+
+        if (widths.some(width => !Number.isFinite(width) || width <= 20)) {
+            console.error("[GV visits] Invalid column measurement.", widths);
+            return;
+        }
+
+        table.style.setProperty("table-layout", "auto", "important");
+        table.style.setProperty("width", "max-content", "important");
+        table.style.setProperty("min-width", "0", "important");
+        table.style.setProperty("max-width", "none", "important");
+
+        Array.from(table.rows).forEach(row => {
+            widths.forEach((width, columnIndex) => {
+                const cell = row.cells[columnIndex];
+                if (!cell || cell.colSpan !== 1) return;
+
+                if (columnIndex === 4) {
+                    cell.style.setProperty("box-sizing", "border-box", "important");
+                    cell.style.setProperty("width", "160px", "important");
+                    cell.style.setProperty("min-width", "160px", "important");
+                    cell.style.setProperty("max-width", "160px", "important");
+                    cell.style.setProperty("white-space", "normal", "important");
+                    cell.style.setProperty("overflow-wrap", "anywhere", "important");
+                    cell.style.setProperty("word-break", "normal", "important");
+
+                    cell.querySelectorAll("*").forEach(element => {
+                        element.style.setProperty("white-space", "normal", "important");
+                        element.style.setProperty("max-width", "100%", "important");
+                        element.style.setProperty("overflow-wrap", "anywhere", "important");
+                        element.style.setProperty("word-break", "normal", "important");
+                    });
+                    return;
+                }
+
+                if (columnIndex === 0) {
+                    cell.style.setProperty("padding-left", "4px", "important");
+                    cell.style.setProperty("padding-right", "4px", "important");
+                }
+
+                cell.style.setProperty("box-sizing", "border-box", "important");
+                cell.style.setProperty("white-space", "nowrap", "important");
+                cell.style.setProperty("width", width + "px", "important");
+                cell.style.setProperty("min-width", width + "px", "important");
+                cell.style.setProperty(
+                    "max-width",
+                    columnIndex === 0 ? width + "px" : "none",
+                    "important"
+                );
+            });
+        });
+
+        console.table(expectedHeaders.map((column, index) => ({
+            column,
+            width: widths[index] + "px"
+        })));
+    }
+
+    let scheduled = false;
+
+    function scheduleMeasurement() {
+        if (scheduled) return;
+        scheduled = true;
+
+        requestAnimationFrame(() => {
+            scheduled = false;
+            measureAndApply();
+        });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(measureAndApply, measureAndApply);
+    } else {
+        measureAndApply();
+    }
+
+    const tbody = table.tBodies[0];
+
+    if (tbody && window.MutationObserver) {
+        const observer = new MutationObserver(scheduleMeasurement);
+
+        observer.observe(tbody, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+    }
+})();
+</script>
+
+<script>
+(() => {
+    "use strict";
+
+    const modal = document.getElementById("visitDetailsModal");
+    const content = document.getElementById("visitDetailsContent");
+    const closeButton = document.getElementById("visitDetailsClose");
+
+    if (!modal || !content || !closeButton) {
+        return;
+    }
+
+    let lastFocusedElement = null;
+
+    function escapeHtml(value) {
+        return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function openDetails(button) {
+        let fields;
+
+        try {
+            fields = JSON.parse(button.dataset.visitDetails || "[]");
+        } catch (error) {
+            console.error("Invalid visit details payload", error);
+            alert("نمایش جزئیات این درخواست امکان‌پذیر نیست.");
+            return;
+        }
+
+        if (!Array.isArray(fields)) {
+            alert("اطلاعات درخواست معتبر نیست.");
+            return;
+        }
+
+        lastFocusedElement = button;
+
+        content.innerHTML = fields.map(field => `
+            <article class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                <div class="mb-1 text-xs font-medium text-gray-500">
+                    ${escapeHtml(field.label)}
+                </div>
+                <div class="whitespace-pre-wrap break-words text-sm font-semibold leading-7 text-gray-800">${escapeHtml(field.value)}</div>
+            </article>
+        `).join("");
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        closeButton.focus();
+    }
+
+    function closeDetails() {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+
+        if (lastFocusedElement) {
+            lastFocusedElement.focus();
+            lastFocusedElement = null;
+        }
+    }
+
+    document.querySelectorAll("[data-visit-details]").forEach(button => {
+        button.addEventListener("click", () => openDetails(button));
+    });
+
+    closeButton.addEventListener("click", closeDetails);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            closeDetails();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+            closeDetails();
+        }
+    });
+})();
+</script>
+
+<script id="gv-visits-status-submit-v1">
+(() => {
+    "use strict";
+
+    const table = document.querySelector(".gv-visits-table");
+    if (!table) return;
+
+    let controlledForms = 0;
+
+    table.querySelectorAll("form").forEach(form => {
+        const select = form.querySelector('select[name="status"]');
+        const button = form.querySelector('button[type="submit"]');
+
+        if (!select || !button) return;
+
+        // مقدار وضعیت هنگام بارگذاری صفحه
+        const initialValue = select.value;
+
+        function updateButton() {
+            const changed = select.value !== initialValue;
+
+            button.disabled = !changed;
+            button.setAttribute("aria-disabled", String(!changed));
+
+            button.style.opacity = changed ? "" : "0.45";
+            button.style.cursor = changed ? "" : "not-allowed";
+
+            button.title = changed
+                ? "ثبت تغییر وضعیت"
+                : "برای فعال شدن، ابتدا وضعیت را تغییر دهید";
+        }
+
+        select.addEventListener("change", updateButton);
+        select.addEventListener("input", updateButton);
+
+        form.addEventListener("reset", () => {
+            requestAnimationFrame(updateButton);
+        });
+
+        // جلوگیری از ارسال فرم بدون تغییر واقعی وضعیت
+        form.addEventListener("submit", event => {
+            if (select.value === initialValue) {
+                event.preventDefault();
+                updateButton();
+            }
+        });
+
+        updateButton();
+        controlledForms++;
+    });
+
+    console.log(
+        "[GV visits] Status buttons initialized:",
+        controlledForms
+    );
+})();
+</script>
+
+{% endblock %}

@@ -19,6 +19,7 @@ from src.repositories.diagnosis_repository import DiagnosisRepository
 from src.repositories.plant_repository import PlantRepository
 from src.repositories.user_repository import UserRepository
 from src.bale.state import clear_state, get_data, get_state, set_state, update_data
+from src.services.request_codes import generate_request_code
 
 logger = get_logger("bale.handlers")
 
@@ -762,6 +763,7 @@ async def _finish_bale_expert_visit(
                 raw_response=None,
                 expert_visit_requested=True,
                 expert_visit_source="bale",
+                request_code=await generate_request_code(session, "B"),
             )
 
             visit_record_id = diagnosis.id
@@ -781,10 +783,17 @@ async def _finish_bale_expert_visit(
                 )
                 return
 
+            request_channel = diagnosis.expert_visit_source
+            if request_channel not in {"telegram", "bale"}:
+                request_channel = "bale"
+            request_code = diagnosis.request_code or await generate_request_code(
+                session, "B" if request_channel == "bale" else "T"
+            )
             await diagnosis_repo.update(
                 diagnosis,
                 expert_visit_requested=True,
-                expert_visit_source=diagnosis.expert_visit_source or "bale",
+                expert_visit_source=request_channel,
+                request_code=request_code,
             )
 
             visit_record_id = diagnosis.id
@@ -804,16 +813,31 @@ async def _finish_bale_expert_visit(
                 )
                 return
 
+            request_channel = identification.expert_visit_source
+            if request_channel not in {"telegram", "bale"}:
+                request_channel = "bale"
+            request_code = identification.request_code or await generate_request_code(
+                session, "B" if request_channel == "bale" else "T"
+            )
             await identification_repo.update(
                 identification,
                 expert_visit_requested=True,
-                expert_visit_source=identification.expert_visit_source or "bale",
+                expert_visit_source=request_channel,
+                request_code=request_code,
             )
 
             visit_record_id = identification.id
 
         else:
             raise ValueError(f"Unknown Bale expert visit source: {source}")
+
+        visit_code = (
+            identification.request_code
+            if source == "identification"
+            else diagnosis.request_code
+        )
+        if not visit_code:
+            raise RuntimeError("Bale visit request has no request code")
 
         # PWA admin badge/push مثل فلو Telegram
         await session.flush()
@@ -822,18 +846,12 @@ async def _finish_bale_expert_visit(
         await send_push(
             session,
             title="🌿 گرین ویتا",
-            body="درخواست ویزیت متخصص جدید ثبت شد.",
+            body=f"درخواست ویزیت متخصص جدید | کد: {visit_code}",
             url="/visits",
             badge_count=badge_count,
         )
 
     await clear_state(int(bale_id))
-
-    visit_code = (
-        f"{20000 + visit_record_id:06d}"
-        if visit_record_id is not None
-        else "------"
-    )
 
     await client.call(
         "sendMessage",
@@ -936,6 +954,7 @@ async def _run_bale_identification(
         identification = await identification_repo.create(
             user_id=user.id,
             telegram_file_id=str(file_id),
+            request_code=await generate_request_code(session, "B"),
             persian_name=result.persian_name,
             scientific_name=result.scientific_name or None,
             confidence=result.confidence,
@@ -1040,6 +1059,8 @@ async def _run_bale_identification(
         )
 
         text = "\n".join(lines)
+
+    text += f"\n\n🎫 کد درخواست: <code>{identification.request_code}</code>"
 
     await client.call(
         "sendMessage",
@@ -1160,6 +1181,7 @@ async def _run_bale_diagnosis(
             user_id=user.id,
             plant_id=None,
             telegram_file_id=str(file_id),
+            request_code=await generate_request_code(session, "B"),
             plant_name_input=plant_name,
             user_notes=user_notes,
             is_healthy=result.is_healthy,
@@ -1236,6 +1258,8 @@ async def _run_bale_diagnosis(
         "\n⚠️ این تحلیل توسط هوش مصنوعی انجام شده و "
         "جایگزین ویزیت تخصصی نیست."
     )
+
+    lines.append(f"\n🎫 کد درخواست: <code>{diagnosis.request_code}</code>")
 
     await clear_state(int(bale_id))
 

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جزئیات فاکتور خرید | Green Vita</title>
+<link rel="stylesheet" href="/static/css/admin.css">
+<link rel="stylesheet" href="/static/css/dashboard-redesign.css?v=gv-sidebar-alignment-v2-20261122">
+<link rel="stylesheet" href="/static/css/global-vazir.css?v=20261119-remove-after-v1">
+<link rel="stylesheet" href="/static/css/gv-tokens.css?v=1">
+<link rel="stylesheet" href="/static/css/gv-luxury-theme.css?v=13">
+<link rel="stylesheet" href="/static/css/gv-modern-admin.css?v=1">
+<link rel="stylesheet" href="/static/css/green-vita-final.css?v=20260914-final9">
+<link rel="stylesheet" href="/static/css/finance.css?v=1">
+<link rel="stylesheet" href="/static/css/accounting.css?v=1">
+<link rel="stylesheet" href="/static/css/gv-jalali-date-picker.css?v=1">
+<style>
+@media(min-width:769px){
+body.gv-dashboard main.gv-finance-main{
+width:calc(100% - 282px)!important;max-width:none!important;
+margin:28px 266px 50px 16px!important;box-sizing:border-box!important
+}}
+.gv-purchase-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.gv-purchase-meta>div,.gv-purchase-field{background:#f7faf2;border:1px solid #e4ecd9;border-radius:12px;padding:13px}
+.gv-purchase-meta small{display:block;color:#71806a;margin-bottom:7px}
+.gv-purchase-meta strong{color:#173d20;overflow-wrap:anywhere}
+.gv-purchase-field label{display:block;font-weight:600;margin-bottom:7px}
+.gv-purchase-field input{width:100%;min-height:42px;padding:9px;border:1px solid #ccd8c6;border-radius:8px;background:white}
+.gv-purchase-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.gv-purchase-toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.gv-purchase-toolbar button,.gv-purchase-toolbar a,.gv-purchase-row button{
+border:0;border-radius:9px;padding:10px 17px;cursor:pointer;text-decoration:none;
+background:#174d2a;color:white;font:inherit
+}
+.gv-purchase-toolbar .secondary{background:#e8efe2;color:#23452a}
+.gv-purchase-row input,.gv-purchase-row select{min-width:85px;width:100%;padding:8px;border:1px solid #ccd8c6;border-radius:7px}
+.gv-purchase-row .product-select{min-width:170px}
+.gv-purchase-row button{background:#a33b32;padding:6px 11px}
+.gv-purchase-message{margin-top:12px;font-weight:600}
+.gv-purchase-message.error{color:#b42318}
+.gv-purchase-message.success{color:#176b35}
+.gv-purchase-status{display:inline-block;padding:5px 12px;border-radius:20px;background:#e6f3e8;color:#176b35}
+[hidden]{display:none!important}
+@media print{
+body{background:white!important}
+body.gv-dashboard main.gv-finance-main{width:100%!important;margin:0!important;padding:0!important}
+.gv-accounting-nav,.gv-accounting-hero a,.gv-purchase-toolbar,.gv-purchase-message,
+#gv-edit-panel,.gv-purchase-row button,#gv-add-line,.admin-sidebar,.admin-topbar{display:none!important}
+.gv-accounting-panel{box-shadow:none!important;border:0!important}
+.gv-accounting-hero{margin-bottom:15px!important}
+.gv-accounting-table{width:100%!important}
+.gv-accounting-table th,.gv-accounting-table td{border:1px solid #bbb!important;color:#111!important}
+.gv-purchase-meta>div{background:white!important;border:1px solid #bbb!important}
+}
+</style>
+</head>
+<body class="gv-dashboard rv-layout">
+{% include "partials/admin-topbar.html" %}
+{% include "partials/admin-sidebar.html" %}
+<main class="container gv-command-main gv-finance-main gv-accounting-main">
+<header class="gv-accounting-hero">
+<div>
+<span class="gv-finance-eyebrow">GREEN VITA · PURCHASE DETAILS</span>
+<h1>جزئیات فاکتور خرید</h1>
+<p id="gv-document-no">در حال دریافت اطلاعات فاکتور...</p>
+</div>
+<a class="gv-finance-primary" href="/finance/purchases/">بازگشت به فاکتورهای خرید</a>
+</header>
+
+<nav class="gv-accounting-nav">
+<a href="/finance/inventory/">انبار</a>
+<a class="active" href="/finance/purchases/">فاکتورهای خرید</a>
+<a href="/finance/sales-returns/">برگشت از فروش</a>
+<a href="/finance/">مدیریت مالی</a>
+</nav>
+
+<section class="gv-accounting-panel">
+<div class="gv-purchase-toolbar">
+<button type="button" id="gv-edit-button">ویرایش فاکتور</button>
+<button type="button" class="secondary" id="gv-print-button">چاپ فاکتور</button>
+<a class="secondary" href="/finance/purchases/">بازگشت به فهرست</a>
+</div>
+
+<div id="gv-view-panel">
+<div class="gv-purchase-meta">
+<div><small>شماره فاکتور</small><strong id="v-number">—</strong></div>
+<div><small>تاریخ</small><strong id="v-date">—</strong></div>
+<div><small>تأمین‌کننده</small><strong id="v-supplier">—</strong></div>
+<div><small>وضعیت</small><strong id="v-status">—</strong></div>
+<div><small>مبلغ کل (ریال)</small><strong id="v-total">—</strong></div>
+<div><small>شرح</small><strong id="v-description">—</strong></div>
+</div>
+<div class="gv-accounting-section-heading"><h2>اقلام فاکتور</h2></div>
+<div class="gv-accounting-table-wrap">
+<table class="gv-accounting-table">
+<thead><tr><th>ردیف</th><th>کالا</th><th>مقدار</th><th>واحد</th><th>انبار</th><th>قیمت واحد (ریال)</th><th>مبلغ کل (ریال)</th></tr></thead>
+<tbody id="gv-view-lines"></tbody>
+<tfoot><tr><th colspan="6">جمع کل (ریال)</th><th id="v-footer-total">—</th></tr></tfoot>
+</table>
+</div>
+</div>
+
+<div id="gv-edit-panel" hidden>
+<h2>ویرایش اطلاعات فاکتور</h2>
+<div class="gv-purchase-edit-grid">
+<div class="gv-purchase-field"><label for="e-date">تاریخ فاکتور</label><input id="e-date" type="text" data-gv-jalali-date></div>
+<div class="gv-purchase-field"><label for="e-supplier">نام تأمین‌کننده</label><input id="e-supplier" maxlength="200"></div>
+<div class="gv-purchase-field"><label for="e-description">شرح فاکتور</label><input id="e-description" maxlength="2000"></div>
+</div>
+<div class="gv-accounting-section-heading">
+<h2>اقلام فاکتور</h2>
+<button type="button" class="gv-accounting-button secondary" id="gv-add-line">افزودن کالا</button>
+</div>
+<div class="gv-accounting-table-wrap">
+<table class="gv-accounting-table gv-journal-table">
+<thead><tr><th>کالا</th><th>تعداد</th><th>واحد</th><th>انبار</th><th>قیمت واحد (ریال)</th><th>مبلغ کل (ریال)</th><th></th></tr></thead>
+<tbody id="gv-edit-lines"></tbody>
+<tfoot><tr><th colspan="5">جمع فاکتور</th><th id="e-total">۰</th><th></th></tr></tfoot>
+</table>
+</div>
+<div class="gv-purchase-toolbar">
+<button type="button" id="gv-save-button">ذخیره تغییرات فاکتور</button>
+<button type="button" class="secondary" id="gv-cancel-button">انصراف از ویرایش</button>
+</div>
+</div>
+<p id="gv-message" class="gv-purchase-message" role="status"></p>
+</section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const id = {{ document_id }};
+const $ = s => document.querySelector(s);
+const message = $('#gv-message');
+const viewLines = $('#gv-view-lines');
+const editLines = $('#gv-edit-lines');
+let documentData = null;
+let products = [];
+let warehouses = [];
+let canEdit = false;
+
+const expandScientific = value => {
+  const raw = String(value ?? '')
+    .replace(/[۰-۹٠-٩]/g, c => {
+      const fa = '۰۱۲۳۴۵۶۷۸۹', ar = '٠١٢٣٤٥٦٧٨٩';
+      const i = fa.indexOf(c);
+      return String(i >= 0 ? i : ar.indexOf(c));
+    })
+    .replace(/[٬،,\s]/g, '')
+    .replace(/٫/g, '.');
+
+  const match = raw.match(/^([+-]?)(\d+)(?:\.(\d*))?[eE]([+-]?\d+)$/);
+  if (!match) return raw;
+
+  const exponent = Number(match[4]);
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 1000) return raw;
+
+  const sign = match[1] === '-' ? '-' : '';
+  const integer = match[2];
+  const allDigits = integer + (match[3] || '');
+  const point = integer.length + exponent;
+
+  if (point <= 0) return sign + '0.' + '0'.repeat(-point) + allDigits;
+  if (point >= allDigits.length) return sign + allDigits + '0'.repeat(point - allDigits.length);
+  return sign + allDigits.slice(0, point) + '.' + allDigits.slice(point);
+};
+
+const digits = value => expandScientific(value).trim();
+
+const num = value => {
+const n = Number(digits(value).replace(/\s/g,''));
+return Number.isFinite(n) ? n : 0;
+};
+const gvRoundRial = value => {
+const n=Number(value)||0;
+return Math.sign(n)*Math.floor(Math.abs(n)/1000+0.5)*1000;
+};
+const fmt = value => new Intl.NumberFormat('fa-IR').format(gvRoundRial(value));
+const decimalText = value => {
+ const raw = digits(value);
+ if (!raw) return '';
+ return raw.includes('.')
+  ? raw.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '')
+  : raw;
+};
+const fmtDecimal = value => new Intl.NumberFormat('fa-IR', {
+ maximumFractionDigits: 3
+}).format(num(value));
+const safe = value => String(value ?? '—');
+
+function showMessage(text, type=''){
+message.textContent = text;
+message.className = 'gv-purchase-message ' + type;
+}
+
+function cell(row, value){
+const td=document.createElement('td');
+td.textContent=safe(value);
+row.appendChild(td);
+return td;
+}
+
+function renderView(){
+const d=documentData.document;
+$('#gv-document-no').textContent=d.document_no;
+$('#v-number').textContent=d.document_no;
+$('#v-date').textContent=window.gvFormatJalaliDate?.(d.document_date)||d.document_date;
+$('#v-supplier').textContent=d.party_name||'—';
+$('#v-description').textContent=d.description||'—';
+$('#v-status').innerHTML=d.status==='posted'
+? '<span class="gv-purchase-status">قطعی و ثبت‌شده</span>'
+: 'باطل‌شده';
+$('#v-total').textContent=fmt(d.total_amount);
+$('#v-footer-total').textContent=fmt(d.total_amount);
+viewLines.replaceChildren();
+
+documentData.lines.forEach((line,index)=>{
+const tr=document.createElement('tr');
+cell(tr,index+1);
+cell(tr,line.product_name);
+cell(tr,fmtDecimal(line.quantity));
+cell(tr,line.unit);
+cell(tr,line.warehouse_name);
+cell(tr,fmtDecimal(line.unit_price));
+cell(tr,fmt(line.line_total));
+viewLines.appendChild(tr);
+});
+
+$('#gv-edit-button').hidden=!canEdit;
+if(!documentData.integrity_ok){
+showMessage('هشدار: گردش انبار این فاکتور با اقلام آن تطبیق کامل ندارد؛ برای جلوگیری از آسیب به سوابق، ویرایش غیرفعال است.','error');
+}
+}
+
+function updateTotal(){
+let total=0;
+editLines.querySelectorAll('tr').forEach(row=>{
+const qty=num(row.querySelector('.qty').value);
+const price=gvRoundRial(num(row.querySelector('.price').value));
+const amount=gvRoundRial(qty*price);
+row.querySelector('.line-total').textContent=fmt(amount);
+total+=amount;
+});
+$('#e-total').textContent=fmt(total);
+}
+
+function addEditRow(data={}){
+const tr=document.createElement('tr');
+tr.className='gv-purchase-row';
+
+const productCell=document.createElement('td');
+const productSelect=document.createElement('select');
+productSelect.className='product-select';
+productSelect.innerHTML='<option value="">انتخاب کالا</option>';
+products.forEach(p=>{
+const o=document.createElement('option');
+o.value=p.id;
+o.textContent=p.name;
+productSelect.appendChild(o);
+});
+productSelect.value=String(data.product_id||'');
+productCell.appendChild(productSelect);
+tr.appendChild(productCell);
+
+const qtyCell=document.createElement('td');
+const qty=document.createElement('input');
+qty.className='qty';qty.inputMode='decimal';qty.value=decimalText(data.quantity ?? '1');
+qtyCell.appendChild(qty);tr.appendChild(qtyCell);
+
+const unitCell=document.createElement('td');
+unitCell.className='unit';
+unitCell.textContent=products.find(p=>String(p.id)===String(data.product_id))?.unit||data.unit||'—';
+tr.appendChild(unitCell);
+
+const warehouseCell=document.createElement('td');
+const warehouseSelect=document.createElement('select');
+warehouseSelect.className='warehouse';
+warehouses.forEach(w=>{
+const o=document.createElement('option');
+o.value=w.code;o.textContent=w.name;
+warehouseSelect.appendChild(o);
+});
+warehouseSelect.value=data.warehouse||'main';
+warehouseCell.appendChild(warehouseSelect);tr.appendChild(warehouseCell);
+
+const priceCell=document.createElement('td');
+const price=document.createElement('input');
+price.className='price';price.inputMode='decimal';price.value=String(gvRoundRial(num(data.unit_price ?? '0')));
+priceCell.appendChild(price);tr.appendChild(priceCell);
+
+const totalCell=document.createElement('td');
+totalCell.className='line-total';tr.appendChild(totalCell);
+
+const actionCell=document.createElement('td');
+const remove=document.createElement('button');
+remove.type='button';remove.textContent='حذف';
+remove.addEventListener('click',()=>{tr.remove();updateTotal();});
+actionCell.appendChild(remove);tr.appendChild(actionCell);
+
+productSelect.addEventListener('change',()=>{
+unitCell.textContent=products.find(p=>String(p.id)===productSelect.value)?.unit||'—';
+});
+qty.addEventListener('input',updateTotal);
+price.addEventListener('input',updateTotal);
+price.addEventListener('blur',()=>{
+if(price.value.trim()) price.value=String(gvRoundRial(num(price.value)));
+updateTotal();
+});
+editLines.appendChild(tr);
+updateTotal();
+}
+
+function startEdit(){
+const d=documentData.document;
+$('#e-date').dataset.isoValue=d.document_date;
+$('#e-date').value=window.gvFormatJalaliDate?.(d.document_date)||d.document_date;
+$('#e-supplier').value=d.party_name||'';
+$('#e-description').value=d.description||'';
+editLines.replaceChildren();
+documentData.lines.forEach(line=>addEditRow(line));
+$('#gv-view-panel').hidden=true;
+$('#gv-edit-panel').hidden=false;
+showMessage('');
+}
+
+function cancelEdit(){
+$('#gv-edit-panel').hidden=true;
+$('#gv-view-panel').hidden=false;
+showMessage('');
+}
+
+async function load(){
+const [docResponse,productResponse]=await Promise.all([
+fetch('/finance/api/purchases/'+id,{credentials:'same-origin'}),
+fetch('/finance/api/products',{credentials:'same-origin'})
+]);
+const doc=await docResponse.json();
+const productData=await productResponse.json();
+if(!docResponse.ok)throw new Error(doc.detail||'دریافت فاکتور ناموفق بود.');
+if(!productResponse.ok)throw new Error(productData.detail||'دریافت فهرست کالاها ناموفق بود.');
+documentData=doc;
+products=productData.products||[];
+warehouses=productData.warehouses||[];
+canEdit=Boolean(doc.can_edit);
+renderView();
+}
+
+$('#gv-edit-button').addEventListener('click',startEdit);
+$('#gv-print-button').addEventListener('click',()=>window.print());
+$('#gv-cancel-button').addEventListener('click',cancelEdit);
+$('#gv-add-line').addEventListener('click',()=>addEditRow());
+
+$('#gv-save-button').addEventListener('click',async()=>{
+showMessage('');
+const supplier=$('#e-supplier').value.trim();
+const isoDate=window.gvGetISODate($('#e-date'));
+const rows=[...editLines.querySelectorAll('tr')];
+if(!supplier)return showMessage('نام تأمین‌کننده را وارد کنید.','error');
+if(!isoDate)return showMessage('تاریخ فاکتور را انتخاب کنید.','error');
+if(!rows.length)return showMessage('فاکتور باید حداقل یک ردیف داشته باشد.','error');
+
+const lines=rows.map(row=>({
+product_id:Number(row.querySelector('.product-select').value),
+quantity:digits(row.querySelector('.qty').value),
+unit_price:String(gvRoundRial(num(row.querySelector('.price').value))),
+warehouse:row.querySelector('.warehouse').value
+}));
+if(lines.some(x=>!x.product_id||num(x.quantity)<=0||num(x.unit_price)<0)){
+return showMessage('کالا، تعداد و قیمت ردیف‌ها را بررسی کنید.','error');
+}
+
+const button=$('#gv-save-button');
+button.disabled=true;button.textContent='در حال ذخیره...';
+try{
+const response=await fetch('/finance/api/purchases/'+id,{
+method:'PUT',credentials:'same-origin',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+document_date:isoDate,
+supplier_name:supplier,
+description:$('#e-description').value.trim(),
+lines
+})
+});
+const result=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(result.detail||'ذخیره تغییرات ناموفق بود.');
+await load();
+cancelEdit();
+showMessage(result.message||'تغییرات ذخیره شد.','success');
+}catch(error){
+showMessage(error.message,'error');
+}finally{
+button.disabled=false;button.textContent='ذخیره تغییرات فاکتور';
+}
+});
+
+load().catch(error=>showMessage(error.message,'error'));
+})();
+</script>
+<script src="/static/js/gv-jalali-date-picker.js?v=1"></script>
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
+</body>
+</html>

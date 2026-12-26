@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from src.db.models.web_account import WebAccount, WebDiagnosisUsage
 from src.db.session import AsyncSessionLocal
+from src.services.request_codes import generate_request_code
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.templating import Jinja2Templates
@@ -317,6 +318,8 @@ async def analyze_plant_online(
             usage = await session.get(WebDiagnosisUsage, usage_id)
             if usage is None:
                 raise RuntimeError("Diagnosis usage reservation was not found")
+            usage.request_code = usage.request_code or await generate_request_code(session, "S")
+            payload["request_code"] = usage.request_code
             usage.result = payload
             usage.status = "completed"
             usage.ai_provider = type(provider).__name__[:32]

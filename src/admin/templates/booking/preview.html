@@ -232,6 +232,11 @@ select{
       </div>
 
       <div class="summary-row">
+        <span>نشانی محل ویزیت</span>
+        <strong id="previewAddress">—</strong>
+      </div>
+
+      <div class="summary-row">
         <span>گیاه</span>
         <strong id="previewPlant">—</strong>
       </div>
@@ -367,6 +372,9 @@ if(!draft){
   document.getElementById("previewEmail").textContent =
     draft.customer_email || "—";
 
+  document.getElementById("previewAddress").textContent =
+    draft.customer_address || "—";
+
   document.getElementById("previewPlant").textContent =
     draft.plant_name || "—";
 
@@ -441,6 +449,11 @@ confirmBtn.addEventListener("click", async () => {
   form.append(
     "customer_email",
     currentDraft.customer_email || ""
+  );
+
+  form.append(
+    "customer_address",
+    currentDraft.customer_address || ""
   );
 
   form.append(

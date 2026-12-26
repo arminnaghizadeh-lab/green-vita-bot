@@ -318,3 +318,68 @@
         box-sizing: border-box;
     }
 }
+
+
+/* GV INVENTORY GLASS HERO V1 */
+.gv-inventory-glass-hero {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(200,169,107,.48) !important;
+    border-radius: 24px !important;
+    background:
+        radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.96), transparent 48%),
+        linear-gradient(135deg, rgba(255,255,255,.82), rgba(231,243,221,.70)) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+    backdrop-filter: blur(20px) saturate(155%);
+    box-shadow:
+        0 20px 46px rgba(2,30,13,.15),
+        0 5px 14px rgba(2,30,13,.07),
+        inset 0 1px 0 rgba(255,255,255,.95),
+        inset 0 -1px 0 rgba(200,169,107,.18) !important;
+    transition: box-shadow .25s ease, transform .25s ease;
+}
+
+.gv-inventory-glass-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(115deg,
+            rgba(255,255,255,.42) 0%,
+            transparent 38%,
+            rgba(139,197,61,.07) 72%,
+            rgba(200,169,107,.10) 100%);
+}
+
+.gv-inventory-glass-hero::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 8%;
+    width: 58%;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg,
+        transparent,
+        rgba(255,255,255,.95),
+        rgba(200,169,107,.65),
+        transparent);
+    filter: blur(.3px);
+}
+
+.gv-inventory-glass-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.gv-inventory-glass-hero:hover {
+    box-shadow:
+        0 24px 54px rgba(2,30,13,.19),
+        0 7px 18px rgba(2,30,13,.09),
+        inset 0 1px 0 rgba(255,255,255,.98),
+        inset 0 -1px 0 rgba(200,169,107,.22) !important;
+}
+/* END GV INVENTORY GLASS HERO V1 */

@@ -9,12 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.admin.auth import require_authentication
 from src.admin.dependencies import get_session
+from src.core.numeric import round_rial
 from src.db.models.accounting import (
     AccountingAccount,
     AccountingJournal,
     AccountingJournalLine,
 )
 from src.invoices.models import InvCustomer
+from src.db.models.inventory import InventorySupplier
+from src.db.models.other_party import OtherParty
 
 router = APIRouter()
 templates = Jinja2Templates(directory="src/admin/templates")
@@ -27,8 +30,8 @@ _DIGITS = str.maketrans(
 
 
 def _money(value) -> str:
-    amount = Decimal(str(value or 0))
-    return f"{int(amount):,}".translate(_FA)
+    amount = round_rial(value)
+    return f"{int(amount):,}".translate(_FA).replace(",", "٬")
 
 
 def _balance(net, normal_balance: str) -> str:
@@ -457,6 +460,16 @@ async def new_journal_page(
     customers = (
         await session.scalars(select(InvCustomer).order_by(InvCustomer.name))
     ).all()
+    suppliers = (
+        await session.scalars(
+            select(InventorySupplier).order_by(InventorySupplier.name)
+        )
+    ).all()
+    other_parties = (
+        await session.scalars(
+            select(OtherParty).order_by(OtherParty.name)
+        )
+    ).all()
 
     account_options = [
         {
@@ -468,12 +481,37 @@ async def new_journal_page(
         for a in accounts
     ]
 
-    customer_names = []
+    customer_options = []
     for customer in customers:
         data = customer.data if isinstance(customer.data, dict) else {}
         name = str(data.get("name") or customer.name or "").strip()
         if name:
-            customer_names.append(name)
+            customer_options.append({
+                "id": int(customer.id),
+                "name": name,
+            })
+
+    supplier_options = [
+        {"id": int(item.id), "name": str(item.name or "").strip()}
+        for item in suppliers
+        if str(item.name or "").strip()
+    ]
+
+    other_options = [
+        {"id": int(item.id), "name": str(item.name or "").strip()}
+        for item in other_parties
+        if str(item.name or "").strip()
+    ]
+
+    customer_options.sort(key=lambda item: item["name"].casefold())
+    supplier_options.sort(key=lambda item: item["name"].casefold())
+    other_options.sort(key=lambda item: item["name"].casefold())
+
+    party_options = {
+        "customer": customer_options,
+        "supplier": supplier_options,
+        "other": other_options,
+    }
 
     return templates.TemplateResponse(
         "finance/journal_new.html",
@@ -481,7 +519,7 @@ async def new_journal_page(
             "request": request,
             "app_name": "Green Vita",
             "account_options": account_options,
-            "customer_names": sorted(set(customer_names)),
+            "party_options": party_options,
             "today": date.today().isoformat(),
         },
     )
@@ -500,7 +538,7 @@ def _amount(value) -> Decimal:
         raise ValueError("مبلغ باید عددی مثبت یا صفر باشد.")
     if amount != amount.to_integral_value():
         raise ValueError("مبلغ باید به ریال کامل وارد شود.")
-    return amount
+    return round_rial(amount)
 
 
 def _normalize_name(value):
@@ -537,7 +575,6 @@ async def create_journal(
     prepared = []
     total_debit = Decimal("0")
     total_credit = Decimal("0")
-    customers = None
 
     for index, raw in enumerate(raw_lines, start=1):
         if not isinstance(raw, dict):
@@ -564,39 +601,79 @@ async def create_journal(
                 detail=f"در ردیف {index} فقط یکی از ستون‌های بدهکار یا بستانکار باید مبلغ داشته باشد.",
             )
 
-        party_name = str(raw.get("party_name") or "").strip()[:200]
         party_type = str(raw.get("party_type") or "").strip()
+        raw_party_id = raw.get("party_id")
+        party_id = _valid_id(raw_party_id)
+        posted_party_name = str(raw.get("party_name") or "").strip()
 
-        if party_name and party_type not in ("customer", "supplier", "other"):
+        if (
+            raw_party_id is not None
+            and str(raw_party_id).strip() != ""
+            and party_id is None
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail=f"شناسه طرف حساب در ردیف {index} معتبر نیست.",
+            )
+
+        if party_type and party_type not in ("customer", "supplier", "other"):
             raise HTTPException(
                 status_code=400,
                 detail=f"نوع طرف حساب در ردیف {index} معتبر نیست.",
             )
 
-        if party_name and not party_type:
-            party_type = "other"
+        party_name = ""
 
-        if account.requires_party and not party_name:
+        if party_id is None:
+            if party_type or posted_party_name:
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        f"در ردیف {index} باید پرونده طرف حساب را از فهرست "
+                        "انتخاب کنید؛ ثبت نام آزاد مجاز نیست."
+                    ),
+                )
+        else:
+            if not party_type:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"نوع پرونده طرف حساب در ردیف {index} مشخص نشده است.",
+                )
+
+            if party_type == "customer":
+                party = await session.get(InvCustomer, party_id)
+                if party is not None:
+                    data = party.data if isinstance(party.data, dict) else {}
+                    party_name = str(
+                        data.get("name") or party.name or ""
+                    ).strip()
+
+            elif party_type == "supplier":
+                party = await session.get(InventorySupplier, party_id)
+                if party is not None:
+                    party_name = str(party.name or "").strip()
+
+            else:
+                party = await session.get(OtherParty, party_id)
+                if party is not None:
+                    party_name = str(party.name or "").strip()
+
+            if not party_name:
+                raise HTTPException(
+                    status_code=400,
+                    detail=(
+                        f"پرونده انتخاب‌شده در ردیف {index} وجود ندارد "
+                        "یا نام معتبری ندارد."
+                    ),
+                )
+
+            party_name = party_name[:200]
+
+        if account.requires_party and party_id is None:
             raise HTTPException(
                 status_code=400,
-                detail=f"برای حساب «{account.name}» در ردیف {index} باید طرف حساب مشخص شود.",
+                detail=f"برای حساب «{account.name}» در ردیف {index} باید پرونده طرف حساب انتخاب شود.",
             )
-
-        party_id = None
-        if party_type == "customer" and party_name:
-            if customers is None:
-                customers = (
-                    await session.scalars(select(InvCustomer))
-                ).all()
-
-            wanted = _normalize_name(party_name)
-            for customer in customers:
-                data = customer.data if isinstance(customer.data, dict) else {}
-                customer_name = data.get("name") or customer.name
-                if _normalize_name(customer_name) == wanted:
-                    party_id = customer.id
-                    party_name = str(customer_name).strip()[:200]
-                    break
 
         total_debit += debit
         total_credit += credit

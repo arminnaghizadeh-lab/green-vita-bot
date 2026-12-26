@@ -43,6 +43,11 @@ class WebAccount(Base, TimestampMixin):
         DateTime(timezone=True), nullable=True
     )
 
+    # آخرین درخواست احراز هویت‌شده کاربر در سایت
+    last_activity_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
     user = relationship("User")
 
 
@@ -56,6 +61,9 @@ class WebDiagnosisUsage(Base, TimestampMixin):
     __tablename__ = "web_diagnosis_usages"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    request_code: Mapped[str | None] = mapped_column(
+        String(20), nullable=True, unique=True, index=True
+    )
     account_id: Mapped[int] = mapped_column(
         ForeignKey("web_accounts.id", ondelete="CASCADE"),
         nullable=False,

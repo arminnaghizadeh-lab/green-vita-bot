@@ -338,6 +338,33 @@
             margin-top: 5px;
         }
 
+        .rv-item-clickable {
+            display: block;
+            width: 100%;
+            text-align: right;
+            color: inherit;
+            font: inherit;
+            background: transparent;
+            border: 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background .15s ease;
+        }
+
+        .rv-item-clickable:hover {
+            background: #f6f8f2;
+        }
+
+        .rv-item-clickable:focus-visible,
+        .rv-event[data-calendar-event]:focus-visible {
+            outline: 2px solid #8bc53d;
+            outline-offset: 2px;
+        }
+
+        .rv-event[data-calendar-event] {
+            cursor: pointer;
+        }
+
         .rv-slot-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -511,6 +538,54 @@
             color: var(--gv-muted);
             font-size: 12px;
             margin-bottom: 16px;
+        }
+
+        .rv-details-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .rv-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .rv-detail-row {
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid var(--gv-line);
+            border-radius: 12px;
+            background: #fbfcf8;
+        }
+
+        .rv-detail-label {
+            color: var(--gv-muted);
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .rv-detail-value {
+            color: var(--gv-text, #243326);
+            font-size: 13px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 560px) {
+            .rv-details-grid {
+                grid-template-columns: 1fr;
+            }
+            .rv-modal-backdrop {
+                padding: 10px;
+            }
+            .rv-modal {
+                padding: 16px;
+            }
         }
 
         .rv-form-grid {
@@ -813,6 +888,36 @@ body.gv-reservations-embed .rv-main {
     </div>
 </div>
 
+<!-- Reservation / Visit Details -->
+<div
+    id="bookingDetailsModal"
+    class="rv-modal-backdrop"
+    aria-hidden="true"
+>
+    <section
+        class="rv-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bookingDetailsTitle"
+    >
+        <div class="rv-details-head">
+            <h2 id="bookingDetailsTitle">جزئیات رزرو</h2>
+            <button
+                id="bookingDetailsClose"
+                class="rv-btn rv-btn-soft"
+                type="button"
+            >
+                بستن
+            </button>
+        </div>
+
+        <div class="rv-modal-sub">
+            اطلاعات ثبت‌شده برای این رزرو یا ویزیت
+        </div>
+
+        <div id="bookingDetailsContent" class="rv-details-grid"></div>
+    </section>
+</div>
 
 <script>
 (function () {
@@ -934,6 +1039,22 @@ body.gv-reservations-embed .rv-main {
         }).format(new Date(value));
     }
 
+    function formatDateTime(value) {
+        if (!value) {
+            return "";
+        }
+
+        return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+            timeZone: "Asia/Tehran",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+        }).format(new Date(value));
+    }
+
     function escapeHtml(value) {
         return String(value ?? "")
             .replaceAll("&", "&amp;")
@@ -941,6 +1062,105 @@ body.gv-reservations-embed .rv-main {
             .replaceAll(">", "&gt;")
             .replaceAll('"', "&quot;")
             .replaceAll("'", "&#039;");
+    }
+
+    const bookingStatusLabels = {
+        pending: "در انتظار تأیید",
+        reviewing: "در حال بررسی",
+        scheduled: "زمان‌بندی شده",
+        confirmed: "تأیید شده",
+        in_progress: "در حال انجام",
+        completed: "تکمیل شده",
+        cancelled: "لغو شده",
+    };
+
+    function openEventDetails(event, dateValue) {
+        const modal = document.getElementById("bookingDetailsModal");
+        const title = document.getElementById("bookingDetailsTitle");
+        const content = document.getElementById("bookingDetailsContent");
+
+        title.textContent = event.type === "visit"
+            ? "جزئیات ویزیت"
+            : "جزئیات رزرو";
+
+        const amount =
+            event.amount !== null &&
+            event.amount !== undefined &&
+            event.amount !== ""
+                ? Number(event.amount).toLocaleString("fa-IR") + " تومان"
+                : "";
+
+        const requestType =
+            event.request_type ||
+            event.service_title ||
+            (event.type === "visit" ? "درخواست ویزیت" : "رزرو");
+
+        const status =
+            bookingStatusLabels[event.status] ||
+            event.status_label ||
+            event.status;
+
+        // فیلدهای مشترک؛ ترتیب و عنوان دقیقاً مطابق صفحه /visits
+        const commonFields = [
+            ["نوع درخواست", requestType],
+            ["کد درخواست", event.request_code || event.tracking_code],
+            ["نام مشتری", event.name],
+            ["شماره تماس", event.phone],
+            ["ایمیل", event.customer_email],
+            ["نشانی محل ویزیت", event.customer_address],
+            ["نام گیاه", event.plant_name || event.plant],
+            ["شرح مشکل گیاه", event.plant_description || event.problem],
+            ["منبع ثبت", event.source_label],
+            ["زمان ثبت درخواست", formatDateTime(event.request_time)],
+            [
+                "تاریخ و ساعت ویزیت",
+                formatDateTime(event.scheduled_at || event.start_at),
+            ],
+            ["وضعیت", status],
+        ];
+
+        const extraFields = [
+            ["نام کاربری", event.username ? "@" + event.username : ""],
+            ["نام علمی گیاه", event.scientific_name],
+            ["علائم", event.symptoms],
+            ["علت", event.cause],
+            ["درمان پیشنهادی", event.treatment],
+            ["پیشگیری", event.prevention],
+            ["یادداشت مدیر", event.admin_notes],
+            ["یادداشت زمان‌بندی", event.admin_note],
+            [
+                "مدت ویزیت",
+                event.duration_minutes
+                    ? event.duration_minutes + " دقیقه"
+                    : "",
+            ],
+            ["زمان پایان", event.end_at ? formatDateTime(event.end_at) : ""],
+            ["مبلغ رزرو", amount],
+        ];
+
+        const fields = [
+            ...commonFields,
+            ...extraFields.filter(([, value]) =>
+                value !== null && value !== undefined && value !== ""
+            ),
+        ];
+
+        content.innerHTML = fields.map(([label, value]) => `
+            <div class="rv-detail-row">
+                <div class="rv-detail-label">${escapeHtml(label)}</div>
+                <div class="rv-detail-value">${escapeHtml(value || "—")}</div>
+            </div>
+        `).join("");
+
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        document.getElementById("bookingDetailsClose").focus();
+    }
+
+    function closeBookingDetailsModal() {
+        const modal = document.getElementById("bookingDetailsModal");
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
     }
 
     async function loadOverview() {
@@ -1018,8 +1238,15 @@ body.gv-reservations-embed .rv-main {
 
                     ${
                         events.length
-                            ? events.slice(0, 5).map(event => `
-                                <div class="rv-event">
+                            ? events.slice(0, 5).map((event, eventIndex) => `
+                                <div
+                                    class="rv-event"
+                                    data-calendar-event="true"
+                                    data-event-index="${eventIndex}"
+                                    data-event-date="${day.date}"
+                                    role="button"
+                                    tabindex="0"
+                                >
                                     <div class="rv-time">
                                         ${formatTime(event.start_at)}
                                     </div>
@@ -1062,6 +1289,29 @@ body.gv-reservations-embed .rv-main {
                 renderSelectedDay();
             });
         });
+
+        root.querySelectorAll("[data-calendar-event]").forEach(node => {
+            const openDetails = event => {
+                event.stopPropagation();
+
+                const date = node.dataset.eventDate;
+                const day = state.days.find(item => item.date === date);
+                const index = Number(node.dataset.eventIndex);
+                const item = day && day.events ? day.events[index] : null;
+
+                if (item) {
+                    openEventDetails(item, date);
+                }
+            };
+
+            node.addEventListener("click", openDetails);
+            node.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openDetails(event);
+                }
+            });
+        });
     }
 
     function renderSelectedDay() {
@@ -1083,8 +1333,13 @@ body.gv-reservations-embed .rv-main {
         const slots = day.slots || [];
 
         details.innerHTML = events.length
-            ? events.map(event => `
-                <div class="rv-item">
+            ? events.map((event, eventIndex) => `
+                <div
+                    class="rv-item rv-item-clickable"
+                    data-selected-event-index="${eventIndex}"
+                    role="button"
+                    tabindex="0"
+                >
                     <div class="rv-item-head">
                         <div class="rv-item-name">
                             ${escapeHtml(event.name)}
@@ -1109,6 +1364,24 @@ body.gv-reservations-embed .rv-main {
                     برای این روز رزروی ثبت نشده است.
                 </div>
             `;
+
+        details.querySelectorAll("[data-selected-event-index]").forEach(node => {
+            const openDetails = event => {
+                event.preventDefault();
+                const index = Number(node.dataset.selectedEventIndex);
+                const item = events[index];
+                if (item) {
+                    openEventDetails(item, day.date);
+                }
+            };
+
+            node.addEventListener("click", openDetails);
+            node.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    openDetails(event);
+                }
+            });
+        });
 
         const groupedSlots = Object.values(
             slots.reduce((groups, slot) => {
@@ -1408,6 +1681,26 @@ body.gv-reservations-embed .rv-main {
         }
     );
 
+    document.getElementById("bookingDetailsClose").addEventListener(
+        "click",
+        closeBookingDetailsModal
+    );
+
+    document.getElementById("bookingDetailsModal").addEventListener(
+        "click",
+        function (event) {
+            if (event.target === this) {
+                closeBookingDetailsModal();
+            }
+        }
+    );
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeBookingDetailsModal();
+        }
+    });
+
     loadOverview().catch(error => {
         console.error(error);
 
@@ -1419,5 +1712,7 @@ body.gv-reservations-embed .rv-main {
 })();
 </script>
 
+
+<script src="/static/js/gv-persian-numbers.js?v=20261201-2"></script>
 </body>
 </html>
